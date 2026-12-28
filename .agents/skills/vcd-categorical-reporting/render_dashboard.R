@@ -8,15 +8,18 @@ reporting_html_escape <- function(x) {
   gsub("'", "&#39;", x, fixed = TRUE)
 }
 
+# Column alignment is the only styling a summary can choose, and only from this fixed set.
+REPORTING_CELL_ALIGNMENT <- c(right = ' style="text-align:right"', center = ' style="text-align:center"')
+
 # Render only a fixed set of CommonMark nodes. Raw HTML and destinations
 # are text; no input can introduce executable tags, attributes or assets.
 reporting_markdown_html <- function(markdown) {
   check_r_dependencies(c("commonmark", "xml2"), "比較Dashboard要約描画")
   tree <- xml2::read_xml(commonmark::markdown_xml(markdown, extensions = TRUE), options = "NONET")
-  render <- function(node, header = FALSE) {
+  render <- function(node) {
     type <- xml2::xml_name(node)
     children <- xml2::xml_children(node)
-    inner <- function(header = FALSE) paste(vapply(children, render, character(1), header = header), collapse = "")
+    inner <- function() paste(vapply(children, render, character(1)), collapse = "")
     wrap <- function(tag, content = inner()) paste0("<", tag, ">", content, "</", tag, ">")
     if (type %in% c("text", "html_inline", "html_block")) return(reporting_html_escape(xml2::xml_text(node)))
     if (type == "document") return(inner())
@@ -41,10 +44,18 @@ reporting_markdown_html <- function(markdown) {
       return(paste0('<ol start="', start, '">', inner(), '</ol>'))
     }
     if (type == "item") return(wrap("li"))
-    if (type == "table") return(wrap("table"))
-    if (type == "table_header") return(paste0("<thead><tr>", inner(TRUE), "</tr></thead>"))
-    if (type == "table_row") return(wrap("tr"))
-    if (type == "table_cell") return(wrap(if (header) "th" else "td"))
+    if (type == "table") {
+      # CommonMark records the alignment on header cells only; apply it down each column.
+      rows <- lapply(children, xml2::xml_children)
+      alignment <- REPORTING_CELL_ALIGNMENT[xml2::xml_attr(rows[[1L]], "align")]
+      alignment[is.na(alignment)] <- ""
+      row_html <- function(cells, tag) {
+        content <- vapply(cells, function(cell) paste(vapply(xml2::xml_children(cell), render, character(1)), collapse = ""), character(1))
+        paste0("<tr>", paste0("<", tag, alignment[seq_along(content)], ">", content, "</", tag, ">", collapse = ""), "</tr>")
+      }
+      body <- vapply(rows[-1L], row_html, character(1), tag = "td")
+      return(paste0("<table><thead>", row_html(rows[[1L]], "th"), "</thead>", paste(body, collapse = ""), "</table>"))
+    }
     if (type %in% c("link", "image")) {
       destination <- xml2::xml_attr(node, "destination")
       suffix <- if (is.na(destination) || !nzchar(destination)) "" else paste0(" (", gsub(":", "&#58;", reporting_html_escape(destination), fixed = TRUE), ")")
@@ -57,6 +68,7 @@ reporting_markdown_html <- function(markdown) {
 }
 
 render_reporting_dashboard <- function(run_dir) {
+  local_utf8_ctype("比較Dashboardの確定")
   check_r_dependencies(c("commonmark", "xml2"), "比較Dashboard要約描画")
   run_dir <- normalizePath(assert_no_symlink(run_dir), winslash = "/", mustWork = TRUE)
   lock <- acquire_stage_lock(run_dir, "run")

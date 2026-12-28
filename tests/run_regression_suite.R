@@ -74,7 +74,9 @@ official_tests <- c(
   "tests/test_run_scope_timestamp_jst.R",
   "tests/test_run_scope_index.R",
   "tests/test_single_pass_completed_state.R",
-  "tests/test_latest_pointer_real_path.R"
+  "tests/test_latest_pointer_real_path.R",
+  "tests/test_reporting_summary_renderer.R",
+  "tests/test_reporting_summary_locale.R"
 )
 
 cat("========================================================\n")

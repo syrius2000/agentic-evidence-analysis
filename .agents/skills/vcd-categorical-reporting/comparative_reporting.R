@@ -72,6 +72,7 @@ generate_comparative_report <- function(
   include_design_aware_fisher = FALSE,
   allow_unevaluated = FALSE
 ) {
+  local_utf8_ctype("比較レポート生成")
   primary_delta_was_missing <- missing(primary_delta)
   delta_thresholds_were_missing <- missing(delta_thresholds)
   is_safety_domain <- identical(tolower(as.character(domain)[[1L]]), "safety")
