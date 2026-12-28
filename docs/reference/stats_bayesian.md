@@ -16,11 +16,11 @@ $$
 BF_{10} = \frac{p(y \mid M_1)}{p(y \mid M_0)}
 $$
 
-各モデル $M_m$ ($m \in \{0, 1\}$) の周辺尤度は、パラメータ空間 $\Theta_m$ におけるパラメータ事前分布 $p(\theta_m \mid M_m)$ に関する積分によって得られます：
+各モデル $M_m$ ($m \in \lbrace 0, 1\rbrace$) の周辺尤度は、パラメータ空間 $\Theta_m$ におけるパラメータ事前分布 $p(\theta_m \mid M_m)$ に関する積分によって得られます：
 
-$$
+```math
 p(y \mid M_m) = \int_{\Theta_m} p(y \mid \theta_m, M_m) \, p(\theta_m \mid M_m) \, d\theta_m
-$$
+```
 
 モデル事前確率 $P(M_0), P(M_1)$ が与えられた場合、ベイズの定理によりモデル事後オッズは次のように更新されます：
 
@@ -56,7 +56,7 @@ $$
 | **全 9 モデル間の BIC 比較** | 総度数 $N$ 基準の明示式 $\mathrm{BIC}_{\mathrm{explicit}} = -2\ln L + p\ln N$ | 大標本・正則条件下での粗い log BF 近似 |
 | **独立対飽和の厳密ベイズ因子** | Dirichlet 事前分布に基づく解析的周辺尤度比（後述） | 明示された Dirichlet 事前分布に依存 |
 | **セル診断（局所 $\Delta G_i^2$）** | セルダミー追加モデルの尤度比統計量 | 局所尤度比改善。大域 BF をセルへ転用しない |
-| **セルスコア検定（$T_i^{\rm score}$）** | Rao (1948) の局所スコア検定統計量 $\frac{r_{P,i}^2}{1-h_{ii}}$ | 局所的な帰無仮説（$H_0: \text{局所効果}=0$）の検定 |
+| **セルスコア検定（ $T_i^{\rm score}$）** | Rao (1948) の局所スコア検定統計量 $\frac{r_{P,i}^2}{1-h_{ii}}$ | 局所的な帰無仮説（ $H_0: \text{局所効果}=0$）の検定 |
 
 ---
 
@@ -74,15 +74,15 @@ $$
 尤度関数が多項分布 $p(\boldsymbol{y} \mid \boldsymbol{\pi}) = \frac{N!}{\prod y_i!} \prod \pi_i^{y_i}$ であるため、Dirichlet-Multinomial 共役性により事後分布は再び同一族の Dirichlet 分布となります：
 
 $$
-p(\boldsymbol{\pi} \mid \boldsymbol{y}) = \operatorname{Dirichlet}(\boldsymbol{y} + \boldsymbol{\alpha}) = \frac{\Gamma(N + \alpha_0)}{\prod_{i=1}^K \Gamma(y_i + \alpha_i)} \prod_{i=1}^K \pi_i^{y_i + \alpha_i - 1}
+p(\boldsymbol{\pi} \mid \boldsymbol{y}) = \mathrm{Dirichlet}(\boldsymbol{y} + \boldsymbol{\alpha}) = \frac{\Gamma(N + \alpha_0)}{\prod_{i=1}^K \Gamma(y_i + \alpha_i)} \prod_{i=1}^K \pi_i^{y_i + \alpha_i - 1}
 $$
 
 ### 3.2 周辺 Beta 分布と事後期待値
 各セル $i$ の周辺事後分布は、他のセル確率を積分消去することで Beta 分布に従います：
 
-$$
-\pi_i \mid \boldsymbol{y} \sim \operatorname{Beta}\left(y_i + \alpha_i, \; N - y_i + \alpha_0 - \alpha_i\right)
-$$
+```math
+\pi_i \mid \boldsymbol{y} \sim \mathrm{Beta}\left(y_i + \alpha_i, \; N - y_i + \alpha_0 - \alpha_i\right)
+```
 
 セル確率 $\pi_i$ の事後期待値（事後平均）は次式で与えられます：
 
@@ -99,7 +99,7 @@ $$
 \theta_{y \mid g} = \frac{\pi_{g, y}}{\sum_{y'} \pi_{g, y'}}
 $$
 
-を評価します。同時事後分布 $\operatorname{Dirichlet}(\boldsymbol{y} + \boldsymbol{\alpha})$ からのモンテカルロ・サンプリング（Monte Carlo draws）により、層間差 $\Delta \theta = \theta_{y \mid g_1} - \theta_{y \mid g_2}$ の完全な事後分布を標本化し、点ごとの 95% 等裾信用区間（Equal-Tailed Interval: ETI）を導出します（※ 本ツールキットの正本実装 `bayes.R` では ETI を採用・永続化しています。最高事後密度区間 HDI は非対称分布における理論的選択肢として位置付けられます）。
+を評価します。同時事後分布 $\mathrm{Dirichlet}(\boldsymbol{y} + \boldsymbol{\alpha})$ からのモンテカルロ・サンプリング（Monte Carlo draws）により、層間差 $\Delta \theta = \theta_{y \mid g_1} - \theta_{y \mid g_2}$ の完全な事後分布を標本化し、点ごとの 95% 等裾信用区間（Equal-Tailed Interval: ETI）を導出します（※ 本ツールキットの正本実装 `bayes.R` では ETI を採用・永続化しています。最高事後密度区間 HDI は非対称分布における理論的選択肢として位置付けられます）。
 
 ### 3.4 部分集合分子・分母による一般化条件付き割合と事後差
 
@@ -122,16 +122,16 @@ $$
 \Delta \theta = \theta_{A \mid B, g_1} - \theta_{A \mid B, g_2}
 $$
 
-の不確実性を評価する場合、独立した 2 つの二項事後分布を別々に近似するのではなく、**全セル同時事後分布 $\boldsymbol{\pi}^{(s)} \sim \operatorname{Dirichlet}(\boldsymbol{y} + \boldsymbol{\alpha})$（$s = 1, \ldots, S$）から同一のドローを用いて計算**します：
+の不確実性を評価する場合、独立した 2 つの二項事後分布を別々に近似するのではなく、**全セル同時事後分布 $\boldsymbol{\pi}^{(s)} \sim \mathrm{Dirichlet}(\boldsymbol{y} + \boldsymbol{\alpha})$（ $s = 1, \ldots, S$）から同一のドローを用いて計算**します：
 
 $$
 \Delta \theta^{(s)} = \frac{\sum_{y \in A} \pi_{g_1, y}^{(s)}}{\sum_{y \in B} \pi_{g_1, y}^{(s)}} - \frac{\sum_{y \in A} \pi_{g_2, y}^{(s)}}{\sum_{y \in B} \pi_{g_2, y}^{(s)}}
 $$
 
-これにより、セル間の確率総和制約（$\sum \pi_i = 1$）に伴う負の相関（多項共分散構造）が完全に保持され、点ごとの区間を不当に狭めたり広げたりしない厳密な 95% 信用区間（ETI）が算出されます。
+これにより、セル間の確率総和制約（ $\sum \pi_i = 1$）に伴う負の相関（多項共分散構造）が完全に保持され、点ごとの区間を不当に狭めたり広げたりしない厳密な 95% 信用区間（ETI）が算出されます。
 
 #### 分母ゼロと部分 HOLD の数理
-観測データにおいて分母水準集合 $B$ の度数合計がゼロ（$\sum_{y \in B} y_{g, y} = 0$）である場合、最尤割合は $0/0$（未定義）となります。事前分布 $\alpha$ を加えた事後平均は計算可能ですが、事前集中度 $\alpha$ の感度が極めて強く支配し、事後分散が急拡大します。
+観測データにおいて分母水準集合 $B$ の度数合計がゼロ（ $\sum_{y \in B} y_{g, y} = 0$）である場合、最尤割合は $0/0$（未定義）となります。事前分布 $\alpha$ を加えた事後平均は計算可能ですが、事前集中度 $\alpha$ の感度が極めて強く支配し、事後分散が急拡大します。
 このため、本システムでは分母度数がゼロの層について推測値を補完せず、**`PARTIAL_HOLD`（部分保留）** として理由を明示し、独立して成立するモデル比較や他の層の診断と分離して報告する契約を徹底しています。
 
 ### 3.5 対数線形モデルのオッズ比不変性とシンプソンのパラドックス
@@ -139,16 +139,16 @@ $$
 3 元分割表における対数線形モデル（M1〜M9）と条件付き割合・オッズ比には、極めて深い数理的対応が存在します：
 
 #### 均一連関モデル M8 におけるオッズ比不変性
-均一連関モデル M8 $[AB][AC][BC]$ では、3 次交互作用項 $\lambda_{ijk}^{ABC} = 0$ と仮定されます。このとき、$2 \times 2 \times K$ 分割表（または多水準表から抽出した任意の $2 \times 2$ 部分表）において、第 3 変数 $C$ の層 $k$ を条件付けたときの局所条件付きオッズ比（Conditional Odds Ratio）は：
+均一連関モデル M8 $[AB][AC][BC]$ では、3 次交互作用項 $\lambda_{ijk}^{ABC} = 0$ と仮定されます。このとき、 $2 \times 2 \times K$ 分割表（または多水準表から抽出した任意の $2 \times 2$ 部分表）において、第 3 変数 $C$ の層 $k$ を条件付けたときの局所条件付きオッズ比（Conditional Odds Ratio）は：
 
 $$
 \psi_{AB \mid k} = \frac{\mu_{11k} \mu_{22k}}{\mu_{12k} \mu_{21k}} = \exp\left( \lambda_{11}^{AB} + \lambda_{22}^{AB} - \lambda_{12}^{AB} - \lambda_{21}^{AB} \right)
 $$
 
-となります。右辺の対数交互作用対比（Interaction Contrast）は、基準水準制約（コーナーストーン制約 $\lambda_1 = 0$）や和ゼロ制約（$\sum \lambda = 0$）などのパラメータ化（identifiability constraint）に依存しない不変量であり、**第 3 変数の層 $k$ に依存せずすべての層で一定（Homogeneous Odds Ratio）** となります。均一連関とは「2 変数間の連関の強さが、第 3 変数のどの水準で見ても不変である」という構造を表します（※ 構造ゼロや境界推定セルが存在する場合はオッズ比が未定義または発散することに留意）。
+となります。右辺の対数交互作用対比（Interaction Contrast）は、基準水準制約（コーナーストーン制約 $\lambda_1 = 0$）や和ゼロ制約（ $\sum \lambda = 0$）などのパラメータ化（identifiability constraint）に依存しない不変量であり、**第 3 変数の層 $k$ に依存せずすべての層で一定（Homogeneous Odds Ratio）** となります。均一連関とは「2 変数間の連関の強さが、第 3 変数のどの水準で見ても不変である」という構造を表します（※ 構造ゼロや境界推定セルが存在する場合はオッズ比が未定義または発散することに留意）。
 
 #### シンプソンのパラドックス（Simpson's Paradox）の数理的解消
-周辺分割表（$AB$ 2 元表）で算出される周辺オッズ比 $\psi_{AB}^{\text{marginal}}$ と、層別条件付きオッズ比 $\psi_{AB \mid k}$ は一般に一致しません。周辺表では強い正の関連を示しているにもかかわらず、交絡変数 $C$ で層別すると全層で関連が消失（$\psi_{AB \mid k} = 1.0$、M5 条件付き独立モデル）、あるいは逆転する現象がシンプソンのパラドックスです（Yule, 1903; Simpson, 1951）。
+周辺分割表（ $AB$ 2 元表）で算出される周辺オッズ比 $\psi_{AB}^{\text{marginal}}$ と、層別条件付きオッズ比 $\psi_{AB \mid k}$ は一般に一致しません。周辺表では強い正の関連を示しているにもかかわらず、交絡変数 $C$ で層別すると全層で関連が消失（ $\psi_{AB \mid k} = 1.0$、M5 条件付き独立モデル）、あるいは逆転する現象がシンプソンのパラドックスです（Yule, 1903; Simpson, 1951）。
 本ツールキットの 3 次元探索経路は、大域的対数線形モデル比較（M5 条件付き独立 vs M8 均一連関）と、条件付き割合ビュー（`conditional-rate-view`）を連携させることで、交絡による見かけの連関を統計的な条件付き関連として分離・可視化できるように設計されています（※ これは統計的モデル上の層別化・共変量調整であり、未観測交絡の不在などの因果的同定を自動保証するものではありません）。
 
 ---

@@ -39,7 +39,7 @@ author: Codex (GPT-5) / Cursor (Composer) / Claude (Claude Code)
 3. **新 4 軸セル診断の徹底**:
    セル単位の偏りは、単一のスコアに押し込めず、**Effect（効果量: $\log(O/E)$, $e_i^{(\mathrm{global})}$, $d_i$）**、**Evidence（証拠強度: $T_i^{\rm score}$, $\ln P$）**、**Influence（影響度: Leverage $h_{ii}$）**、**Stability（数値安定性: QUARANTINED 判定）** の 4 軸を明確に分離して報告する。
 4. **探索的Dual-Filterの次元別境界**:
-   2次元では$N \ge 2,000$、REGULAR、Effect（$|\log(O/E)| \ge 0.50$）、Evidence（$T_i^{\rm score} \ge 3.84$）を候補条件とする。3次元の現行候補条件はREGULAR、Effect、Evidenceであり、Nカットオフを含めない。いずれもFWER/FDR、実務的重要性、因果性、外部妥当性、再現性を保証しない探索的条件である。
+   2次元では $N \ge 2,000$、REGULAR、Effect（ $|\log(O/E)| \ge 0.50$）、Evidence（ $T_i^{\rm score} \ge 3.84$）を候補条件とする。3次元の現行候補条件はREGULAR、Effect、Evidenceであり、Nカットオフを含めない。いずれもFWER/FDR、実務的重要性、因果性、外部妥当性、再現性を保証しない探索的条件である。
 5. **不確実性の誠実な報告**:
    多項 Dirichlet 共役事後推論により、条件付き割合や層間リスク差の点ごとの 95% 等裾信用区間（ETI）および Freeman-Tukey 事後予測チェック（PPP-value）を算出し、過分散や推定保留を明記する。
 6. **条件付きセル順位再現性（CRR）の条件付け開示**:
@@ -53,10 +53,10 @@ author: Codex (GPT-5) / Cursor (Composer) / Claude (Claude Code)
    \[
    \text{Domain} \ne \text{Design} \ne \text{Inference} \ne \text{Contrast} \ne \text{Region Resolution} \ne \text{Numerical Precision} \ne \text{Decision}
    \]
-   - 方向支持指標（$P(RD > 0)$）はゼロより上の確率質量であり、実務的重要性や因果的優越性を証明しない。
+   - 方向支持指標（ $P(RD > 0)$）はゼロより上の確率質量であり、実務的重要性や因果的優越性を証明しない。
    - 実務領域・U-Grade（U0〜U3）は不確実性分布の領域収まり具合（確信度）であり、標本サイズ・サンプリング精度（ESS/区間幅）や臨床的重症度とは完全に直交する。
 2. **ゼロイベント・参照群ゼロ時の数理確定性**:
-   - 参照群のイベント発生数がゼロ（$x_R = 0$）の場合、相対リスクの理論的期待値は $E(RR) = \infty$ となる。点推定値（中央値）および信用区間を報告しつつ、`mean = null`、`mean_is_finite = false` を確定し、有限な標本平均を代入してはならない。
+   - 参照群のイベント発生数がゼロ（ $x_R = 0$）の場合、相対リスクの理論的期待値は $E(RR) = \infty$ となる。点推定値（中央値）および信用区間を報告しつつ、`mean = null`、`mean_is_finite = false` を確定し、有限な標本平均を代入してはならない。
 3. **デザインと推論セマンティクスの整合**:
    - ベイズ事前分布モデル（Beta-Binomial、Dirichlet、Gamma-Poisson）は `inferential_semantics = "posterior"`、`interval.method = "posterior_eti"` とする。
    - リサンプリングモデル（IPTW、マッチドセット）は `inferential_semantics = "bootstrap"`、`interval.method = "bootstrap_percentile"` とし、`bootstrap_support_fraction` として表現する。
@@ -72,4 +72,4 @@ author: Codex (GPT-5) / Cursor (Composer) / Claude (Claude Code)
 
 ## 4. 旧指標の位置づけ（監査専用列）
 
-旧Evidence Score（$r^2-k\ln N$）は監査専用列であり、新規分析の信号判定、セル合否、セルBayes factorとして使わない。これは、明示したセル追加モデルの局所尤度比、局所BIC改善量、Rao scoreを否定するものではない。これらは基準モデル、比較方向、尤度、パラメータ差、漸近近似、探索後解釈を識別して扱う。
+旧Evidence Score（ $r^2-k\ln N$）は監査専用列であり、新規分析の信号判定、セル合否、セルBayes factorとして使わない。これは、明示したセル追加モデルの局所尤度比、局所BIC改善量、Rao scoreを否定するものではない。これらは基準モデル、比較方向、尤度、パラメータ差、漸近近似、探索後解釈を識別して扱う。

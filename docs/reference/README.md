@@ -13,15 +13,15 @@ author: Codex (GPT-5) / Antigravity / Cursor (Composer) / Codex (GPT-6) / Claude
 
 ## 1. 統計哲学の刷新：新 4 軸セル診断と大標本 Dual-Filter 原則
 
-本ツールキットは、従来の「P 値の単一閾値（$p < 0.05$）依存」や「旧エビデンススコア（$r^2 - k\ln N$）による過度の縮約」を根底から脱却し、現代的な大標本統計学（ASA 2016 声明等）に準拠した以下の 5 つの柱を実装しています：
+本ツールキットは、従来の「P 値の単一閾値（ $p < 0.05$）依存」や「旧エビデンススコア（ $r^2 - k\ln N$）による過度の縮約」を根底から脱却し、現代的な大標本統計学（ASA 2016 声明等）に準拠した以下の 5 つの柱を実装しています：
 
 | 柱 | 領域 | 中核手法・指標 | 役割と数理的根拠 |
 | :---: | :--- | :--- | :--- |
 | **1** | **全体構造の階層比較**<br>(Global Model Hierarchy) | 9 階層対数線形モデル（M1〜M9）<br>総度数 $N$ 基準の明示式 BIC | $\mathrm{BIC}_{\mathrm{explicit}} = -2 \ln L + p \ln N$<br>ポアソン完全対数尤度に基づき、過大・過小ペナルティを排した決定論的モデル選択 |
-| **2** | **新 4 軸セル診断フレームワーク**<br>(Four-Axis Cell Diagnostics) | ・Effect（効果量）<br>・Evidence（証拠強度）<br>・Influence（影響度）<br>・Stability（数値安定性） | ・Effect: 標本倍率不変 $\log(O/E)$、標準化差 $e_i^{(\mathrm{global})}$、率差 $d_i$<br>・Evidence: 標本数比例 Rao Score $T_i^{\mathrm{score}}$、対数 P 値 $\ln(P)$<br>・Influence: ハット行列 Leverage $h_{ii}$（Pregibon 1981）<br>・Stability: $O_i=0$、$E_i<5.0$、$h_{ii} \ge 0.80$ の論理和判定（`QUARANTINED` 隔離） |
-| **3** | **探索的Dual-Filter原則** | 次元別の2段階スクリーニング | ・2次元: $N \ge 2,000$、REGULAR、$|\log(O/E)| \ge 0.50$、$T_i^{\mathrm{score}} \ge 3.84$<br>・3次元: REGULAR、Effect、Evidence（Nカットオフなし）<br>・いずれもFWER/FDR、実務的重要性、因果性を保証しない |
+| **2** | **新 4 軸セル診断フレームワーク**<br>(Four-Axis Cell Diagnostics) | ・Effect（効果量）<br>・Evidence（証拠強度）<br>・Influence（影響度）<br>・Stability（数値安定性） | ・Effect: 標本倍率不変 $\log(O/E)$、標準化差 $e_i^{(\mathrm{global})}$、率差 $d_i$<br>・Evidence: 標本数比例 Rao Score $T_i^{\mathrm{score}}$、対数 P 値 $\ln(P)$<br>・Influence: ハット行列 Leverage $h_{ii}$（Pregibon 1981）<br>・Stability: $O_i=0$、 $E_i<5.0$、 $h_{ii} \ge 0.80$ の論理和判定（`QUARANTINED` 隔離） |
+| **3** | **探索的Dual-Filter原則** | 次元別の2段階スクリーニング | ・2次元: $N \ge 2,000$、REGULAR、 $\lvert \log(O/E) \rvert \ge 0.50$、 $T_i^{\mathrm{score}} \ge 3.84$<br>・3次元: REGULAR、Effect、Evidence（Nカットオフなし）<br>・いずれもFWER/FDR、実務的重要性、因果性を保証しない |
 | **4** | **多項 Dirichlet 事後推論と不確実性評価** | 共役事前分布による事後標本化<br>事後予測チェック（PPC） | ・部分集合分子・分母による条件付き割合と 95% 等裾信用区間（ETI）<br>・全セル同時事後標本による層間差 $\Delta \theta$ の事後推論<br>・Freeman-Tukey 統計量による事後予測 P 値（PPP-value） |
-| **5** | **標本変動下における条件付き順位再現性**<br>(Conditional Rank Reproducibility: CRR) | 多項再標本化と各反復でのモデル再適合（M1/M5）<br>運用品質ゲート（有効反復率 $\ge 0.95$） | ・元データ `REGULAR` 適格セル集合 $\mathcal{C}_{\mathrm{reg}}$ に限定した条件付き Top-$K$ 選択頻度 $\hat{\pi}_i^{(K)}$ と MCSE<br>・固定期待度数の誤謬を排除した反復閉形式 MLE 推定<br>・階数落ち・特異分割表に対する安全な解釈保留（HOLD）契約 |
+| **5** | **標本変動下における条件付き順位再現性**<br>(Conditional Rank Reproducibility: CRR) | 多項再標本化と各反復でのモデル再適合（M1/M5）<br>運用品質ゲート（有効反復率 $\ge 0.95$） | ・元データ `REGULAR` 適格セル集合 $\mathcal{C}_{\mathrm{reg}}$ に限定した条件付き Top-*K* 選択頻度 $\hat{\pi}_i^{(K)}$ と MCSE<br>・固定期待度数の誤謬を排除した反復閉形式 MLE 推定<br>・階数落ち・特異分割表に対する安全な解釈保留（HOLD）契約 |
 
 ---
 
@@ -32,10 +32,10 @@ author: Codex (GPT-5) / Antigravity / Cursor (Composer) / Codex (GPT-6) / Claude
 | **1** | [カテゴリカル分析の基礎](stats_categorical.md) | 分割表の基礎（行数・セル数・総度数 $N$ の区別）、ピアソン残差と標準化残差、全体効果量 Cramér's V（Cohen 1988 基準と Bergsma 2013 バイアス補正）、旧スコア破綻の数理、ASA 2016 P値声明 | ✓ |
 | **2** | [3次元カテゴリカル探索の数理](three_way_models.md) | 9 階層対数線形モデル（M1〜M9）、閉形式最尤推定量と反復比例適合（IPF）、ゼロセル分類と最尤推定量存在条件（Fienberg 1970）、ポアソン完全対数尤度と明示式 BIC、新 4 軸セル診断（Effect/Evidence/Influence/Stability）、マルチベースライン診断構造、大標本 Dual-Filter 原則、標本サイズ $c$ 倍拡張（100倍実験）の漸近挙動体系、局所逸脱度改善量 $\Delta G_i^2/N$、条件付きセル順位再現性（CRR）の多項再標本化と反復再推定 | ✓ |
 | **3** | [ベイズ推定とモデル比較の基礎](stats_bayesian.md) | ベイズ因子（周辺尤度比）の定義、Schwarz BIC 近似の成立条件、多項 Dirichlet 事後推論、部分集合指定による一般化条件付き割合と層間差の同時事後推論、均一連関オッズ比不変性、シンプソンのパラドックス解消機構、独立対飽和の解析的厳密ベイズ因子、Freeman-Tukey 事後予測チェック。※独立群 Beta-Binomial／Gamma-Poisson との対照節は未追記 | △ |
-| **4** | [比較エビデンス推論の統計数理](comparative_evidence_math.md) | 独立 Jeffreys Beta-Binomial モデル、共役事後分布と事前感度、6大対比（RD/RR/E100/reciprocal RD/方向支持/ETI）、reciprocal 決定論的状態機械、参照群ゼロ発生時（$x_R=0$）の無限大期待値契約（`mean=null`）、実務領域と U-Grade（U0〜U3）、12 列提示階層、探索的多重性免責、安全性重複排除規約 | ✓ |
+| **4** | [比較エビデンス推論の統計数理](comparative_evidence_math.md) | 独立 Jeffreys Beta-Binomial モデル、共役事後分布と事前感度、6大対比（RD/RR/E100/reciprocal RD/方向支持/ETI）、reciprocal 決定論的状態機械、参照群ゼロ発生時（ $x_R=0$）の無限大期待値契約（`mean=null`）、実務領域と U-Grade（U0〜U3）、12 列提示階層、探索的多重性免責、安全性重複排除規約 | ✓ |
 | **補助資料** | [FDA White Paper: Data Mining at FDA](fda_safety_data_mining_white_paper.md) | 安全性シグナル閾値の文脈依存性、シグナル検出と因果・発生率評価の区別。本スキルのRD閾値に対する直接的な数値根拠ではない | 参照記録 |
 | **5** | [デザイン考慮型比較推論の統計数理](design_aware_inference_math.md) | 1:1 マッチドペア（4セル多項 Jeffreys Dirichlet、McNemar オッズ比、解析的厳密期待値）、1:k マッチドセット（ATT エスティマンド、固定条件付き原子クラスタブートストラップ、SMD）、IPTW（PS モデル再適合患者ブートストラップ、Kish ESS、Positivity 診断、非整数度数拒絶原則）、人年発症率（共役 Gamma-Poisson モデル、IRD/IRR） | ✓ |
-| **6** | [決定監査の統計数理](evidence_decision_audit_math.md) | 決定ラベル非含有特徴量（`core` / `delta_dependent`）、凍結範囲付き Gower 非類似度と寄与クリップ、半正定値性と欠測時の破れ、HAC の連結法と fixed-$k$、患者単位の共クラスタ率（`ASSESSED` / `NOT_ASSESSED`）、先例検索と `NOT_COMPARABLE`、Discordance 助言、台帳のハッシュ連鎖が保証する範囲、標本規模と版の扱い、仕様・理論との差分と解消方法 | ✓ |
+| **6** | [決定監査の統計数理](evidence_decision_audit_math.md) | 決定ラベル非含有特徴量（`core` / `delta_dependent`）、凍結範囲付き Gower 非類似度と寄与クリップ、半正定値性と欠測時の破れ、HAC の連結法と fixed-*k*、患者単位の共クラスタ率（`ASSESSED` / `NOT_ASSESSED`）、先例検索と `NOT_COMPARABLE`、Discordance 助言、台帳のハッシュ連鎖が保証する範囲、標本規模と版の扱い、仕様・理論との差分と解消方法 | ✓ |
 | **7** | [探索的分析設計と実務ワークフロー](advanced_analysis.md) | 4-Pass 推奨思考プロセス、大標本 Dual-Filter スクリーニング手順、アソシエーションルール（ARM）や疎な表との境界 | ✓ |
 | **8** | [分析スキルの責務境界](skill_responsibilities.md) | 全 9 スキルの役割分担とインターフェース契約、比較・デザイン・決定監査の原則、CRRの解釈境界 | ✓ |
 | **運用** | [独立QAスキル簡便マニュアル](blind_qa_cycle_manual_001_0927.md) | `checkpoint` → 実装 → `cloud`（Reviewed/invite コミット・topic push・パス手渡し）、`cloud re-qa`、所定の4成果物 | ✓ |
@@ -61,7 +61,7 @@ author: Codex (GPT-5) / Antigravity / Cursor (Composer) / Codex (GPT-6) / Claude
 
 ## 3. 旧指標の位置づけ（監査専用列）
 
-過去のプロトタイプで用いられた旧Evidence Score（$r^2-k\ln N$）は、再適合した局所尤度比改善量（$\Delta G_i^2$）、局所BIC差、Rao scoreとは異なる式です。固定した非ゼロ乖離では大標本ほど正値になりやすいため候補判定に使わず、監査専用列として扱います。セル追加モデルの正当な局所比較は、基準モデル、追加項、尤度、パラメータ差、探索上の限界を明示して別に扱います。
+過去のプロトタイプで用いられた旧Evidence Score（ $r^2-k\ln N$）は、再適合した局所尤度比改善量（ $\Delta G_i^2$）、局所BIC差、Rao scoreとは異なる式です。固定した非ゼロ乖離では大標本ほど正値になりやすいため候補判定に使わず、監査専用列として扱います。セル追加モデルの正当な局所比較は、基準モデル、追加項、尤度、パラメータ差、探索上の限界を明示して別に扱います。
 このため、現行ツールキットでは旧スコアを**監査専用列（audit-only）**として隔離し、真の信号判定や合否判定には一切使用しません。
 
 ---
@@ -75,11 +75,11 @@ author: Codex (GPT-5) / Antigravity / Cursor (Composer) / Codex (GPT-6) / Claude
 | OpenSpec 仕様 (`openspec/specs/`) | 依拠する主な数理リファレンス | カバーされる数理的基礎・定理 |
 | :--- | :--- | :--- |
 | **[`cell-evidence-interpretation`](../../openspec/specs/cell-evidence-interpretation/spec.md)** | [3次元探索の数理](three_way_models.md) §4, §5<br>[ベイズ推定の基礎](stats_bayesian.md) §3 | ・Effect / Evidence / Influence / Stability の新 4 軸分離<br>・旧スコア監査列化と真の信号判定の分離<br>・多項 Dirichlet 事後信用区間と事前感度分析<br>・探索的セル候補と確証検定（多重比較）の非同値性 |
-| **[`conditional-rank-reproducibility`](../../openspec/specs/conditional-rank-reproducibility/spec.md)** | [3次元探索の数理](three_way_models.md) §7 | ・反復モデル再適合（M1/M5 閉形式 MLE）による固定期待度数の誤謬解消<br>・元データ `REGULAR` 適格セル母集合への条件付けと 0.5 連続性補正<br>・因子水準直積順 `canonical_cell_index` による決定論的タイブレーク<br>・Top-$K$ 選択頻度 $\hat{\pi}_i^{(K)}$ と MCSE<br>・運用品質ゲート（有効反復率 $\ge 0.95$）による HOLD 契約 |
+| **[`conditional-rank-reproducibility`](../../openspec/specs/conditional-rank-reproducibility/spec.md)** | [3次元探索の数理](three_way_models.md) §7 | ・反復モデル再適合（M1/M5 閉形式 MLE）による固定期待度数の誤謬解消<br>・元データ `REGULAR` 適格セル母集合への条件付けと 0.5 連続性補正<br>・因子水準直積順 `canonical_cell_index` による決定論的タイブレーク<br>・Top-*K* 選択頻度 $\hat{\pi}_i^{(K)}$ と MCSE<br>・運用品質ゲート（有効反復率 $\ge 0.95$）による HOLD 契約 |
 | **[`conditional-rate-view`](../../openspec/specs/conditional-rate-view/spec.md)** | [ベイズ推定の基礎](stats_bayesian.md) §3.3, §3.4, §3.5 | ・一般化条件付き割合 $\theta_{A \mid B, g}$、層間差 $\Delta \theta$、分母ゼロ HOLD、均一連関 OR 不変性 |
 | **[`multi-baseline-cell-diagnostics`](../../openspec/specs/multi-baseline-cell-diagnostics/spec.md)** | [3次元探索の数理](three_way_models.md) §4.4, §4.5 | ・M1 と M_best の基準分離、Leverage／Stability 論理和 |
 | **[`three-way-model-assessment`](../../openspec/specs/three-way-model-assessment/spec.md)** | [3次元探索の数理](three_way_models.md) §2–3 | ・M1〜M9、閉形式 MLE／IPF、明示式 BIC、Fienberg 存在条件 |
-| **[`three-way-validation-cases`](../../openspec/specs/three-way-validation-cases/spec.md)** | [3次元探索の数理](three_way_models.md) §2.1, §5.2<br>[カテゴリカル基礎](stats_categorical.md) §4 | ・$c$ 倍拡張の漸近次数、二重照合、異常系固定 |
+| **[`three-way-validation-cases`](../../openspec/specs/three-way-validation-cases/spec.md)** | [3次元探索の数理](three_way_models.md) §2.1, §5.2<br>[カテゴリカル基礎](stats_categorical.md) §4 | ・ $c$ 倍拡張の漸近次数、二重照合、異常系固定 |
 | **[`three-way-dashboard-reporting`](../../openspec/specs/three-way-dashboard-reporting/spec.md)** | [実務ワークフロー](advanced_analysis.md) §1<br>[責務境界](skill_responsibilities.md) | ・BIC 相対評価、Zero-External、Pass 2.5 主張ゲート |
 | **[`two-way-evidence-analysis`](../../openspec/specs/two-way-evidence-analysis/spec.md)** | [カテゴリカル基礎](stats_categorical.md)<br>[ベイズ推定の基礎](stats_bayesian.md) | ・Cramér's V／Bergsma、Haberman 残差、2D Dual-Filter、多項 Jeffreys |
 | **[`comparative-evidence-reporting`](../../openspec/specs/comparative-evidence-reporting/spec.md)** | [比較エビデンス数理](comparative_evidence_math.md) | ・独立 Jeffreys Beta-Binomial、RD/RR/E100/reciprocal、U-Grade、12 列提示階層、ゼロ参照確定契約 |
@@ -103,9 +103,9 @@ author: Codex (GPT-5) / Antigravity / Cursor (Composer) / Codex (GPT-6) / Claude
 本リポジトリで採用されている統計数理手法の原著論文および標準教科書の一覧です：
 
 1. **Rao, C. R. (1948)**. "Large sample tests of statistical hypotheses concerning several parameters with applications to problems of estimation." *Proceedings of the Cambridge Philosophical Society*, 44(1), 50–57. [DOI:10.1017/S0305004100024038](https://doi.org/10.1017/S0305004100024038)
-   - *Leverage 補正 Score 検定統計量 $T_i^{\rm score} = \frac{r_{P,i}^2}{1-h_{ii}}$ の基礎となる局所スコア検定理論。*
+   - *Leverage 補正 Score 検定統計量 $`T_i^{\rm score} = \frac{r_{P,i}^2}{1-h_{ii}}`$ の基礎となる局所スコア検定理論。*
 2. **Pregibon, D. (1981)**. "Logistic regression diagnostics." *The Annals of Statistics*, 9(4), 705–724. [DOI:10.1214/aos/1176345513](https://doi.org/10.1214/aos/1176345513)
-   - *一般化線形モデル（GLM）におけるハット行列 $H$、Leverage $h_{ii}$、および過大レバレッジ（$h_{ii} \ge 0.80$）の診断理論。*
+   - *一般化線形モデル（GLM）におけるハット行列 $`H`$、Leverage $`h_{ii}`$、および過大レバレッジ（ $`h_{ii} \ge 0.80`$）の診断理論。*
 3. **Pierce, D. A., & Schafer, D. W. (1986)**. "Residuals in generalized linear models." *Journal of the American Statistical Association*, 81(396), 977–986. [DOI:10.1080/01621459.1986.10478361](https://doi.org/10.1080/01621459.1986.10478361)
    - *GLM における残差の漸近分散と標準化ピアソン残差の定式化。*
 4. **Schwarz, G. (1978)**. "Estimating the dimension of a model." *The Annals of Statistics*, 6(2), 461–464. [DOI:10.1214/aos/1176344136](https://doi.org/10.1214/aos/1176344136)
@@ -130,8 +130,8 @@ author: Codex (GPT-5) / Antigravity / Cursor (Composer) / Codex (GPT-6) / Claude
     - *反復比例適合法（IPF）の原著論文。*
 14. **Fienberg, S. E. (1970)**. "The analysis of multidimensional contingency tables when some cells had missing data." *Journal of the American Statistical Association*, 65(330), 980–986. [DOI:10.1080/01621459.1970.10481138](https://doi.org/10.1080/01621459.1970.10481138)
     - *分割表における最尤推定量の存在条件とゼロセル解析の基礎。*
-15. **Csiszár, I. (1975)**. "$I$-divergence geometry of probability distributions and minimization problems." *The Annals of Probability*, 3(1), 146–158. [DOI:10.1214/aop/1176996454](https://doi.org/10.1214/aop/1176996454)
-    - *情報量幾何学における $I$-射影と IPF の幾何学的正当化。*
+15. **Csiszár, I. (1975)**. "*I*-divergence geometry of probability distributions and minimization problems." *The Annals of Probability*, 3(1), 146–158. [DOI:10.1214/aop/1176996454](https://doi.org/10.1214/aop/1176996454)
+    - *情報量幾何学における I-射影と IPF の幾何学的正当化。*
 16. **Yule, G. U. (1903)**. "Notes on the theory of association of attributes in statistics." *Biometrika*, 2(2), 121–134. [DOI:10.1093/biomet/2.2.121](https://doi.org/10.1093/biomet/2.2.121)
     - *層別による関連の逆転（シンプソンのパラドックス）の定式化。*
 17. **Simpson, E. H. (1951)**. "The interpretation of interaction in contingency tables." *Journal of the Royal Statistical Society: Series B (Methodological)*, 13(2), 238–241. [DOI:10.1111/j.2517-6161.1951.tb00088.x](https://doi.org/10.1111/j.2517-6161.1951.tb00088.x)
