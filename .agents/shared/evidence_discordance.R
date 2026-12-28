@@ -74,6 +74,15 @@ DISCORDANCE_FORBIDDEN_WORDING_PATTERNS <- c(
   if (!is.list(hits) || length(hits) < 1L) {
     stop("[EMPTY_DISCORDANCE_NEIGHBORHOOD] neighborhood must be a non-empty list")
   }
+  # A retrieval result also carries the full ranking, so the policy is not capped
+  # at n_neighbors. A caller-edited neighborhood is used as given.
+  ranked <- precedent_or_neighborhood$ranked_candidates
+  if (is.list(ranked) && length(ranked) >= length(hits)) {
+    ids <- function(h) lapply(h, function(z) z$case_id)
+    if (identical(ids(hits), ids(ranked[seq_along(hits)]))) {
+      hits <- ranked
+    }
+  }
   hits
 }
 
@@ -183,7 +192,8 @@ assert_discordance_wording_contract <- function(obj) {
 #' Evaluate discordance of a provisional decision vs precedent neighborhood (13.10).
 #'
 #' @param provisional_decision_state active reviewer provisional state
-#' @param precedent_or_neighborhood retrieve_nearest_precedents() result or hit list
+#' @param precedent_or_neighborhood retrieve_nearest_precedents() result (the
+#'   policy then applies to every scorable case) or a hit list (used as given)
 #' @param policy "k_neighbors" or "distance_radius"
 #' @param k neighborhood size when policy=k_neighbors
 #' @param radius Gower radius in [0,1] when policy=distance_radius

@@ -41,7 +41,7 @@ evidence_runs/evidence_decision_review/run_<canonical_id>[_N]/
 5. `gower_distance_matrix()` は対角ショートカット前に range / schema / キー網羅を検証する（`n=1` 含む）。
 6. 階層 HAC は `.agents/shared/evidence_cluster.R`（`stats::hclust`）。既定 linkage=`average`（`complete`/`single` 可。Ward 系は拒否）。分割は `fixed_k`（明示 `k` 必須）。割当は exploratory only。既定の安定性スタブは `NOT_ASSESSED` / `CROSS_THEME_DEPENDENCE_UNAVAILABLE`（13.13 で患者行 bootstrap に置換可能）。
 7. 任意の標準化 K-means は同ファイルの `evidence_kmeans()`（`stats::kmeans`）。連続（`type=numeric`）特徴のみ。明示 `keys=` に categorical や分散0列を含めると Fail-Fast。`keys=NULL` では numeric に絞り定数列を除外。標準化後に `k <= n_distinct` を検証（`KMEANS_INSUFFICIENT_DISTINCT_CASES`）。既定 `nstart=10`, `algorithm=Hartigan-Wong`。割当は exploratory only。`promote_cluster_to_regulatory_action()` は常に拒否する。
-8. 歴史先例は `.agents/shared/evidence_precedent.R` + `schemas/historical-precedent-case-v1.json`。`evidence_feature` は `assert_evidence_feature_v1()`（および schema `$ref`）で正規 `evidence-feature-v1` を強制。必須版バインド: `dictionary_release_version` / `delta_policy_version` / `feature_schema_version`。不一致は `version_compatible=false` + `version_mismatches` で明示。feature-schema 不一致は `distance_scorable=false` / `NOT_COMPARABLE` として距離計算せず、辞書・delta 不一致のみのケースは距離可能のまま返す。`retrieve_nearest_precedents()` は Gower 距離昇順で近傍と `decision_context` を返す（単一処方はしない）。
+8. 歴史先例は `.agents/shared/evidence_precedent.R` + `schemas/historical-precedent-case-v1.json`。`evidence_feature` は `assert_evidence_feature_v1()`（および schema `$ref`）で正規 `evidence-feature-v1` を強制。必須版バインド: `dictionary_release_version` / `delta_policy_version` / `feature_schema_version`。不一致は `version_compatible=false` + `version_mismatches` で明示。feature-schema 不一致は `distance_scorable=false` / `NOT_COMPARABLE` として距離計算せず、辞書・delta 不一致のみのケースは距離可能のまま返す。`retrieve_nearest_precedents()` は Gower 距離昇順で近傍と `decision_context` を返す（単一処方はしない）。全候補の順位は `ranked_candidates`、推論の意味論の一致は各先例の `semantics_compatible` と `n_semantics_mismatch`（距離は変えない）、使用キーが先例間で異なるときは `warnings` の `PRECEDENT_GOWER_KEYS_MIXED` で示す。
 
 ## Phase C（現行: 13.9–13.13）
 
@@ -49,10 +49,10 @@ evidence_runs/evidence_decision_review/run_<canonical_id>[_N]/
 2. 各レコードは `record_sha256`（payload 自己ハッシュ）と `previous_record_sha256`（genesis は `null`）で連鎖。正規フィールド集合以外（追加・欠落・重複・無名）は拒否。
 3. `append_decision_ledger_record()` は既存レコードを書き換えず末尾追加のみ。`verify_decision_ledger()` で連鎖改ざんを Fail-Fast。
 4. 必須フィールド: `record_id` / `evidence_profile_sha256` / `decision_state` / `reviewer_justification_md` / `actor_id` / `decided_at_jst`（形式 `YYYY-MM-DD HH:MM:SS JST`）。
-5. Discordance は `.agents/shared/evidence_discordance.R` + `schemas/discordance-advisory-v1.json`。方針は `k_neighbors` または `distance_radius`。乖離は **QA Review Candidate**（`severity=advisory`）のみ。workflow は停止しない。同票は `tie=true` で候補にしない。
+5. Discordance は `.agents/shared/evidence_discordance.R` + `schemas/discordance-advisory-v1.json`。方針は `k_neighbors` または `distance_radius`。検索結果を渡すと、`n_neighbors` 件に限らず全候補へ方針を適用する。乖離は **QA Review Candidate**（`severity=advisory`）のみ。workflow は停止しない。同票は `tie=true` で候補にしない。
 6. 文言契約（13.11）: `assert_discordance_wording_contract()` は **system 文言**（`wording`/`severity`/`advisory_flag`）のみ禁止語監査。`REJECT`/`REJECTED` 等の決定ラベルはスキャンしない。
 7. 軌道追跡は `.agents/shared/evidence_trajectory.R` + `schemas/decision-trajectory-v1.json`。`build_decision_trajectory()` / `trajectory_from_ledger()`（後者は `verify_decision_ledger()` 必須）。
-8. クラスタ安定性は `assess_cluster_stability()`。`patient_rows`（`subject_id`+`unit_id`）+ `refit_features` + `frozen_range` があるときのみ patient-level bootstrap co-clustering（`ASSESSED`）。`refit_features` 出力は Gower 前に `assert_evidence_feature_v1()` で検証。欠落時は `NOT_ASSESSED` / `CROSS_THEME_DEPENDENCE_UNAVAILABLE`。`attach_cluster_stability()` は n/k/linkage/labels 互換を検証。
+8. クラスタ安定性は `assess_cluster_stability()`。`patient_rows`（`subject_id`+`unit_id`）+ `refit_features` + `frozen_range` があるときのみ patient-level bootstrap co-clustering（`ASSESSED`）。`refit_features` 出力は Gower 前に `assert_evidence_feature_v1()` で検証。欠落時は `NOT_ASSESSED` / `CROSS_THEME_DEPENDENCE_UNAVAILABLE`。失敗した反復が `max_failure_rate`（既定 0.05）を超えると `NOT_ASSESSED` / `BOOTSTRAP_FAILURE_RATE_EXCEEDED`。安定性は `pair_co_clustering` と `proportion_ambiguous_pairs`（小さいほど明確）で読み、`mean_co_clustering` は指標にしない。`attach_cluster_stability()` は n/k/linkage/labels に加え、使用キーと `range_version` の互換を検証し、クラスタごとの合意度を付ける。距離行列から直接作ったクラスタは `stability_provenance = "UNVERIFIED"`。
 
 ## 鉄則
 

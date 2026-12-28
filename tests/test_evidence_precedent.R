@@ -628,5 +628,46 @@ assert_true(
   "Engine-backed historical case passes Draft-07 nested schema"
 )
 
+cat("=== D4 / D6 / D8 ranking provenance ===\n")
+rank_lib <- lapply(1:8, function(i) make_case(sprintf("R%02d", i), 0.10 + i / 1000, if (i <= 5) "monitor" else "investigate"))
+rank_query <- canonical_feat(0.10)
+rank_keys <- c("rd_estimate", "resolution_grade")
+rank_res <- retrieve_nearest_precedents(rank_query, base_versions, rank_lib, tiny_range, n_neighbors = 5L, keys = rank_keys)
+rank_full <- retrieve_nearest_precedents(rank_query, base_versions, rank_lib, tiny_range, n_neighbors = 8L, keys = rank_keys)
+pick <- function(x, nm) vapply(x, function(h) h[[nm]], if (identical(nm, "gower_distance")) numeric(1) else character(1))
+assert_true(
+  length(rank_res$neighborhood) == 5L && length(rank_res$ranked_candidates) == 8L &&
+    identical(pick(rank_res$ranked_candidates, "case_id"), pick(rank_full$neighborhood, "case_id")) &&
+    identical(pick(rank_res$ranked_candidates, "gower_distance"), pick(rank_full$neighborhood, "gower_distance")),
+  "ranked_candidates lists every scorable case in neighbour order"
+)
+boot_query <- rank_query
+boot_query$source$inferential_semantics <- setdiff(c("posterior", "bootstrap"), rank_query$source$inferential_semantics)
+boot_res <- retrieve_nearest_precedents(boot_query, base_versions, rank_lib, tiny_range, n_neighbors = 5L, keys = rank_keys)
+assert_true(
+  rank_res$n_semantics_mismatch == 0L && boot_res$n_semantics_mismatch == 5L &&
+    isFALSE(boot_res$neighborhood[[1L]]$semantics_compatible),
+  "Posterior/bootstrap mismatch is reported per case and in total"
+)
+assert_true(
+  identical(pick(rank_res$ranked_candidates, "gower_distance"), pick(boot_res$ranked_candidates, "gower_distance")),
+  "Semantics mismatch does not change distances or order"
+)
+assert_true(length(rank_res$warnings) == 0L, "Uniform keys => no mixed-key warning")
+no_delta <- extract_evidence_features(run_independent_beta_binomial(10, 100, 4, 100, seed = 7L)$evidence)
+with_delta <- extract_evidence_features(run_independent_beta_binomial(10, 100, 4, 100, seed = 7L, primary_delta = 0.05)$evidence)
+mixed_ctx <- list(decision_state = "monitor", reviewer_justification_md = "", actor_id = "qa", decided_at_jst = "2026-12-28 22:00:00 JST")
+mixed_res <- retrieve_nearest_precedents(
+  with_delta, v_eng,
+  list(
+    make_historical_precedent_case("M1", v_eng, with_delta, mixed_ctx),
+    make_historical_precedent_case("M2", v_eng, no_delta, mixed_ctx)
+  ), fr
+)
+assert_true(
+  identical(mixed_res$warnings, "PRECEDENT_GOWER_KEYS_MIXED"),
+  "Precedents with and without delta => PRECEDENT_GOWER_KEYS_MIXED"
+)
+
 cat(sprintf("\nTest Summary: %d Passed, %d Failed\n", test_pass, test_fail))
 if (test_fail > 0L) quit(status = 1L)

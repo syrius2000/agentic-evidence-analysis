@@ -148,7 +148,11 @@ make_historical_precedent_case <- function(case_id, versions, evidence_feature,
 #' @param n_neighbors positive integer (default 5)
 #' @param keys optional Gower feature key subset
 #' @param require_version_match if TRUE, drop version-incompatible cases
-#' @return ranked neighborhood with distances and full decision_context
+#' @return ranked neighborhood with distances and full decision_context.
+#'   \code{ranked_candidates} lists every scorable case (id, distance, decision
+#'   state). \code{semantics_compatible} compares posterior vs bootstrap and never
+#'   changes the distance. \code{warnings} holds PRECEDENT_GOWER_KEYS_MIXED when
+#'   distances in the ranking use different feature keys.
 retrieve_nearest_precedents <- function(query_feature, query_versions,
                                         historical_cases, frozen_range,
                                         n_neighbors = 5L, keys = NULL,
@@ -190,6 +194,7 @@ retrieve_nearest_precedents <- function(query_feature, query_versions,
     stop("[DUPLICATE_PRECEDENT_CASE_ID] case_id values must be unique")
   }
 
+  query_semantics <- as.character(query_feature$source$inferential_semantics)
   hits <- list()
   unscorable <- list()
   excluded <- list()
@@ -232,6 +237,7 @@ retrieve_nearest_precedents <- function(query_feature, query_versions,
       frozen_range,
       keys = keys
     )
+    case_semantics <- as.character(case$evidence_feature$source$inferential_semantics)
     hits[[length(hits) + 1L]] <- list(
       case_id = case$case_id,
       gower_distance = as.numeric(gp$distance),
@@ -239,6 +245,8 @@ retrieve_nearest_precedents <- function(query_feature, query_versions,
       gower_warnings = gp$warnings,
       version_compatible = ver$version_compatible,
       version_mismatches = ver$version_mismatches,
+      inferential_semantics = case_semantics,
+      semantics_compatible = identical(query_semantics, case_semantics),
       distance_scorable = TRUE,
       distance_status = "COMPARABLE",
       versions = case$versions,
@@ -263,6 +271,17 @@ retrieve_nearest_precedents <- function(query_feature, query_versions,
   n_take <- min(n_neighbors, length(hits))
   neighborhood <- hits[seq_len(n_take)]
 
+  # Full ranking without the feature payload, for radius-based discordance policies.
+  ranked_candidates <- lapply(hits, function(h) {
+    list(
+      case_id = h$case_id,
+      gower_distance = h$gower_distance,
+      decision_state = h$decision_context$decision_state
+    )
+  })
+  key_sets <- unique(lapply(hits, function(h) sort(h$gower_keys_used)))
+  warnings <- if (length(key_sets) > 1L) "PRECEDENT_GOWER_KEYS_MIXED" else character()
+
   decision_states <- vapply(
     neighborhood,
     function(h) h$decision_context$decision_state,
@@ -282,7 +301,11 @@ retrieve_nearest_precedents <- function(query_feature, query_versions,
     query_versions = q_versions,
     range_version = as.character(frozen_range$range_version),
     feature_schema_version = as.character(frozen_range$feature_schema_version),
+    query_inferential_semantics = query_semantics,
+    n_semantics_mismatch = sum(!vapply(neighborhood, function(h) h$semantics_compatible, logical(1))),
+    warnings = warnings,
     neighborhood = neighborhood,
+    ranked_candidates = ranked_candidates,
     unscorable_cases = unscorable,
     excluded_cases = excluded,
     decision_state_counts = decision_tab,

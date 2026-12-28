@@ -251,5 +251,36 @@ threw <- tryCatch(
 )
 assert_true(isFALSE(threw), "Discordance does not throw on divergence")
 
+cat("=== D4 Radius policy uses the full ranking ===\n")
+ranked12 <- lapply(1:12, function(i) {
+  list(case_id = sprintf("c%02d", i), gower_distance = i / 100, decision_state = if (i <= 5) "ACCEPT" else "HOLD")
+})
+retrieved <- list(
+  neighborhood = lapply(1:5, function(i) hit(sprintf("c%02d", i), i / 100, "ACCEPT")),
+  ranked_candidates = ranked12
+)
+wide <- evaluate_discordance_advisory("ACCEPT", retrieved, policy = "distance_radius", radius = 0.5)
+assert_true(
+  wide$n_neighborhood == 12L && identical(wide$dominant_state, "HOLD") && isTRUE(wide$is_qa_review_candidate),
+  "All 12 precedents inside the radius count, not only the 5 returned"
+)
+assert_true(
+  evaluate_discordance_advisory("ACCEPT", retrieved, policy = "distance_radius", radius = 0.05)$n_neighborhood == 5L,
+  "Radius still limits the neighbourhood"
+)
+assert_true(
+  evaluate_discordance_advisory("ACCEPT", retrieved, policy = "k_neighbors", k = 8L)$n_neighborhood == 8L &&
+    evaluate_discordance_advisory("ACCEPT", retrieved, policy = "k_neighbors", k = 3L)$n_neighborhood == 3L,
+  "k_neighbors is not capped at the returned neighbourhood"
+)
+edited <- retrieved
+edited$neighborhood <- edited$neighborhood[c(1, 3)]
+assert_true(
+  evaluate_discordance_advisory("ACCEPT", edited, policy = "distance_radius", radius = 0.5)$n_neighborhood == 2L,
+  "A caller-edited neighbourhood is used as given"
+)
+wide_schema <- validate_payload_against_schema(wide, "discordance-advisory-v1.json")
+assert_true(isTRUE(wide_schema$valid), "Radius advisory stays schema-valid")
+
 cat(sprintf("\nSummary: %d PASS / %d FAIL\n", test_pass, test_fail))
 if (test_fail > 0L) quit(status = 1L)

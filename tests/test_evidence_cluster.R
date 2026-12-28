@@ -663,5 +663,90 @@ assert_error_code(
   "Invalid delta atomicity never reaches ASSESSED"
 )
 
+cat("=== D1 Stability summaries distinguish stable from unstable partitions ===\n")
+abcd <- c("A", "B", "C", "D")
+rows_abcd <- expand.grid(subject_id = paste0("S", 1:8), unit_id = abcd, stringsAsFactors = FALSE)
+scripted_stability <- function(partitions, n_fail = 0L, n_bootstrap = 60L, keys = "rd_estimate", ...) {
+  i <- 0L
+  refit <- function(sampled_subject_ids) {
+    i <<- i + 1L
+    if (i <= n_fail) stop("scripted refit failure")
+    part <- partitions[[(i - 1L) %% length(partitions) + 1L]]
+    stats::setNames(lapply(part, function(g) canonical_feat(c(-0.9, 0.9)[g])), abcd)
+  }
+  assess_cluster_stability(
+    rows_abcd, refit, tiny_range,
+    labels = abcd, k = 2L, n_bootstrap = n_bootstrap, seed = 1L, keys = keys, ...
+  )
+}
+always_same <- scripted_stability(list(c(1, 1, 2, 2)))
+always_moving <- scripted_stability(list(c(1, 1, 2, 2), c(1, 2, 1, 2), c(1, 2, 2, 1)))
+assert_true(
+  isTRUE(all.equal(always_same$mean_co_clustering, 1 / 3)) &&
+    isTRUE(all.equal(always_moving$mean_co_clustering, 1 / 3)),
+  "mean_co_clustering is identical for stable and unstable partitions"
+)
+assert_true(
+  always_same$proportion_ambiguous_pairs == 0 && always_moving$proportion_ambiguous_pairs == 1,
+  "proportion_ambiguous_pairs is 0 when stable and 1 when unstable"
+)
+assert_true(
+  grepl("not a stability index", always_same$wording, fixed = TRUE),
+  "Stability wording warns about mean_co_clustering"
+)
+
+cat("=== D7 Failure-rate ceiling and provenance checks ===\n")
+at_limit <- scripted_stability(list(c(1, 1, 2, 2)), n_fail = 3L)
+over_limit <- scripted_stability(list(c(1, 1, 2, 2)), n_fail = 4L)
+assert_true(identical(at_limit$stability_status, "ASSESSED"), "Exactly 5% failures stay ASSESSED")
+assert_true(
+  identical(over_limit$stability_status, "NOT_ASSESSED") &&
+    identical(over_limit$stability_reason, "BOOTSTRAP_FAILURE_RATE_EXCEEDED") &&
+    over_limit$n_bootstrap_usable == 56L && over_limit$n_bootstrap_failed == 4L &&
+    is.null(over_limit$pair_co_clustering),
+  "More than 5% failures => NOT_ASSESSED with counts and no co-clustering"
+)
+assert_true(
+  identical(scripted_stability(list(c(1, 1, 2, 2)), n_fail = 4L, max_failure_rate = 0.1)$stability_status, "ASSESSED"),
+  "max_failure_rate is configurable"
+)
+assert_error_code(
+  scripted_stability(list(c(1, 1, 2, 2)), max_failure_rate = 1),
+  "INVALID_STABILITY_FAILURE_RATE", "max_failure_rate must be below 1"
+)
+cl_abcd <- cluster_evidence_features(
+  lapply(c(-0.9, -0.9, 0.9, 0.9), canonical_feat), tiny_range,
+  keys = "rd_estimate", labels = abcd, k = 2L
+)
+attached <- attach_cluster_stability(cl_abcd, always_same)
+assert_true(identical(attached$stability_provenance, "VERIFIED"), "Matching keys and range_version => VERIFIED")
+assert_true(
+  isTRUE(all.equal(unname(attached$stability_cluster_consensus), c(1, 1))) &&
+    attached$stability_proportion_ambiguous_pairs == 0,
+  "Attach exposes per-cluster consensus and ambiguous-pair share"
+)
+attached_moving <- attach_cluster_stability(cl_abcd, always_moving)
+assert_true(
+  isTRUE(all.equal(unname(attached_moving$stability_cluster_consensus), c(1 / 3, 1 / 3))),
+  "Per-cluster consensus drops for unstable partitions"
+)
+assert_true(identical(hc2$stability_provenance, "UNVERIFIED"), "Raw distance-matrix clusters => UNVERIFIED")
+assert_error_code(
+  attach_cluster_stability(cl_abcd, scripted_stability(list(c(1, 1, 2, 2)), keys = c("rd_estimate", "resolution_grade"))),
+  "gower_feature_keys mismatch", "Different Gower keys cannot be attached"
+)
+other_range <- cl_abcd
+other_range$range_version <- "other"
+assert_error_code(
+  attach_cluster_stability(other_range, always_same),
+  "range_version mismatch", "Different range_version cannot be attached"
+)
+attached_na <- attach_cluster_stability(cl_abcd, over_limit)
+assert_true(
+  identical(attached_na$stability_reason, "BOOTSTRAP_FAILURE_RATE_EXCEEDED") &&
+    is.null(attached_na$stability_provenance),
+  "Attach keeps the failure-rate reason"
+)
+
 cat(sprintf("\nTest Summary: %d Passed, %d Failed\n", test_pass, test_fail))
 if (test_fail > 0L) quit(status = 1L)
