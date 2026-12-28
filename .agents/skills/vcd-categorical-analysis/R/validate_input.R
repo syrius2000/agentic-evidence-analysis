@@ -1,14 +1,25 @@
 # validate_input.R — Input Validation & Fail-Fast Gateway for vcd-categorical-analysis v4.1
 
+# 共有の行番号・欠測確認を読み込む（作業フォルダから親へ順に探す）
+local({
+  d <- normalizePath(getwd(), winslash = "/", mustWork = FALSE)
+  while (!file.exists(file.path(d, ".agents", "shared", "csv_row_checks.R"))) {
+    if (dirname(d) == d) stop("[ERROR] .agents/shared/csv_row_checks.R が見つかりません。", call. = FALSE)
+    d <- dirname(d)
+  }
+  sys.source(file.path(d, ".agents", "shared", "csv_row_checks.R"), envir = parent.env(environment()))
+})
+
 #' 2次元名義分割表の厳格な入力境界検証
 #'
 #' @param data data.frame 入力データ
 #' @param vars character(2) 解析対象の2変数名
 #' @param freq character(1) 度数列名（aggregated モードでは必須、individual モードでは指定禁止）
 #' @param input_mode character(1) "aggregated" または "individual"
+#' @param row_lines integer 各行が入力CSVの何行目か（省略時は見出しを1行目として順に数える）
 #' @return 検証済み集計data.frame (var1, var2, Freq)
 #' @export
-validate_input_table <- function(data, vars, freq = NULL, input_mode = NULL) {
+validate_input_table <- function(data, vars, freq = NULL, input_mode = NULL, row_lines = seq_len(nrow(data)) + 1L) {
   record_failure <- function(error_code, message) {
     stop(sprintf("[%s] %s", error_code, message), call. = FALSE)
   }
@@ -91,10 +102,19 @@ validate_input_table <- function(data, vars, freq = NULL, input_mode = NULL) {
     df$Freq <- 1L
   }
 
+  # 5. 分析変数の欠測の検証（集計は欠測の行を黙って除き、空欄を名前のない水準にするため、その前に止める）
+  level_errors <- find_missing_levels(data, vars, row_lines)
+  if (length(level_errors) > 0L) {
+    record_failure("MISSING_VARIABLE_VALUES", paste(c(
+      "分析変数に欠測（空欄またはNA）があるため、計算を開始しません。",
+      paste0("- ", level_errors), missing_levels_guide, row_number_note
+    ), collapse = "\n"))
+  }
+
   # 集計
   agg <- stats::aggregate(Freq ~ ., data = df, FUN = sum)
 
-  # 5. 水準数の検証（各次元 I >= 2, J >= 2）
+  # 6. 水準数の検証（各次元 I >= 2, J >= 2）
   u1 <- unique(agg[[vars[1]]])
   u2 <- unique(agg[[vars[2]]])
   if (length(u1) < 2L || length(u2) < 2L) {
@@ -104,13 +124,13 @@ validate_input_table <- function(data, vars, freq = NULL, input_mode = NULL) {
     )
   }
 
-  # 6. 総度数（N > 0）の検証
+  # 7. 総度数（N > 0）の検証
   n_total <- sum(agg$Freq)
   if (n_total <= 0L) {
     record_failure("ZERO_TOTAL_COUNT", "総度数 N が 0 以下です。")
   }
 
-  # 7. ゼロマージン（行和または列和が0の空カテゴリ）の検出
+  # 8. ゼロマージン（行和または列和が0の空カテゴリ）の検出
   tab <- stats::xtabs(Freq ~ ., data = agg)
   r_sums <- rowSums(tab)
   c_sums <- colSums(tab)

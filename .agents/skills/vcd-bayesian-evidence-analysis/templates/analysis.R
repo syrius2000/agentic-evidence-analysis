@@ -262,12 +262,12 @@ input_errors <- c(
   if (length(level_errors) > 0L) c(
     sprintf("[ERROR] 分析変数に欠測（空欄またはNA）があるため、計算を開始しません（%s）。", basename(cfg$input)),
     paste0("- ", level_errors),
-    "欠測を1つの水準として分析するときや、水準の名前が「NA」のときは、「不明」などの別の名前に置き換えてください。分析から除くときは、該当行をCSVから除いてください。"
+    missing_levels_guide
   )
 )
 if (length(input_errors) > 0L) {
   options(warning.length = 8170L) # 既定の1000バイトでは、行番号の一覧が途中で切れる
-  stop(paste(c(input_errors, "行番号は見出しを1行目として数えています。"), collapse = "\n"), call. = FALSE)
+  stop(paste(c(input_errors, row_number_note), collapse = "\n"), call. = FALSE)
 }
 if (!freq_exists) {
   message(paste("[INFO] 度数列", freq_col, "が存在しないため、1行=1件として集計します。"))
