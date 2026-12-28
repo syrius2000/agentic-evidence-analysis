@@ -74,7 +74,10 @@ author: Claude (Claude Code)
 Gower (1971) の一般類似係数は、比較可能な属性にわたる得点 $s_{ijk}$ の平均である。本実装は全属性の重みを 1 とし、 $D_{ij} = 1 - S_{ij}$ を直接計算する。
 
 $$D_{ij} = \frac{\sum_{k \in \mathcal{K}} \delta_{ijk}  d_{ijk}}{\sum_{k \in \mathcal{K}} \delta_{ijk}}, \qquad
-\delta_{ijk} = \begin{cases} 1 & x_{ik},  x_{jk} \text{ がともに観測} \\ 0 & \text{それ以外} \end{cases}$$
+\delta_{ijk} = \begin{cases}
+1 & x_{ik}, x_{jk} \text{ がともに観測} \\
+0 & \text{それ以外}
+\end{cases}$$
 
 $$d_{ijk} = \begin{cases}
 \min\left(1,\ \dfrac{\lvert x_{ik} - x_{jk} \rvert}{R_k}\right) & \text{numeric},\quad R_k = \mathrm{max}_k - \mathrm{min}_k \\
