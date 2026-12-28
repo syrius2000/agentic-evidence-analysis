@@ -271,7 +271,7 @@ serialize_interface_v3 <- function(effect_result,
     input_sha256 = input_sha256,
     config_sha256 = config_sha256,
     deterministic_seed = posterior_result$deterministic_seed,
-    timestamp_jst = format(Sys.time(), "%Y-%m-%dT%H:%M:%S+09:00"),
+    timestamp_jst = format(Sys.time(), "%Y-%m-%dT%H:%M:%S+09:00", tz = "Asia/Tokyo"),
     r_version = R.version.string,
     platform = platform_str
   )

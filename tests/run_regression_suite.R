@@ -81,6 +81,7 @@ official_tests <- c(
   "tests/test_three_way_row_aggregation.R",
   "tests/test_three_way_invalid_counts.R",
   "tests/test_two_way_missing_levels.R",
+  "tests/test_two_way_timestamp_jst.R",
   "tests/test_vcd_bayesian_help.R",
   "tests/test_vcd_bayesian_cramers_v.R",
   "tests/test_vcd_bayesian_topk.R",
