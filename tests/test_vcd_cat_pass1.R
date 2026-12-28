@@ -1,3 +1,5 @@
+# 【旧仕様・正規スイート未登録】設定なしの1回実行と旧JSON構造は廃止。現在は --config が必須。
+# 現行の確認先: tests/test_vcd_categorical_smoke.R
 # tests/test_vcd_cat_pass1.R
 root <- normalizePath(".", mustWork = TRUE)
 analysis <- file.path(root, ".agents/skills/vcd-categorical-analysis/templates/analysis.R")

@@ -43,7 +43,10 @@ analysis_script <- file.path(repo_root, ".agents", "skills", "vcd-categorical-an
 # 一時作業ディレクトリ
 tmp_dir <- tempfile("vcd_pass0_test_")
 dir.create(tmp_dir, recursive = TRUE)
-on.exit(unlink(tmp_dir, recursive = TRUE), add = TRUE)
+# 出力rootはSkillのnamespace内に限られるため、解析出力だけはリポジトリ内の一時フォルダに置く
+test_out_root <- file.path(repo_root, "evidence_runs", "vcd_categorical", basename(tmp_dir))
+dir.create(test_out_root, recursive = TRUE)
+on.exit(unlink(c(tmp_dir, test_out_root), recursive = TRUE), add = TRUE)
 
 # 1. テスト用 CSV 作成
 test_csv <- file.path(tmp_dir, "test_input.csv")
@@ -83,11 +86,11 @@ inspection_sha <- pass0_sha256_file(inspection_path)
 # Test 1: MISSING_REQUIRED_CONFIG (--config 未指定で実行)
 # ============================================================
 cat("[TEST 1] Pass 0 設定未指定 (MISSING_REQUIRED_CONFIG)\n")
-cmd1 <- sprintf("Rscript %s --out %s", analysis_script, file.path(tmp_dir, "out1"))
+cmd1 <- sprintf("Rscript %s --out %s", analysis_script, file.path(test_out_root, "out1"))
 out1 <- suppressWarnings(system(cmd1, intern = TRUE, ignore.stderr = FALSE))
 status1 <- attr(out1, "status")
 assert(!is.null(status1) && status1 != 0, "config 未指定時は非ゼロ終了する")
-run_state1 <- file.path(tmp_dir, "out1", "run_state.json")
+run_state1 <- file.path(test_out_root, "out1", "run_state.json")
 assert(file.exists(run_state1), "out ディレクトリに run_state.json が記録される")
 if (file.exists(run_state1)) {
   s1 <- jsonlite::fromJSON(run_state1)
@@ -118,11 +121,11 @@ cfg2_data <- list(
 )
 writeLines(jsonlite::toJSON(cfg2_data, auto_unbox = TRUE, pretty = TRUE), cfg2_path)
 
-cmd2 <- sprintf("Rscript %s --config %s --out %s", analysis_script, cfg2_path, file.path(tmp_dir, "out2"))
+cmd2 <- sprintf("Rscript %s --config %s --out %s", analysis_script, cfg2_path, file.path(test_out_root, "out2"))
 out2 <- suppressWarnings(system(cmd2, intern = TRUE, ignore.stderr = FALSE))
 status2 <- attr(out2, "status")
 assert(!is.null(status2) && status2 != 0, "スキル名不一致時は非ゼロ終了する")
-run_state2 <- file.path(tmp_dir, "out2", "run_state.json")
+run_state2 <- file.path(test_out_root, "out2", "run_state.json")
 if (file.exists(run_state2)) {
   s2 <- jsonlite::fromJSON(run_state2)
   assert(identical(s2$status, "failed"), "run_state status == 'failed'")
@@ -153,11 +156,11 @@ cfg3_data <- list(
 )
 writeLines(jsonlite::toJSON(cfg3_data, auto_unbox = TRUE, pretty = TRUE), cfg3_path)
 
-cmd3 <- sprintf("Rscript %s --config %s --out %s", analysis_script, cfg3_path, file.path(tmp_dir, "out3"))
+cmd3 <- sprintf("Rscript %s --config %s --out %s", analysis_script, cfg3_path, file.path(test_out_root, "out3"))
 out3 <- suppressWarnings(system(cmd3, intern = TRUE, ignore.stderr = FALSE))
 status3 <- attr(out3, "status")
 assert(!is.null(status3) && status3 != 0, "SHA-256 不一致時は非ゼロ終了する")
-run_state3 <- file.path(tmp_dir, "out3", "run_state.json")
+run_state3 <- file.path(test_out_root, "out3", "run_state.json")
 if (file.exists(run_state3)) {
   s3 <- jsonlite::fromJSON(run_state3)
   assert(identical(s3$status, "failed"), "run_state status == 'failed'")
@@ -196,21 +199,23 @@ cfg4_data <- list(
 )
 writeLines(jsonlite::toJSON(cfg4_data, auto_unbox = TRUE, pretty = TRUE), cfg4_path)
 
-cmd4 <- sprintf("Rscript %s --config %s --out %s --label test_success", analysis_script, cfg4_path, file.path(tmp_dir, "out4"))
+cmd4 <- sprintf("Rscript %s --config %s --out %s --label test_success", analysis_script, cfg4_path, file.path(test_out_root, "out4"))
 out4 <- suppressWarnings(system(cmd4, intern = TRUE, ignore.stderr = FALSE))
 status4 <- attr(out4, "status")
 assert(is.null(status4) || status4 == 0, "正常設定ではゼロ終了（成功）する")
 
 # run_id ディレクトリの検索
-out4_runs <- list.dirs(file.path(tmp_dir, "out4"), recursive = FALSE)
+out4_dirs <- list.dirs(file.path(test_out_root, "out4"), recursive = FALSE)
+out4_runs <- out4_dirs[grepl("^run_", basename(out4_dirs))]
 assert(length(out4_runs) >= 1L, "run_<first16> 出力ディレクトリが作成された")
 if (length(out4_runs) >= 1L) {
   run_dir4 <- out4_runs[1]
-  state4_file <- file.path(run_dir4, "run_state.json")
-  assert(file.exists(state4_file), "run_state.json が生成された")
+  state4_file <- file.path(run_dir4, "run_meta.json")
+  assert(file.exists(state4_file), "run_meta.json が生成された")
+  assert(!file.exists(file.path(run_dir4, "run_state.json")), "廃止済みの run_state.json は run 内に作られない")
   if (file.exists(state4_file)) {
     s4 <- jsonlite::fromJSON(state4_file)
-    assert(identical(s4$status, "completed"), "run_state status == 'completed'")
+    assert(identical(s4$run_state, "completed"), "run_state == 'completed'")
     assert(!is.null(s4$analysis_signature), "analysis_signature が記録されている")
   }
   json4_file <- file.path(run_dir4, "categorical_results.json")
@@ -240,7 +245,7 @@ forbidden_args_list <- list(
 )
 
 for (f_args in forbidden_args_list) {
-  out5_dir <- file.path(tmp_dir, paste0("out5_", gsub("[^a-zA-Z0-9]", "_", f_args[1])))
+  out5_dir <- file.path(test_out_root, paste0("out5_", gsub("[^a-zA-Z0-9]", "_", f_args[1])))
   cmd5 <- sprintf("Rscript %s --config %s --out %s %s %s",
                   analysis_script, cfg4_path, out5_dir, f_args[1], f_args[2])
   out5 <- suppressWarnings(system(cmd5, intern = TRUE, ignore.stderr = FALSE))
@@ -292,7 +297,7 @@ write.csv(data.frame(
   Freq      = c(100L, 100L)
 ), tampered_csv, row.names = FALSE)
 
-out6_dir <- file.path(tmp_dir, "out6")
+out6_dir <- file.path(test_out_root, "out6")
 cmd6 <- sprintf("Rscript %s --config %s --out %s", analysis_script, cfg6_path, out6_dir)
 out6 <- suppressWarnings(system(cmd6, intern = TRUE, ignore.stderr = FALSE))
 status6 <- attr(out6, "status")
@@ -323,7 +328,7 @@ options(vcd_categorical.source_only = FALSE)
 cfg7_tampered <- cfg4_data
 cfg7_tampered$mock_verified <- TRUE
 
-out7_dir <- file.path(tmp_dir, "out7")
+out7_dir <- file.path(test_out_root, "out7")
 res7 <- tryCatch(
   run_categorical_analysis_core(
     config_data = cfg7_tampered,
@@ -356,7 +361,7 @@ assert(length(run_dirs7) == 0L, "偽造遮断時に run_<sig> ディレクトリ
 # Test 8: development 実行モードのインメモリ専用性検証 (Task 2.3)
 # ============================================================
 cat("[TEST 8] development 実行モードのインメモリ専用性検証 (Task 2.3)\n")
-out8_dir <- file.path(tmp_dir, "out8_dev_empty")
+out8_dir <- file.path(test_out_root, "out8_dev_empty")
 dir.create(out8_dir, recursive = TRUE)
 
 dev_config <- list(
@@ -379,6 +384,13 @@ assert(identical(res8$execution_mode, "development"), "res$execution_mode == 'de
 assert(!is.null(res8$diag_res), "res に diag_res が含まれる")
 assert(!is.null(res8$evid_res), "res に evid_res が含まれる")
 assert(!is.null(res8$post_res), "res に post_res が含まれる")
+# 同じ入力の canonical 実行（Test 4）と、セル診断が一致すること
+dev_cells <- res8$evid_res$cells_df
+dev_cells <- dev_cells[order(dev_cells$row_level, dev_cells$col_level), ]
+ref_cells <- j4$cells[order(j4$cells$row_level, j4$cells$col_level), ]
+assert(identical(as.integer(dev_cells$observed), as.integer(ref_cells$observed)) &&
+         max(abs(dev_cells$pearson_res - ref_cells$pearson_res)) < 1e-4,
+       "development モードのセル診断が canonical の結果と一致する")
 
 # out8_dir にファイルやサブディレクトリが一切生成されていないこと
 files_in_out8 <- list.files(out8_dir, recursive = TRUE, all.files = TRUE, no.. = TRUE)
@@ -394,7 +406,7 @@ cfg9_tampered$vars <- c("Treatment", "OtherVar")
 cfg9_path <- file.path(tmp_dir, "config_tampered_vars.json")
 writeLines(jsonlite::toJSON(cfg9_tampered, auto_unbox = TRUE, pretty = TRUE), cfg9_path)
 
-out9_dir <- file.path(tmp_dir, "out9")
+out9_dir <- file.path(test_out_root, "out9")
 cmd9 <- sprintf("Rscript %s --config %s --out %s", analysis_script, cfg9_path, out9_dir)
 out9 <- suppressWarnings(system(cmd9, intern = TRUE, ignore.stderr = FALSE))
 status9 <- attr(out9, "status")
@@ -422,7 +434,7 @@ cfg10_unbound$pass0_provenance$canonical_config_sha256 <- NULL
 cfg10_path <- file.path(tmp_dir, "config_unbound.json")
 writeLines(jsonlite::toJSON(cfg10_unbound, auto_unbox = TRUE, pretty = TRUE), cfg10_path)
 
-out10_dir <- file.path(tmp_dir, "out10")
+out10_dir <- file.path(test_out_root, "out10")
 cmd10 <- sprintf("Rscript %s --config %s --out %s", analysis_script, cfg10_path, out10_dir)
 out10 <- suppressWarnings(system(cmd10, intern = TRUE, ignore.stderr = FALSE))
 status10 <- attr(out10, "status")
@@ -450,7 +462,7 @@ cfg11_nofreq$pass0_provenance$canonical_config_sha256 <- compute_canonical_confi
 cfg11_path <- file.path(tmp_dir, "config_nofreq.json")
 writeLines(jsonlite::toJSON(cfg11_nofreq, auto_unbox = TRUE, pretty = TRUE), cfg11_path)
 
-out11_dir <- file.path(tmp_dir, "out11")
+out11_dir <- file.path(test_out_root, "out11")
 cmd11 <- sprintf("Rscript %s --config %s --out %s", analysis_script, cfg11_path, out11_dir)
 out11 <- suppressWarnings(system(cmd11, intern = TRUE, ignore.stderr = FALSE))
 status11 <- attr(out11, "status")
@@ -479,7 +491,7 @@ cfg12_indiv_freq$pass0_provenance$canonical_config_sha256 <- compute_canonical_c
 cfg12_path <- file.path(tmp_dir, "config_indiv_freq.json")
 writeLines(jsonlite::toJSON(cfg12_indiv_freq, auto_unbox = TRUE, pretty = TRUE), cfg12_path)
 
-out12_dir <- file.path(tmp_dir, "out12")
+out12_dir <- file.path(test_out_root, "out12")
 cmd12 <- sprintf("Rscript %s --config %s --out %s", analysis_script, cfg12_path, out12_dir)
 out12 <- suppressWarnings(system(cmd12, intern = TRUE, ignore.stderr = FALSE))
 status12 <- attr(out12, "status")
@@ -507,7 +519,7 @@ cfg13_arity$pass0_provenance$canonical_config_sha256 <- compute_canonical_config
 cfg13_path <- file.path(tmp_dir, "config_arity.json")
 writeLines(jsonlite::toJSON(cfg13_arity, auto_unbox = TRUE, pretty = TRUE), cfg13_path)
 
-out13_dir <- file.path(tmp_dir, "out13")
+out13_dir <- file.path(test_out_root, "out13")
 cmd13 <- sprintf("Rscript %s --config %s --out %s", analysis_script, cfg13_path, out13_dir)
 out13 <- suppressWarnings(system(cmd13, intern = TRUE, ignore.stderr = FALSE))
 status13 <- attr(out13, "status")
@@ -538,7 +550,7 @@ cfg14_hacked$pass0_provenance$canonical_config_sha256 <- hacked_sha
 cfg14_path <- file.path(tmp_dir, "config_hacked_vars.json")
 writeLines(jsonlite::toJSON(cfg14_hacked, auto_unbox = TRUE, pretty = TRUE), cfg14_path)
 
-out14_dir <- file.path(tmp_dir, "out14")
+out14_dir <- file.path(test_out_root, "out14")
 cmd14 <- sprintf("Rscript %s --config %s --out %s", analysis_script, cfg14_path, out14_dir)
 out14 <- suppressWarnings(system(cmd14, intern = TRUE, ignore.stderr = FALSE))
 status14 <- attr(out14, "status")
@@ -573,7 +585,7 @@ cfg15_legacy$pass0_provenance$canonical_config_sha256 <- legacy_alpha_sha
 cfg15_path <- file.path(tmp_dir, "config_legacy_alpha.json")
 writeLines(jsonlite::toJSON(cfg15_legacy, auto_unbox = TRUE, pretty = TRUE), cfg15_path)
 
-out15_dir <- file.path(tmp_dir, "out15")
+out15_dir <- file.path(test_out_root, "out15")
 cmd15 <- sprintf("Rscript %s --config %s --out %s", analysis_script, cfg15_path, out15_dir)
 out15 <- suppressWarnings(system(cmd15, intern = TRUE, ignore.stderr = FALSE))
 status15 <- attr(out15, "status")
@@ -603,7 +615,7 @@ writeLines(c("# Pass 0 Scope", "テスト用スコープ確定文書"), scope_do
 
 cfg16_out <- file.path(tmp_dir, "config_pass0_finalized.json")
 finalize_script <- file.path(repo_root, ".agents", "shared", "finalize_pass0_config.R")
-out16_dir <- file.path(tmp_dir, "out16")
+out16_dir <- file.path(test_out_root, "out16")
 
 cmd_finalize <- sprintf(
   'Rscript "%s" --inspection-results "%s" --scope "%s" --config-out "%s" --skill "vcd-categorical-analysis" --input "%s" --output-dir "%s" --run-id "run_e2e_pass0" --vars "Treatment,Response" --freq "Freq" --input-mode "aggregated"',
@@ -624,11 +636,11 @@ out16_runs <- list.dirs(out16_dir, recursive = FALSE)
 run_dirs16 <- out16_runs[grepl("^run_", basename(out16_runs))]
 assert(length(run_dirs16) >= 1L, "finalize_pass0_config.R 設定から run_<first16> が生成された")
 if (length(run_dirs16) >= 1L) {
-  state16_file <- file.path(run_dirs16[1], "run_state.json")
-  assert(file.exists(state16_file), "run_state.json が生成された (実生成設定)")
+  state16_file <- file.path(run_dirs16[1], "run_meta.json")
+  assert(file.exists(state16_file), "run_meta.json が生成された (実生成設定)")
   if (file.exists(state16_file)) {
     s16 <- jsonlite::fromJSON(state16_file)
-    assert(identical(s16$status, "completed"), "run_state status == 'completed' (実生成設定)")
+    assert(identical(s16$run_state, "completed"), "run_state == 'completed' (実生成設定)")
     assert(!is.null(s16$analysis_signature), "analysis_signature が記録されている (実生成設定)")
   }
   json16_file <- file.path(run_dirs16[1], "categorical_results.json")

@@ -1,3 +1,5 @@
+# 【旧仕様・正規スイート未登録】exec-topk-layout は標準化（e1d1343）で廃止。
+# 現行の確認先: tests/test_vcd_dashboard_layout_integration.R
 # Test: vcd-dashboard-layout-fix Core
 # 目的: ダッシュボードの主要セクションが 1 カラムに固定され、順序が正しいことを検証する
 

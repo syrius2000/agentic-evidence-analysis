@@ -1,3 +1,5 @@
+# 【旧仕様・正規スイート未登録】BF10と旧閾値の表示は標準化（e1d1343）で廃止。
+# 現行の確認先: tests/test_three_way_dashboard_html.R
 # vcd-dashboard-layout-fix: BF10 / Evidence 閾値の表示書式（dashboard.Rmd と整合）
 
 suppressPackageStartupMessages({

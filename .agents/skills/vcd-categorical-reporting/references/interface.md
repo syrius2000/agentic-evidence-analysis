@@ -1,80 +1,54 @@
-# VCD Analysis ↔ Reporting インターフェース契約
+# 比較エビデンス報告 インターフェース契約（v3）
 
-interface_version: "2.1"
+成果物の形式と受け渡しの一覧。規範は [SKILL.md](../SKILL.md)、`openspec/specs/comparative-evidence-reporting/spec.md`、`openspec/specs/evidence-run-layout/spec.md` に従う。
 
 ## 出力ディレクトリ
 
-現行のreporting成果物は `./evidence_runs/vcd_categorical_reporting/run_<canonical_id>[_N]/` 配下。明示rootを使う場合も、このSkillのnamespace内に限る。旧analysis root `evidence_runs/vcd_categorical/` の `data_profile.json` 連携は移行対象のlegacy interfaceであり、reportingが新規永続出力するrootとは区別する。旧形式 `./skill_out/vcd_categorical/` は履歴例。
+`./evidence_runs/vcd_categorical_reporting/run_<canonical_id>[_N]/` 配下。明示rootを使う場合も、このSkillのnamespace内に限る。旧形式 `./skill_out/vcd_categorical/` は履歴例であり、新規の保存先には使わない。
 
-## Pass 1 出力: data_profile.json
-## Pass 2 出力: data_profile_post.json
+## 入力
 
-| フィールド | 型 | 説明 |
+`generate_comparative_report()` に渡す集計データフレーム。1行が「テーマ × 群」で、同じ組の重複は拒否する。
+
+| 引数 | 既定の列名 | 内容 |
 | :--- | :--- | :--- |
-| n_dimensions | int | 変数の数（2 or 3） |
-| variables | object | 変数名をキー、{n_levels, levels} を値 |
-| total_cells | int | 全セル数 |
-| total_cells_2way_marginal | int | 2-way 周辺表のセル数 |
-| n_nonzero_cells | int | Freq > 0 のセル数 |
-| sparsity_ratio | float | n_nonzero_cells / total_cells |
-| warning | string | ゼロセル等の警告メッセージ（無ければ null） |
+| `theme_col` | `theme` | テーマ（SOC、PT、傷病名など） |
+| `group_col` | `arm` | 比較群 |
+| `events_col` | `events` | イベントを発現した人数 |
+| `total_col` | `total` | 群の対象人数 |
 
-## Pass 2 入力: render_config.json
+比較の組は `contrast_mode` で決める。
 
-| フィールド | 型 | 既定値 | 説明 |
-| :--- | :--- | :--- | :--- |
-| collapse_below_n | int | 0 | この Freq 以下のセルを集約（0=集約しない） |
-| max_levels_per_var | int | 999 | 各変数の最大水準数（超過分は集約） |
-| strata_to_render | array(string) | [] | gt マトリックスを生成する層（空=全層） |
-| gt_matrix_vars | array(int) | [1, 2] | マトリックスの行・列に使う変数インデックス |
-| plot_mode | string | "auto" | "auto" / "always" / "residual_only" |
+| 値 | 比較の組 |
+| :--- | :--- |
+| `reference_vs_all`（既定） | `reference_arm` と他の全群。省略時は名前順で最初の群を対照にする |
+| `all_pairs` | 全群の総当たり |
+| `explicit` | `target_arm` と `reference_arm` の1組 |
 
-※ R側は未知のキーを無視し、不正な型は既定値にフォールバックする（`validate_config`）。
+重み付きなど独立2群でない設計では、対応するデザインエンジンの結果を `evidence_overrides` で渡す。集計度数との不一致は、runを予約する前に拒否する。
 
-## Pass 2 出力ファイル規約
+## 出力
 
-| ファイル名パターン | 形式 | 生成元 | 消費先 |
-| :--- | :--- | :--- | :--- |
-| `data_profile.json` | JSON | analysis (Pass 1) | reporting |
-| `data_profile_post.json` | JSON | analysis (Pass 2) | reporting |
-| `summary_{data}.json` | JSON | analysis (Pass 2) | reporting |
-| `residuals_{data}.csv` | CSV | analysis (Pass 2) | reporting |
-| `residuals_{data}_significant.csv` | CSV | analysis (Pass 2) | reporting |
-| `matrix_marginal_{data}.html` | gt HTML | analysis (Pass 2) | reporting |
-| `matrix_{data}_{layer}.html` | gt HTML | analysis (Pass 2) | reporting |
-| `dt_residuals_{data}.html` | DT HTML | analysis (Pass 2) | reporting |
-| `mosaic_{data}.png` | PNG | analysis (Pass 2) | reporting |
-| `assoc_{data}.png` | PNG | analysis (Pass 2) | reporting |
-| `cotab_{data}.png` | PNG | analysis (Pass 2) | reporting |
+| ファイル | 生成 | 内容 |
+| :--- | :--- | :--- |
+| `comparative_evidence.json` | Pass 1 | **正本の結果**。top-level は `comparative-evidence-batch-v1`、`contrasts[*]` は `comparative-evidence-v1`（`schemas/comparative-evidence-v1.json`） |
+| `comparative_summary.csv` | Pass 1 | 比較ごとの要約指標と来歴 |
+| `comparative_report.md` | Pass 1 | 日本語の Markdown レポート |
+| `dashboard_preview.html` | Pass 1 | 暫定表示。要約を含まない |
+| `results_manifest.json` | Pass 1 | 計算結果の SHA-256 一覧 |
+| `run_handover.json` | Pass 1 | Pass 2 と Pass 3 の実行案内（`next_actions`） |
+| `run_meta.json` | Pass 1〜3 | スキルID、`run_state`、`pass_status`、実務閾値の方針、各成果物のハッシュ |
+| `session_info.txt` | Pass 1 | R の環境情報 |
+| `executive_summary.md` | Pass 2 | 計算結果に基づくAI考察 |
+| `dashboard.html` | Pass 3 | 要約の全文を含む完全オフラインの Dashboard |
 
-## summary_*.json スキーマ
-
-```json
-{
-  "interface_version": "2.1",
-  "test_used": "string",
-  "models_tested": ["string"],
-  "deviance_main": "number",
-  "df_main": "integer",
-  "deviance_2way": "number",
-  "df_2way": "integer",
-  "p_value_main_vs_2way": "number",
-  "cramers_v_marginal": "number",
-  "top_residuals_main": [{"cell": "string", "res": "number"}],
-  "top_residuals_2way": [{"cell": "string", "res": "number"}],
-  "strata_summary": {
-    "strata_var": "string",
-    "n_strata": "integer",
-    "max_abs_res_per_stratum": {"layer_name": "number"},
-    "cramers_v_per_stratum": {"layer_name": "number"},
-    "n_significant_cells_5pct": "integer",
-    "n_significant_cells_1pct": "integer",
-    "total_cells": "integer"
-  }
-}
-```
+`run_state` は Pass 1 の後も `active` のままで、Pass 3 の確定で `sealed` になる。
 
 ## 変更ルール
 
-- analysis 側が出力フォーマットを変更する場合、interface_version をインクリメントすること。
-- reporting 側は interface_version を確認し、非互換の場合はユーザーに警告すること。
+- 結果 JSON の形を変えるときは、`schema_version` と対応する schema、OpenSpec を合わせて更新する。
+- 表示層は、正本 JSON の値を再計算したり、欠けた評価を補完したりしない。
+
+## 旧インターフェース
+
+`interface_version: "2.1"` の2段階手順（`vcd-categorical-analysis` が書いた `summary_*.json` と `residuals_*.csv` などを読む形）は廃止した。現在の `analysis.R` はこれらを出力しない。保存済みの旧レポートを読むときは [report-template.md](report-template.md) を参照する。

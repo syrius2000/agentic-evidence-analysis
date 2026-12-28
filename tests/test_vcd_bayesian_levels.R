@@ -1,4 +1,6 @@
 #!/usr/bin/env Rscript
+# 【旧仕様・正規スイート未登録】旧Evidence Scoreの多段階閾値は4軸診断（e1d1343）へ置換。
+# 現行の確認先: tests/test_three_way_computation_engine.R
 # tests/test_vcd_bayesian_levels.R
 # TDD RED: Evidence Scoreの多段階閾値(Level 1/2/3)とDual-Filter警告の検証
 root <- normalizePath(".", mustWork = TRUE)

@@ -1,3 +1,5 @@
+# 【旧仕様・正規スイート未登録】旧ダッシュボードの独自フィルタは標準化（e1d1343）で廃止。
+# 現行の確認先: tests/test_three_way_dashboard_html.R
 # dashboard.Rmd: 全セル表のカテゴリ列に複数水準フィルタ（select multiple）が含まれること
 # Run from repo root: Rscript tests/test_vcd_bayesian_dashboard_multiselect_filters.R
 

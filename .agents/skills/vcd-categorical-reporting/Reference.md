@@ -1,10 +1,10 @@
 # リファレンス: vcd-categorical-reporting
 
-本スキルは、過去のカテゴリカル分析レポートの再現・互換保守を対象とするレガシー経路です。新規の2次元分析は [vcd-categorical-analysis](../vcd-categorical-analysis/SKILL.md) を使用してください。実行契約の正本は [SKILL.md](SKILL.md) と `references/` 配下の文書です。
+本スキルの現行機能は、比較群間のエビデンス報告（v3）です。1つの2次元分割表の関連を調べる分析は [vcd-categorical-analysis](../vcd-categorical-analysis/SKILL.md) を使用してください。実行契約の正本は [SKILL.md](SKILL.md) で、手順は [workflow.md](references/workflow.md)、成果物の形式は [interface.md](references/interface.md) にあります。
 
-## 1. 考察生成の論理構成
+## 1. 旧レポートの考察構成（参考）
 
-本スキルでは、以下の優先順位で統計事実を言語化します。
+v3より前の残差レポートでは、以下の優先順位で統計事実を言語化していました。v3の考察には使いません。
 
 1. **実用的意義（効果量）**: Cramér's V が「実務的に意味のある大きさ」か。
 2. **局所的特異性（残差）**: どのセグメント（セル）が期待値から乖離しているか。
@@ -12,6 +12,7 @@
 
 ## 2. 共通指標へのポインタ
 
+- [比較エビデンスの数理（v3）](../../../docs/reference/comparative_evidence_math.md)
 - [ピアソン残差の解釈基準](../../../docs/reference/stats_categorical.md)
 - [Cramér's V による効果量判定](../../../docs/reference/stats_categorical.md)
 

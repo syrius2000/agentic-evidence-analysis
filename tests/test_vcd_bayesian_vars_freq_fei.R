@@ -1,3 +1,5 @@
+# 【旧仕様・正規スイート未登録】Fei（1次元）は廃止（e1d1343）。--vars と --freq の確認は現行テストへ移した。
+# 現行の確認先: tests/test_vcd_bayesian_cli_contracts.R
 # --vars / --freq の非既定列 + 1-way Fei の検証
 # Run from repo root: Rscript tests/test_vcd_bayesian_vars_freq_fei.R
 

@@ -509,104 +509,79 @@ test_that("TC-05: 入力行シャッフル不変性と RFC 3986 準拠 cell_id �
 })
 
 # -----------------------------------------------------------------------------
-# TC-06: 未指定時の後方互換性と 1 ビット不変性テスト (F-CRR-005)
+# TC-06: 未指定時の後方互換性と再現性 (F-CRR-005)
+# ゴールデン（2026-09-12 生成）は主事前 α=1.0・JSON小数4桁の旧成果物。現行は主事前 α=0.5
+# （Jeffreys）・丸めなしで、α=1.0 は感度分析に残る。条件付き割合以外はゴールデンの表示桁で
+# 一致し、条件付き割合は旧・新とも対応する厳密な Beta 事後と合うことを確かめる。
 # -----------------------------------------------------------------------------
 test_that("TC-06: conditional_rank_reproducibility 未指定時の後方互換性と再現性", {
-  temp_dir <- tempfile("crr_test_")
+  # 出力rootはSkillのnamespace内に限られる
+  temp_dir <- file.path(getwd(), "evidence_runs", "vcd_bayesian", basename(tempfile("crr_test_")))
   dir.create(temp_dir, recursive = TRUE)
-  out_dir1 <- file.path(temp_dir, "output1")
-  out_dir2 <- file.path(temp_dir, "output2")
-  dir.create(out_dir1)
-  dir.create(out_dir2)
+  on.exit(unlink(temp_dir, recursive = TRUE), add = TRUE)
 
-  config_data1 <- list(
-    input = ucb_path,
-    vars = vars_3way,
-    freq = "Freq",
-    output_dir = out_dir1,
-    run_id = "test_backward_compat_run1",
-    base_models = c("M1", "M5"),
-    seed = 42L
-  )
-  cfg_file1 <- file.path(temp_dir, "analysis_config1.json")
-  write_json(config_data1, cfg_file1, auto_unbox = TRUE)
+  fixture_dir <- file.path(getwd(), "tests/fixtures/dashboard_ui/ucb_admissions_three_way_v1")
+  golden_path <- file.path(fixture_dir, "evidence_results.json")
+  golden <- fromJSON(golden_path, simplifyVector = FALSE)
 
-  # analysis.R 実行 1
-  cmd1 <- sprintf("Rscript %s --config %s", file.path(script_dir, "analysis.R"), cfg_file1)
-  exit_code1 <- system(cmd1)
-  expect_equal(exit_code1, 0L)
+  run_once <- function(label) {
+    out_dir <- file.path(temp_dir, label)
+    dir.create(out_dir)
+    cfg <- fromJSON(file.path(fixture_dir, "analysis_config.json"), simplifyVector = FALSE)
+    cfg$output_dir <- out_dir
+    cfg_file <- file.path(temp_dir, paste0(label, ".json"))
+    write_json(cfg, cfg_file, auto_unbox = TRUE)
+    out <- system2(
+      "Rscript", c(shQuote(file.path(script_dir, "analysis.R")), "--config", shQuote(cfg_file)),
+      env = paste0("ANALYSIS_EXEC_TIMESTAMP=", golden$provenance$executed_at),
+      stdout = TRUE, stderr = TRUE
+    )
+    expect_null(attr(out, "status"), info = paste(out, collapse = "\n"))
+    runs <- list.dirs(out_dir, full.names = TRUE, recursive = FALSE)
+    runs <- runs[grepl("^run_", basename(runs))]
+    expect_length(runs, 1L)
+    file.path(runs[1L], "evidence_results.json")
+  }
+  file1 <- run_once("output1")
+  file2 <- run_once("output2")
 
-  run_dirs1 <- list.dirs(out_dir1, full.names = TRUE, recursive = FALSE)
-  expect_true(length(run_dirs1) >= 1L)
-  ev_file1 <- file.path(run_dirs1[1L], "evidence_results.json")
-  expect_true(file.exists(ev_file1))
+  # 同じ設定・同じ時刻なら、出力先が違っても結果JSONはバイト単位で一致する
+  expect_identical(sha256_file(file1), sha256_file(file2))
 
-  res_json1 <- fromJSON(ev_file1, simplifyVector = FALSE)
-  # 新オブジェクト不在
-  expect_null(res_json1$conditional_rank_reproducibility)
-  expect_true(!("conditional_rank_reproducibility" %in% names(res_json1)))
+  current <- fromJSON(file1, simplifyVector = FALSE)
+  expect_false("conditional_rank_reproducibility" %in% names(current))
+  expect_setequal(names(current), names(golden))
 
-  # 既存ゴールデン fixture との比較 (ucb_admissions_three_way_v1)
-  golden_path <- file.path(getwd(), "tests/fixtures/dashboard_ui/ucb_admissions_three_way_v1/evidence_results.json")
-  if (file.exists(golden_path)) {
-    golden_json <- fromJSON(golden_path, simplifyVector = FALSE)
-    # モデル比較結果 (M1〜M9 の deviance, df, bic) がゴールデンと完全一致
-    expect_equal(res_json1$model_comparison, golden_json$model_comparison)
-    # 多重基準セル診断 (M1, M5) の構造・キーが完全一致
-    expect_equal(names(res_json1$cell_diagnostics), names(golden_json$cell_diagnostics))
-    expect_equal(res_json1$cell_diagnostics$M5$counts, golden_json$cell_diagnostics$M5$counts)
+  # モデル比較・効果量・セル診断は、ゴールデンの保存桁（小数4桁）で一致する
+  for (section in c("input_summary", "models", "effects", "cells")) {
+    now <- unlist(current[[section]])
+    old <- unlist(golden[[section]])
+    expect_identical(names(now), names(old), info = section)
+    now_num <- suppressWarnings(as.numeric(now))
+    old_num <- suppressWarnings(as.numeric(old))
+    is_num <- !is.na(old_num)
+    expect_identical(is_num, !is.na(now_num), info = section)
+    expect_identical(unname(now[!is_num]), unname(old[!is_num]), info = section)
+    expect_lte(max(abs(now_num[is_num] - old_num[is_num])), 5.001e-5)
   }
 
-  # 同一条件・固定タイムスタンプ無依存な統計セクションの完全同一性
-  config_data2 <- config_data1
-  config_data2$output_dir <- out_dir2
-  config_data2$run_id <- "test_backward_compat_run1" # 同一run_id
-  cfg_file2 <- file.path(temp_dir, "analysis_config2.json")
-  write_json(config_data2, cfg_file2, auto_unbox = TRUE)
-
-  cmd2 <- sprintf("Rscript %s --config %s", file.path(script_dir, "analysis.R"), cfg_file2)
-  exit_code2 <- system(cmd2)
-  expect_equal(exit_code2, 0L)
-
-  run_dirs2 <- list.dirs(out_dir2, full.names = TRUE, recursive = FALSE)
-  ev_file2 <- file.path(run_dirs2[1L], "evidence_results.json")
-  res_json2 <- fromJSON(ev_file2, simplifyVector = FALSE)
-
-  # provenance 内の executed_at 以外を完全比較
-  res_json1_clean <- res_json1
-  res_json2_clean <- res_json2
-  res_json1_clean$provenance$executed_at <- NULL
-  res_json2_clean$provenance$executed_at <- NULL
-  expect_equal(res_json1_clean, res_json2_clean)
-
-  # F-CRR-005: 決定論的タイムスタンプ注入による 1ビット後方互換性（SHA-256完全一致）検証
-  golden_cfg_path <- file.path(getwd(), "tests/fixtures/dashboard_ui/ucb_admissions_three_way_v1/analysis_config.json")
-  if (file.exists(golden_cfg_path) && file.exists(golden_path)) {
-    out_dir_golden <- file.path(temp_dir, "output_golden")
-    dir.create(out_dir_golden)
-    golden_cfg_data <- fromJSON(golden_cfg_path, simplifyVector = FALSE)
-    golden_cfg_data$output_dir <- out_dir_golden
-    golden_test_cfg <- file.path(temp_dir, "golden_test_config.json")
-    write_json(golden_cfg_data, golden_test_cfg, auto_unbox = TRUE)
-
-    # ゴールデン fixture のタイムスタンプ "2026-09-12T08:37:06+0900" を環境変数で注入
-    cmd_golden <- sprintf("ANALYSIS_EXEC_TIMESTAMP=\"2026-09-12T08:37:06+0900\" Rscript %s --config %s",
-                          file.path(script_dir, "analysis.R"), golden_test_cfg)
-    exit_golden <- system(cmd_golden)
-    expect_equal(exit_golden, 0L)
-
-    golden_run_dirs <- list.dirs(out_dir_golden, full.names = TRUE, recursive = FALSE)
-    expect_true(length(golden_run_dirs) >= 1L)
-    gen_ev_file <- file.path(golden_run_dirs[1L], "evidence_results.json")
-    expect_true(file.exists(gen_ev_file))
-
-    # SHA-256 ハッシュおよび生バイト単位の完全一致（1ビット不変性）アサーション
-    golden_sha256 <- sha256_file(golden_path)
-    gen_sha256 <- sha256_file(gen_ev_file)
-    expect_identical(gen_sha256, golden_sha256)
-
-    golden_bytes <- readBin(golden_path, "raw", file.info(golden_path)$size)
-    gen_bytes <- readBin(gen_ev_file, "raw", file.info(gen_ev_file)$size)
-    expect_identical(gen_bytes, golden_bytes)
+  # 条件付き割合: 事後平均が Beta(x + α, n - x + α) の平均とモンテカルロ誤差内で合う
+  view <- current$conditional_rate_view
+  expect_equal(view$prior_specification$alpha, 0.5)
+  expect_equal(view$sensitivity_prior$alpha, 1)
+  z_from_exact <- function(rates, alpha) {
+    vapply(rates, function(r) {
+      a <- r$obs_numerator + alpha
+      b <- r$obs_denominator - r$obs_numerator + alpha
+      mcse <- sqrt(a * b / ((a + b)^2 * (a + b + 1)) / view$config_echo$n_draws)
+      # ゴールデンは小数4桁なので丸め幅も許す
+      max(0, abs(r$post_mean - a / (a + b)) - 5e-5) / mcse
+    }, numeric(1L))
   }
+  expect_identical(names(view$rates), names(golden$conditional_rate_view$rates))
+  expect_true(all(z_from_exact(view$rates, 0.5) < 5))
+  expect_true(all(z_from_exact(view$sensitivity_analysis$rates, 1) < 5))
+  expect_true(all(z_from_exact(golden$conditional_rate_view$rates, 1) < 5))
+  # 事前分布の取り違えを見分けられること
+  expect_true(any(z_from_exact(view$rates, 1) > 5))
 })
