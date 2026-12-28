@@ -17,11 +17,13 @@ author: Antigravity (Pair Programming Agent)
 比較対象の 2 群を処置群（Target） $T$ および対照群（Reference） $R$ とする。各群の被験者総数を $n_g$、イベント発現例数を $x_g$（ $g \in \lbrace T, R\rbrace$）とする。
 
 各群の観測は独立な二項分布に従うと仮定する：
+
 ```math
 x_g \mid p_g \sim \mathrm{Binomial}(n_g, p_g), \quad x_g \in \{0, 1, \dots, n_g\}
 ```
 
 観測尤度は以下で与えられる：
+
 ```math
 L(p_T, p_R \mid x_T, n_T, x_R, n_R) = \prod_{g \in \{T, R\}} \binom{n_g}{x_g} p_g^{x_g} (1 - p_g)^{n_g - x_g}
 ```
@@ -40,6 +42,7 @@ $$p_g \sim \mathrm{Beta}\left(\frac{1}{2}, \frac{1}{2}\right)$$
 ### 1.3 共役事後分布と標本化
 
 Beta 事前分布と二項尤度の共役性（Conjugacy）により、各群の事後分布は閉形式の Beta 分布となる：
+
 ```math
 p_g \mid x_g, n_g \sim \mathrm{Beta}\left(x_g + \frac{1}{2}, \; n_g - x_g + \frac{1}{2}\right)
 ```
@@ -77,11 +80,14 @@ $$p_T^{(s)} \sim \mathrm{Beta}(x_T + 0.5, n_T - x_T + 0.5), \quad p_R^{(s)} \sim
    $$\mathrm{E100} = 100 \times \mathrm{RD}$$
    ※ RD の線形変換（自然単位への変換）であり、RD 点推定値から一意に派生する。
 4. **絶対リスク差の逆数（Reciprocal Absolute RD）**:
+
    $`\displaystyle \mathrm{reciprocal\_absolute\_rd} = \frac{1}{|\mathrm{RD}|}`$
+
    ※ **二次解釈指標**。RD 点推定値の逆数であり、ドローの逆数要約（ $\frac{1}{S}\sum \frac{1}{|\mathrm{RD}^{(s)}|}$）ではない（特異点発散防止）。
 5. **方向支持指標（Direction Support）**:
    $$P(\mathrm{RD} > 0) = \frac{1}{S} \sum_{s=1}^S \mathbb{I}(\mathrm{RD}^{(s)} > 0)$$
 6. **不確実性区間（95% 等裾信用区間: ETI）**:
+
    $`\displaystyle \mathrm{ETI}_{95\%} = \left[ q_{0.025}(\mathrm{RD}), \; q_{0.975}(\mathrm{RD}) \right]`$
 
 ### 2.2 推論セマンティクスと点推定ソース契約

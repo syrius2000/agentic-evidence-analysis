@@ -319,8 +319,11 @@ Step 2: Evidence フィルタリング（第二関門: 低検出力・微小セ�
 したがって、各反復 $b$（ $b = 1, \dots, B$）において生成された度数ベクトル $\boldsymbol{n}^{(b)} \sim \mathrm{Multinomial}(N, \hat{\boldsymbol{p}})$ に対し、指定された基準モデル（M1 または M5）の最尤期待度数 $\widehat{\boldsymbol{E}}^{(b)}$ を反復ごとに再適合（閉形式 MLE）して局所効果比を算出しなければなりません（SHALL）：
 
 - **M1 相互独立モデル再適合 ($[A][B][C]$)**:
+
   $`\displaystyle \widehat{\mu}_{ijk}^{(b)} = \frac{n_{i++}^{(b)} n_{+j+}^{(b)} n_{++k}^{(b)}}{N^2}`$
+
 - **M5 条件付き独立モデル再適合 ($[AB][AC]$: $B \perp C \mid A$)**:
+
   $`\displaystyle \widehat{\mu}_{ijk}^{(b)} = \frac{n_{ij+}^{(b)} n_{i+k}^{(b)}}{n_{i++}^{(b)}}`$
 
 ### 7.2 Estimand の条件付けと連続性補正
@@ -329,13 +332,16 @@ Step 2: Evidence フィルタリング（第二関門: 低検出力・微小セ�
    順位付けの母集合は、元データ診断で `REGULAR` と判定された適格セル集合 $`\mathcal{C}_{\mathrm{reg}}`$（要素数 $`C_{\mathrm{reg}}`$）に固定します。元データで観測ゼロ（ $O_i=0$）、疎セル（ $E_i < 5.0$）、または過大レバレッジ（ $h_{ii} \ge 0.80$）により `QUARANTINED` とされたセルは、順位付け競争から除外されます。
 2. **反復中観測ゼロに対する 0.5 連続性補正**:
    反復 $b$ において適格セル $i \in \mathcal{C}_{\mathrm{reg}}$ の度数が偶然 $O_i^{(b)} = 0$ となった場合、局所効果比 $\log(0 / \widehat{E}_i^{(b)})$ が $-\infty$ に発散することを回避するため、標準的な 0.5 連続性補正（continuity correction）を適用して有限な順位付けを維持します：
+
    $`\displaystyle S_i^{(b)} = \begin{cases} \left|\log\left(\frac{O_i^{(b)}}{\widehat{E}_i^{(b)}}\right)\right| & (O_i^{(b)} > 0) \\ \left|\log\left(\frac{0.5}{\widehat{E}_i^{(b)}}\right)\right| & (O_i^{(b)} = 0) \end{cases}`$
+
 3. **正準セルインデックスによる決定論的タイブレーク**:
    同一反復内で $S_i^{(b)} = S_j^{(b)}$ となるタイが発生した場合、因子水準の直積順序に基づいて付番された正準セルインデックス（`canonical_cell_index`）の昇順で厳格に順位を決定します。これにより、入力 CSV の行順や内部表示ソートに対する完全な順位不変性を保証します。
 
 ### 7.3 Top-K 選択頻度、MCSE、および運用品質ゲート
 
 有効反復数 $B_{\mathrm{valid}}$ における適格セル $i$ の Top-*K* 選択頻度 $\hat{\pi}_i^{(K)}$ およびそのモンテカルロ標準誤差（MCSE）は次式で計算され、対として出力されます：
+
 ```math
 \hat{\pi}_i^{(K)} = \frac{1}{B_{\mathrm{valid}}} \sum_{b=1}^{B_{\mathrm{valid}}} \mathbb{I}\left(\mathrm{rank}_i^{(b)} \le K\right), \quad \mathrm{MCSE}_i = \sqrt{\frac{\hat{\pi}_i^{(K)}(1 - \hat{\pi}_i^{(K)})}{B_{\mathrm{valid}}}}
 ```

@@ -25,6 +25,7 @@ author: Antigravity (Pair Programming Agent)
 ### 1.2 多項 Dirichlet 事後分布
 
 4 セルの同時生起確率を $\mathbf{\pi} = (\pi_{11}, \pi_{10}, \pi_{01}, \pi_{00})$ とし、多項尤度を設定する。事前分布には Jeffreys 型客観事前分布 $\mathrm{Dirichlet}(0.5, 0.5, 0.5, 0.5)$ を採用する。共役性により事後分布は以下となる：
+
 ```math
 \mathbf{\pi} \mid \mathbf{n} \sim \mathrm{Dirichlet}\left(n_{11} + \frac{1}{2}, \; n_{10} + \frac{1}{2}, \; n_{01} + \frac{1}{2}, \; n_{00} + \frac{1}{2}\right)
 ```
@@ -39,10 +40,14 @@ author: Antigravity (Pair Programming Agent)
   ※ 一致ペア（ $n_{11}, n_{00}$）は相殺され、不一致ペア（Discordant Pairs）のみがリスク差に寄与する。
 
 - **主たるオッズ比 (McNemar オッズ比)**:
+
   $`\displaystyle \mathrm{OR}_{\mathrm{discordant}}^{(s)} = \frac{\pi_{10}^{(s)}}{\pi_{01}^{(s)}}`$
+
 - **Dirichlet 解析的厳密期待値（Analytic Exact Mean）**:
   モンテカルロ平均の代わりに、以下の閉形式期待値を用いる：
+
   $`\displaystyle E\left[\mathrm{OR}_{\mathrm{discordant}} \mid \mathbf{n}\right] = \frac{n_{10} + 0.5}{n_{01} - 0.5} \quad (n_{01} \ge 1 \text{ のとき有限})`$
+
   $n_{01} = 0$ のときは期待値発散のため `mean = null, mean_is_finite = false` を確定する。
 - **ペア内転帰一致連関の完全分離**:
   ペア内の相関度合いを表すオッズ比 $`\mathrm{OR}_{\mathrm{assoc}} = \frac{\pi_{11} \pi_{00}}{\pi_{10} \pi_{01}}`$ は、治療効果とは直交する副次指標（`intra_pair_association_or`）として完全に分離して出力する。
@@ -57,7 +62,9 @@ author: Antigravity (Pair Programming Agent)
 
 - **標的推定量**: 処置群における平均処置効果（Average Treatment Effect on the Treated: **ATT**）
 - **観測標本点推定値 (`estimate.source = "observed_sample_estimate"`)**:
+
   $`\displaystyle \hat{p}_{T, \mathrm{obs}} = \frac{1}{J} \sum_{j=1}^J Y_{Tj}, \quad \hat{p}_{R, \mathrm{obs}} = \frac{1}{J} \sum_{j=1}^J \bar{Y}_{Rj} \quad \left( \text{where } \bar{Y}_{Rj} = \frac{1}{k_j} \sum_{\ell=1}^{k_j} Y_{Rj\ell} \right)`$
+
   $`\displaystyle \widehat{\mathrm{RD}}_{\mathrm{obs}} = \hat{p}_{T, \mathrm{obs}} - \hat{p}_{R, \mathrm{obs}}`$
 
 ### 2.2 固定条件付き原子クラスタブートストラップ（Atomic Cluster Bootstrap）
@@ -91,6 +98,7 @@ author: Antigravity (Pair Programming Agent)
 ### 2.4 標準化平均差（SMD: Standardized Mean Difference）
 
 ATT 重み（ $w_{Tj} = 1, \ w_{Rj\ell} = 1 / k_j$）に基づく共変量 $X$ のバランス評価：
+
 ```math
 \mathrm{SMD} = \frac{\bar{X}_T - \bar{X}_{R, \mathrm{weighted}}}{\sqrt{\frac{s_T^2 + s_{R, \mathrm{weighted}}^2}{2}}}
 ```
@@ -122,6 +130,7 @@ $$e_i = P(A_i = 1 \mid \mathbf{X}_i) = \frac{1}{1 + \exp(-\mathbf{X}_i^T \mathbf
 ### 3.2 Kish の有効標本サイズ（Effective Sample Size: ESS）
 
 重み付けによる推定精度の低下度合いを Kish の近似式で監視する：
+
 ```math
 \mathrm{ESS}_g = \frac{\left( \sum_{i \in g} w_i \right)^2}{\sum_{i \in g} w_i^2}, \quad g \in \{0, 1\}
 ```
@@ -171,6 +180,7 @@ $$p(\lambda_g) \propto \sqrt{I(\lambda_g)} = \frac{1}{\sqrt{\lambda_g}} = \lambd
 これは shape-rate パラメータ表現（ $`\text{gamma\_parameterization} = \text{"shape\_rate"}`$）における $\mathrm{shape} = 0.5, \ \mathrm{rate} = 0$ の広義 Gamma 核（Jeffreys 非正格事前分布 $\pi(\lambda) \propto \lambda^{-1/2}$）である。
 
 共役性により、事後分布は閉形式の Gamma 分布となる：
+
 ```math
 \lambda_g \mid x_g, T_g \sim \mathrm{Gamma}\left(\text{shape} = x_g + \frac{1}{2}, \; \text{rate} = T_g\right)
 ```
