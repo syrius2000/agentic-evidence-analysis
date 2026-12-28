@@ -73,7 +73,7 @@ author: Cursor (Composer) / Claude (Claude Code)
 
 #### A. 独立 Jeffreys Beta-Binomial
 
-- 群 $g \in \{T, R\}$: $x_g \sim \mathrm{Binomial}(n_g, p_g)$、主事前 $p_g \sim \mathrm{Beta}(0.5, 0.5)$（Jeffreys）、事後 $\mathrm{Beta}(x_g+0.5, n_g-x_g+0.5)$
+- 群 $g \in \lbrace T, R\rbrace$: $x_g \sim \mathrm{Binomial}(n_g, p_g)$、主事前 $p_g \sim \mathrm{Beta}(0.5, 0.5)$（Jeffreys）、事後 $\mathrm{Beta}(x_g+0.5, n_g-x_g+0.5)$
 - 事前感度: $\mathrm{Beta}(1,1)$、`prior_sensitivity.mode ∈ {zero_cell, off, explicit}`
 - **禁止:** IPTW 擬似度数など非整数を本推論器へ投入すること（`NON_INTEGER_COUNT`）
 - 多項 Dirichlet（分割表セル同時）との峻別表
@@ -84,7 +84,7 @@ author: Cursor (Composer) / Claude (Claude Code)
 | :--- | :--- | :--- |
 | RD | $p_T - p_R$ | Bayes: `posterior_median` / Bootstrap: `observed_sample_estimate` |
 | E100 | $100 \times \mathrm{RD}$（`excess_per_100`） | RD から派生。表示再計算禁止 |
-| reciprocal RD | $1/|\mathrm{RD}|$（`reciprocal_absolute_rd`） | **二次解釈**。RD 点推定由来。変換ドロー要約ではない |
+| reciprocal RD | $1/\lvert \mathrm{RD} \rvert$（`reciprocal_absolute_rd`） | **二次解釈**。RD 点推定由来。変換ドロー要約ではない |
 | RR | $p_T / p_R$ | ゼロ参照時の無限大契約（下記） |
 | 方向支持 | $P(\mathrm{RD}>0)$ または bootstrap 支持比率 | 因果優越の禁止 |
 
@@ -105,7 +105,7 @@ author: Cursor (Composer) / Claude (Claude Code)
 
 #### D. 実務領域・U-Grade（独立章必須）
 
-- 領域確率 $q_T, q_N, q_R$（`target_excess`, `practical_neutral`, `reference_excess`）、$\sum q = 1$
+- 領域確率 $q_T, q_N, q_R$（`target_excess`, `practical_neutral`, `reference_excess`）、 $\sum q = 1$
 - $C = \max(q_T, q_N, q_R)$ → U0–U3；`primary_delta = null` なら U-Grade `NONE`、着色無効
 - **直交性:** U-Grade ≠ ESS/区間幅 ≠ 臨床重症度 ≠ 方向支持
 - 着色は実務領域セル限定（行全体・RD/E100/RR への伝播禁止）— presentation 契約だが概念分離の一部

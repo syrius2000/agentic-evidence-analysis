@@ -14,7 +14,7 @@ author: Antigravity (Pair Programming Agent)
 
 ### 1.1 観測構造と 4 セル分割表
 
-1 対 1 の傾向スコアマッチングや被験者ペア（$j = 1, \dots, J$）において、各ペア内の処置群転帰 $Y_{Tj} \in \{0, 1\}$ および対照群転帰 $Y_{Rj} \in \{0, 1\}$ を観測する。データは以下の $2 \times 2$ 分割表の度数 $(n_{11}, n_{10}, n_{01}, n_{00})$ に集約される：
+1 対 1 の傾向スコアマッチングや被験者ペア（ $j = 1, \dots, J$）において、各ペア内の処置群転帰 $Y_{Tj} \in \lbrace 0, 1\rbrace$ および対照群転帰 $Y_{Rj} \in \lbrace 0, 1\rbrace$ を観測する。データは以下の $2 \times 2$ 分割表の度数 $(n_{11}, n_{10}, n_{01}, n_{00})$ に集約される：
 
 | 処置群（Target） \ 対照群（Reference） | $Y_R = 1$ (Event) | $Y_R = 0$ (No Event) | 合計 |
 | :---: | :---: | :---: | :---: |
@@ -25,7 +25,10 @@ author: Antigravity (Pair Programming Agent)
 ### 1.2 多項 Dirichlet 事後分布
 
 4 セルの同時生起確率を $\mathbf{\pi} = (\pi_{11}, \pi_{10}, \pi_{01}, \pi_{00})$ とし、多項尤度を設定する。事前分布には Jeffreys 型客観事前分布 $\mathrm{Dirichlet}(0.5, 0.5, 0.5, 0.5)$ を採用する。共役性により事後分布は以下となる：
-$$\mathbf{\pi} \mid \mathbf{n} \sim \mathrm{Dirichlet}\left(n_{11} + \frac{1}{2}, \; n_{10} + \frac{1}{2}, \; n_{01} + \frac{1}{2}, \; n_{00} + \frac{1}{2}\right)$$
+
+```math
+\mathbf{\pi} \mid \mathbf{n} \sim \mathrm{Dirichlet}\left(n_{11} + \frac{1}{2}, \; n_{10} + \frac{1}{2}, \; n_{01} + \frac{1}{2}, \; n_{00} + \frac{1}{2}\right)
+```
 
 ### 1.3 対比の導出と McNemar オッズ比
 
@@ -34,16 +37,20 @@ $$\mathbf{\pi} \mid \mathbf{n} \sim \mathrm{Dirichlet}\left(n_{11} + \frac{1}{2}
 - **周辺リスク**: $p_T^{(s)} = \pi_{11}^{(s)} + \pi_{10}^{(s)}, \quad p_R^{(s)} = \pi_{11}^{(s)} + \pi_{01}^{(s)}$
 - **リスク差 (RD)**:
   $$\mathrm{RD}^{(s)} = p_T^{(s)} - p_R^{(s)} = \pi_{10}^{(s)} - \pi_{01}^{(s)}$$
-  ※ 一致ペア（$n_{11}, n_{00}$）は相殺され、不一致ペア（Discordant Pairs）のみがリスク差に寄与する。
+  ※ 一致ペア（ $n_{11}, n_{00}$）は相殺され、不一致ペア（Discordant Pairs）のみがリスク差に寄与する。
 
 - **主たるオッズ比 (McNemar オッズ比)**:
-  $$\mathrm{OR}_{\mathrm{discordant}}^{(s)} = \frac{\pi_{10}^{(s)}}{\pi_{01}^{(s)}}$$
+
+  $`\displaystyle \mathrm{OR}_{\mathrm{discordant}}^{(s)} = \frac{\pi_{10}^{(s)}}{\pi_{01}^{(s)}}`$
+
 - **Dirichlet 解析的厳密期待値（Analytic Exact Mean）**:
   モンテカルロ平均の代わりに、以下の閉形式期待値を用いる：
-  $$E\left[\mathrm{OR}_{\mathrm{discordant}} \mid \mathbf{n}\right] = \frac{n_{10} + 0.5}{n_{01} - 0.5} \quad (n_{01} \ge 1 \text{ のとき有限})$$
+
+  $`\displaystyle E\left[\mathrm{OR}_{\mathrm{discordant}} \mid \mathbf{n}\right] = \frac{n_{10} + 0.5}{n_{01} - 0.5} \quad (n_{01} \ge 1 \text{ のとき有限})`$
+
   $n_{01} = 0$ のときは期待値発散のため `mean = null, mean_is_finite = false` を確定する。
 - **ペア内転帰一致連関の完全分離**:
-  ペア内の相関度合いを表すオッズ比 $\mathrm{OR}_{\mathrm{assoc}} = \frac{\pi_{11} \pi_{00}}{\pi_{10} \pi_{01}}$ は、治療効果とは直交する副次指標（`intra_pair_association_or`）として完全に分離して出力する。
+  ペア内の相関度合いを表すオッズ比 $`\mathrm{OR}_{\mathrm{assoc}} = \frac{\pi_{11} \pi_{00}}{\pi_{10} \pi_{01}}`$ は、治療効果とは直交する副次指標（`intra_pair_association_or`）として完全に分離して出力する。
 
 ---
 
@@ -51,12 +58,14 @@ $$\mathbf{\pi} \mid \mathbf{n} \sim \mathrm{Dirichlet}\left(n_{11} + \frac{1}{2}
 
 ### 2.1 データ契約と ATT エスティマンド
 
-1 処置例（$Y_{Tj}$）に対して $k_j \ge 1$ 例の対照例（$Y_{Rj\ell}, \; \ell = 1, \dots, k_j$）が割り当てられたマッチドセット（$j = 1, \dots, J$）を対象とする。
+1 処置例（ $Y_{Tj}$）に対して $k_j \ge 1$ 例の対照例（ $Y_{Rj\ell}, \ \ell = 1, \dots, k_j$）が割り当てられたマッチドセット（ $j = 1, \dots, J$）を対象とする。
 
 - **標的推定量**: 処置群における平均処置効果（Average Treatment Effect on the Treated: **ATT**）
 - **観測標本点推定値 (`estimate.source = "observed_sample_estimate"`)**:
-  $$\hat{p}_{T, \mathrm{obs}} = \frac{1}{J} \sum_{j=1}^J Y_{Tj}, \quad \hat{p}_{R, \mathrm{obs}} = \frac{1}{J} \sum_{j=1}^J \bar{Y}_{Rj} \quad \left( \text{where } \bar{Y}_{Rj} = \frac{1}{k_j} \sum_{\ell=1}^{k_j} Y_{Rj\ell} \right)$$
-  $$\widehat{\mathrm{RD}}_{\mathrm{obs}} = \hat{p}_{T, \mathrm{obs}} - \hat{p}_{R, \mathrm{obs}}$$
+
+  $`\displaystyle \hat{p}_{T, \mathrm{obs}} = \frac{1}{J} \sum_{j=1}^J Y_{Tj}, \quad \hat{p}_{R, \mathrm{obs}} = \frac{1}{J} \sum_{j=1}^J \bar{Y}_{Rj} \quad \left( \text{where } \bar{Y}_{Rj} = \frac{1}{k_j} \sum_{\ell=1}^{k_j} Y_{Rj\ell} \right)`$
+
+  $`\displaystyle \widehat{\mathrm{RD}}_{\mathrm{obs}} = \hat{p}_{T, \mathrm{obs}} - \hat{p}_{R, \mathrm{obs}}`$
 
 ### 2.2 固定条件付き原子クラスタブートストラップ（Atomic Cluster Bootstrap）
 
@@ -88,8 +97,11 @@ $$\mathbf{\pi} \mid \mathbf{n} \sim \mathrm{Dirichlet}\left(n_{11} + \frac{1}{2}
 
 ### 2.4 標準化平均差（SMD: Standardized Mean Difference）
 
-ATT 重み（$w_{Tj} = 1, \; w_{Rj\ell} = 1 / k_j$）に基づく共変量 $X$ のバランス評価：
-$$\mathrm{SMD} = \frac{\bar{X}_T - \bar{X}_{R, \mathrm{weighted}}}{\sqrt{\frac{s_T^2 + s_{R, \mathrm{weighted}}^2}{2}}}$$
+ATT 重み（ $w_{Tj} = 1, \ w_{Rj\ell} = 1 / k_j$）に基づく共変量 $X$ のバランス評価：
+
+```math
+\mathrm{SMD} = \frac{\bar{X}_T - \bar{X}_{R, \mathrm{weighted}}}{\sqrt{\frac{s_T^2 + s_{R, \mathrm{weighted}}^2}{2}}}
+```
 
 プール標準偏差 $s_{\mathrm{pooled}} = 0$ の境界は 2 分岐する：
 
@@ -105,10 +117,10 @@ $$\mathrm{SMD} = \frac{\bar{X}_T - \bar{X}_{R, \mathrm{weighted}}}{\sqrt{\frac{s
 
 ### 3.1 傾向スコアと重み付け定義
 
-処置変数 $A_i \in \{0, 1\}$、共変量ベクトル $\mathbf{X}_i$ に対し、傾向スコア（Propensity Score: PS）をロジスティック回帰で推定する：
+処置変数 $A_i \in \lbrace 0, 1\rbrace$、共変量ベクトル $\mathbf{X}_i$ に対し、傾向スコア（Propensity Score: PS）をロジスティック回帰で推定する：
 $$e_i = P(A_i = 1 \mid \mathbf{X}_i) = \frac{1}{1 + \exp(-\mathbf{X}_i^T \mathbf{\beta})}$$
 
-境界保護のため、PS は事前にクランプ（Clamp）される：$e_i^* = \min(\max(e_i, \epsilon), 1 - \epsilon)$（既定: $\epsilon = 10^{-6}$）。
+境界保護のため、PS は事前にクランプ（Clamp）される： $e_i^* = \min(\max(e_i, \epsilon), 1 - \epsilon)$（既定: $\epsilon = 10^{-6}$）。
 
 | エスティマンド | 非安定化重み（Unstabilized） | 安定化重み（Stabilized） |
 | :--- | :--- | :--- |
@@ -118,7 +130,10 @@ $$e_i = P(A_i = 1 \mid \mathbf{X}_i) = \frac{1}{1 + \exp(-\mathbf{X}_i^T \mathbf
 ### 3.2 Kish の有効標本サイズ（Effective Sample Size: ESS）
 
 重み付けによる推定精度の低下度合いを Kish の近似式で監視する：
-$$\mathrm{ESS}_g = \frac{\left( \sum_{i \in g} w_i \right)^2}{\sum_{i \in g} w_i^2}, \quad g \in \{0, 1\}$$
+
+```math
+\mathrm{ESS}_g = \frac{\left( \sum_{i \in g} w_i \right)^2}{\sum_{i \in g} w_i^2}, \quad g \in \{0, 1\}
+```
 
 ### 3.3 PS モデル再適合患者ブートストラップ（Refit Bootstrap）
 
@@ -152,7 +167,7 @@ runtime（`.agents/shared/iptw_inference.R`）および OpenSpec `comparative-de
 
 ### 4.1 観測モデルと共役尤度
 
-各群 $g \in \{T, R\}$ において、観察期間の合計人時 $T_g$（人年または人月）とイベント発現数 $x_g$ を観測する。イベント発生は定常ポアソン過程に従うと仮定する：
+各群 $g \in \lbrace T, R\rbrace$ において、観察期間の合計人時 $T_g$（人年または人月）とイベント発現数 $x_g$ を観測する。イベント発生は定常ポアソン過程に従うと仮定する：
 $$x_g \mid \lambda_g \sim \mathrm{Poisson}(\lambda_g T_g)$$
 
 尤度は以下で表される：
@@ -162,10 +177,13 @@ $$L(\lambda_g \mid x_g, T_g) \propto \lambda_g^{x_g} \exp(-\lambda_g T_g)$$
 
 ポアソン強度の Jeffreys 事前分布は以下である：
 $$p(\lambda_g) \propto \sqrt{I(\lambda_g)} = \frac{1}{\sqrt{\lambda_g}} = \lambda_g^{1/2 - 1} \exp(0)$$
-これは shape-rate パラメータ表現（$\text{gamma\_parameterization} = \text{"shape\_rate"}$）における $\mathrm{shape} = 0.5, \; \mathrm{rate} = 0$ の広義 Gamma 核（Jeffreys 非正格事前分布 $\pi(\lambda) \propto \lambda^{-1/2}$）である。
+これは shape-rate パラメータ表現（ $`\text{gamma\_parameterization} = \text{"shape\_rate"}`$）における $\mathrm{shape} = 0.5, \ \mathrm{rate} = 0$ の広義 Gamma 核（Jeffreys 非正格事前分布 $\pi(\lambda) \propto \lambda^{-1/2}$）である。
 
 共役性により、事後分布は閉形式の Gamma 分布となる：
-$$\lambda_g \mid x_g, T_g \sim \mathrm{Gamma}\left(\text{shape} = x_g + \frac{1}{2}, \; \text{rate} = T_g\right)$$
+
+```math
+\lambda_g \mid x_g, T_g \sim \mathrm{Gamma}\left(\text{shape} = x_g + \frac{1}{2}, \; \text{rate} = T_g\right)
+```
 
 ### 4.3 率対比（Rate Contrasts）
 
@@ -175,8 +193,8 @@ $$\lambda_g \mid x_g, T_g \sim \mathrm{Gamma}\left(\text{shape} = x_g + \frac{1}
   $$\mathrm{IRD}^{(s)} = \lambda_T^{(s)} - \lambda_R^{(s)}$$
 - **発症率比（Incidence Rate Ratio: IRR）**:
   $$\mathrm{IRR}^{(s)} = \frac{\lambda_T^{(s)}}{\lambda_R^{(s)}}$$
-- **参照群ゼロ発生時（$x_R = 0$）の契約**:
-  $x_R = 0$ のとき $\lambda_R \sim \mathrm{Gamma}(0.5, T_R)$ であり、$E[\lambda_R^{-1}] = \infty$ となるため、IRR の事後期待値は発散する。この場合、事後中央値と ETI を報告しつつ、`mean = null, mean_is_finite = false`、`incidence_rate_ratio$diagnostic = "ZERO_REFERENCE_EVENTS"` を確定する。
+- **参照群ゼロ発生時（ $x_R = 0$）の契約**:
+  $x_R = 0$ のとき $\lambda_R \sim \mathrm{Gamma}(0.5, T_R)$ であり、 $E[\lambda_R^{-1}] = \infty$ となるため、IRR の事後期待値は発散する。この場合、事後中央値と ETI を報告しつつ、`mean = null, mean_is_finite = false`、`incidence_rate_ratio$diagnostic = "ZERO_REFERENCE_EVENTS"` を確定する。
 
 ---
 

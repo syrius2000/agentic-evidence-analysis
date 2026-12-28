@@ -19,8 +19,8 @@ metadata:
 
 | 項目 | 契約仕様 | 違反時の挙動 |
 | :--- | :--- | :--- |
-| **次元数（Arity）** | 厳密に2（$I \ge 2, J \ge 2$） | `INVALID_INPUT_ARITY` でフェイルファスト停止し、3-way正本スキルへ委譲案内 |
-| **度数** | 有限非負整数（$N > 0$） | 欠測・負値・非整数重みは即時停止（`NON_INTEGER_COUNTS` 等） |
+| **次元数（Arity）** | 厳密に2（ $I \ge 2, J \ge 2$） | `INVALID_INPUT_ARITY` でフェイルファスト停止し、3-way正本スキルへ委譲案内 |
+| **度数** | 有限非負整数（ $N > 0$） | 欠測・負値・非整数重みは即時停止（`NON_INTEGER_COUNTS` 等） |
 | **構造的ゼロ** | **入力禁止**（サンプリングゼロのみ許容） | `STRUCTURAL_ZERO_NOT_SUPPORTED` で即時停止し準独立モデル案内 |
 | **その他入力検証例外** | 想定外または非構造化検証エラー | `INPUT_VALIDATION_FAILED`（フォールバック）で即時停止し `run_meta.json` に記録 |
 | **出力先** | `evidence_runs/vcd_categorical/` またはその配下にある明示root内の `run_<canonical_id>[_N]/` | namespace外・`..`・symlink逸脱は拒否。衝突時は自動サフィックス分離 |
@@ -74,7 +74,7 @@ rm -rf <out_root>/.run_locks/<signature16>.lock
 
 `references/ai-narrative-workflow.md` に従い、以下の順序で記述する：
 
-1. **全体関連構造**: $\chi^2, G^2$、自由度、$p$ 値
+1. **全体関連構造**: $\chi^2, G^2$、自由度、 $p$ 値
 2. **効果の大きさ**: 未補正 Cramér's $V$ と bias-corrected $\tilde{V}$（95% CI）
 3. **統計的証拠強度**: $\log(O/E)$、Rao スコア $T^{\rm score}$、大標本 Dual-Filter 候補
 4. **局所診断と安定性**: Quarantine 判定（ゼロセル、低期待度数、高レバレッジ）
@@ -85,7 +85,7 @@ rm -rf <out_root>/.run_locks/<signature16>.lock
 **禁止事項**:
 
 - P値単独判定
-- 観測ゼロセルの対数比0扱い（$-\infty$ 隔離セルとして扱うこと）
+- 観測ゼロセルの対数比0扱い（ $-\infty$ 隔離セルとして扱うこと）
 - 英語本文（数式・記号除く）
 - 残差符号の未確認解釈
 

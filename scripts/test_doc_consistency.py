@@ -100,7 +100,7 @@ def main() -> int:
                            ("sas_proc_means", "openspec/specs/sas-proc-means/spec.md")):
         require(f"evidence_runs/{slug}/" in read(spec_path), f"OpenSpecにSAS rootがありません: {slug}")
 
-    require("2次元では$N \\ge 2,000$" in responsibilities, "責務解説に2次元N閾値がありません")
+    require("2次元では $N \\ge 2,000$" in responsibilities, "責務解説に2次元N閾値がありません")
     require("3次元の現行候補条件" in responsibilities and "Nカットオフを含めない" in responsibilities,
             "責務解説に3次元Nカットオフなしの境界がありません")
 

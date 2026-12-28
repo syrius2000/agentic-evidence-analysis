@@ -9,8 +9,8 @@
 
 ## 1. 入力受入境界（Input Contract）
 
-- **次元（Arity）**: 厳密に2（$I \ge 2, J \ge 2$）。3次元以上はフェイルファスト停止し、正本スキル `vcd-bayesian-evidence-analysis` へ委譲。
-- **度数**: 有限非負整数（$N = \sum n_{ij} > 0$）。負値、非整数重み度数、無限大、NA/NaN は拒否。
+- **次元（Arity）**: 厳密に2（ $I \ge 2, J \ge 2$）。3次元以上はフェイルファスト停止し、正本スキル `vcd-bayesian-evidence-analysis` へ委譲。
+- **度数**: 有限非負整数（ $N = \sum n_{ij} > 0$）。負値、非整数重み度数、無限大、NA/NaN は拒否。
 - **構造的ゼロ（発生不能セル）**: 入力禁止（OutOfScope / `STRUCTURAL_ZERO_NOT_SUPPORTED`）。本エンジンは完全分割表のみを対象とし、観測度数0はすべて標本抽出上の偶然（サンプリングゼロ）として扱う。
 - **入力検証例外フォールバック**: `[CODE]` 形式を含まない未分類の入力例外は `INPUT_VALIDATION_FAILED` として `run_meta.json` に記録し即時停止する。
 
@@ -36,7 +36,7 @@
 | `categorical_results.json` | JSON | **Interface 3.0 正本結果データ（スキーマ適合）** |
 | `evidence_profile.json` | JSON | セル単位の証拠プロファイル |
 | `residuals_table.csv` | CSV | セル単位残差・診断・事後統計量一覧 |
-| `quarantine_cells.csv` | CSV | 隔離セル（$O=0, E<5, h \ge 0.80$）一覧 |
+| `quarantine_cells.csv` | CSV | 隔離セル（ $O=0, E<5, h \ge 0.80$）一覧 |
 | `gt_residuals_<label>.html` | HTML | 観測度数と Pearson 残差の行列（`gt` がなければ省略） |
 | `dt_residuals_<label>.html` | HTML | セル残差のインタラクティブ表（`DT`・`htmlwidgets`・Pandoc がなければ省略） |
 | `session_info.txt` | テキスト | R の環境情報 |
@@ -66,7 +66,7 @@
 - `observed`, `expected`: 観測度数 $O_{ij}$、独立モデル期待度数 $E_{ij}$
 - `pearson_res`: Pearson 残差 $r^P_{ij} = (O-E)/\sqrt{E}$
 - `deviance_res`: Deviance 残差 $r^D_{ij} = \text{sign}(O-E)\sqrt{2 [O \log(O/E) - (O-E)]}$
-- `adj_res`: Haberman 調整残差 $r^{\rm adj}_{ij} = r^P_{ij} / \sqrt{1 - h_{ij}}$
+- `adj_res`: Haberman 調整残差 $`r^{\rm adj}_{ij} = r^P_{ij} / \sqrt{1 - h_{ij}}`$
 - `leverage`: Hat 行列対角成分 $h_{ij} = (n_{i+} / N) + (n_{+j} / N) - (n_{i+} n_{+j} / N^2)$
 - **非有限値安全契約**:
   - 観測度数 $O=0$ の場合:
@@ -78,7 +78,7 @@
     - `log_oe_state`: `"FINITE"`
     - `is_finite`: `true`
 - `signed_diff_ratio`: 符号付き割合差 $(O-E)/N$
-- `rao_score`: 局所 Rao スコア検定統計量 $T^{\rm score}_{ij} = (r^P_{ij})^2 / (1 - h_{ij})$
+- `rao_score`: 局所 Rao スコア検定統計量 $`T^{\rm score}_{ij} = (r^P_{ij})^2 / (1 - h_{ij})`$
 - `p_value_unadj`, `p_value_bh`: 未調整局所 $p$ 値および Benjamini-Hochberg 調整 $p$ 値
 - `quarantine_status`: `"ACTIVE"` または `"QUARANTINED"`
 - `quarantine_reasons`: `["ZERO_OBSERVED", "EXPECTED_LT_5", "HIGH_LEVERAGE"]`
@@ -87,7 +87,7 @@
 ### 4.3 ベイズ事後推論（`posterior`）
 
 - `prior_specification`: `{ "family": "symmetric_dirichlet", "alpha": 0.5, "role": "primary", "name": "jeffreys" }`
-  - **直接比較禁止境界**: 主解析事前分布が異なる過去成果物（$\alpha = 1.0$ 主解析）と本成果物（$\alpha = 0.5$ 主解析）は、事後平均・中央値・信用区間の意味論が異なるため、直接の数値比較・突合を禁止する。
+  - **直接比較禁止境界**: 主解析事前分布が異なる過去成果物（ $\alpha = 1.0$ 主解析）と本成果物（ $\alpha = 0.5$ 主解析）は、事後平均・中央値・信用区間の意味論が異なるため、直接の数値比較・突合を禁止する。
 - `n_draws`: 10,000（事後モンテカルロサンプリング）
 - `deterministic_seed`: `analysis_signature` から決定論的に生成された 32-bit 整数シード
 - `practical_delta`: 実務的乖離閾値（未指定時は `null`）
@@ -100,7 +100,7 @@
   - 決定論的ソート規則: `prob_eti_width` 降順 $\to$ `observed` 昇順 $\to$ `row_level` 昇順 $\to$ `col_level` 昇順
   - 各要素: `{ rank, row_level, col_level, prob_eti_width, observed }`
 - `sensitivity_analysis`:
-  - 主解析（$\alpha = 0.5$）と感度分析（$\alpha = 1.0$）の数値比較要約。
+  - 主解析（ $\alpha = 0.5$）と感度分析（ $\alpha = 1.0$）の数値比較要約。
   - `primary_alpha: 0.5`, `sensitivity_alpha: 1.0`, `max_absolute_mean_diff`, `max_median_shift`, `max_eti_width_diff`
   - 各セル比較: `primary_median`, `sensitivity_median`, `median_shift`（絶対値差）, `primary_eti_width`, `sensitivity_eti_width`, `eti_width_difference`（符号付き: `sensitivity - primary`）
   - ※ 恣意的な二値フラグ `is_sensitive` および `0.05` 閾値警告は完全廃止。

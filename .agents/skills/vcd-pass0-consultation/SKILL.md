@@ -69,7 +69,7 @@ Rscript .agents/shared/inspect_data.R <path_to_your_data.csv> \
   - 算出された統計エビデンスプロファイルから過去の専門家判断との整合性を確認する場合は `evidence-decision-review` へルーティング。
 
 #### D. Dual-Filter と基準モデルの選定
-- 2次元では、$N \ge 2,000$、REGULAR、Effect（$|\log(O/E)| \ge 0.50$）、Evidence（$T_i^{\rm score} \ge 3.84$）を満たす探索候補を定義します。
+- 2次元では、 $N \ge 2,000$、REGULAR、Effect（ $|\log(O/E)| \ge 0.50$）、Evidence（ $T_i^{\rm score} \ge 3.84$）を満たす探索候補を定義します。
 - 3次元では、現行候補条件にNカットオフを加えず、REGULAR、Effect、Evidenceを明示します。どちらも探索的条件であり、FWER/FDR保証、実務的重要性、因果性を意味しません。
 - セル診断の比較対照となる基準モデル（既定: M1 相互独立モデル、または M7/M8 等）を確認します。
 

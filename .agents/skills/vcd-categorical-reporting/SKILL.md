@@ -89,7 +89,7 @@ flowchart TD
 ### 3. 数理挙動契約と安全性集計規約
 
 1. **参照群ゼロ発生時の確定契約 (Zero Reference Events)**:
-   - 参照群のイベント発生数がゼロ（$x_R = 0$）の場合、相対リスク（RR）の理論的期待値は発散（$E(RR) = \infty$）します。
+   - 参照群のイベント発生数がゼロ（ $x_R = 0$）の場合、相対リスク（RR）の理論的期待値は発散（ $E(RR) = \infty$）します。
    - 点推定値（中央値）および 95% ETI は正しく報告しつつ、`mean = null`、`mean_is_finite = false`、`rr_diagnostic = "ZERO_REFERENCE_RISK"` を確定します。
    - レポート上には明確な数値的不安定性警告コールアウトを表示し、リスク差（RD）が主対比として健全に機能していることを案内します。
 2. **多重比較スクリーニング免責 (Multiplicity Disclaimer)**:
