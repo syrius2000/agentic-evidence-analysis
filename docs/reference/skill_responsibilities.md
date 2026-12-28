@@ -1,8 +1,8 @@
 # 分析スキルの責務境界とアーキテクチャ
 
 created: 2026-09-07 00:08 (JST)
-update: 2026-09-28 02:30 (JST)
-author: Codex (GPT-5) / Cursor (Composer)
+update: 2026-12-28 20:45 (JST)
+author: Codex (GPT-5) / Cursor (Composer) / Claude (Claude Code)
 
 この文書は、本リポジトリで提供される各種分析スキルの役割分担と適用範囲を説明する派生リファレンスです。規範的挙動は`openspec/specs/`を正本とし、archiveは履歴として扱います。数理解説の充足状況と不足アウトラインは [`math_coverage_gap_inventory_001_0927.md`](math_coverage_gap_inventory_001_0927.md) を参照してください。
 
@@ -66,7 +66,7 @@ author: Codex (GPT-5) / Cursor (Composer)
    - 比較ダッシュボード要約表は 12 列（RD → E100 → NNT/NNH-like → … → U-Grade → …）。E100 と reciprocal RD は結合列にしない。Safety の方向マッピングは `target_excess → NNH-like` / `reference_excess → NNT-like`、非 Safety は `1/|RD|` 表記。詳細式・状態機械は [`comparative_evidence_math.md`](comparative_evidence_math.md) および `openspec/specs/comparative-evidence-reporting` を正本とする。
    - HTML Dashboard を生成するスキルは `.agents/shared/dashboard_theme.css`（および共有トークン）を正本とし、`comparative-design-analysis` / `evidence-decision-review` が将来 HTML を追加する場合も同一共有テーマを必須とする。
 6. **数理正本体系（充足状況）**:
-   - 独立 Jeffreys・U-Grade・12列提示階層の数理は [`comparative_evidence_math.md`](comparative_evidence_math.md)（P0 充足）、デザイン 4 系統の推論数理は [`design_aware_inference_math.md`](design_aware_inference_math.md)（P0 充足）に集約済み。Gower／HAC の監査数理は [`math_coverage_gap_inventory_001_0927.md`](math_coverage_gap_inventory_001_0927.md) の P1 計画文書として追加予定。
+   - 独立 Jeffreys・U-Grade・12列提示階層の数理は [`comparative_evidence_math.md`](comparative_evidence_math.md)（P0 充足）、デザイン 4 系統の推論数理は [`design_aware_inference_math.md`](design_aware_inference_math.md)（P0 充足）、Gower／HAC・先例検索・台帳の監査数理は [`evidence_decision_audit_math.md`](evidence_decision_audit_math.md)（P1 充足）に集約済み。
 
 ---
 
