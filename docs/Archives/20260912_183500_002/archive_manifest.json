@@ -19,7 +19,10 @@
       "source": "docs/Artifacts/implementation_plan_006_0906.md",
       "destination": "docs/Archives/20260912_183500_002/sources/implementation_plan_006_0906.md",
       "action": "move",
-      "sha256": "8f0941066623d9a815be3764358581b92a2eba67cdde9ccddc599fa053b94af2",
+      "sha256": "80f1327a3f04ff45324b5b0026f80a080059343b395d3e05d0e0a144454c83a0",
+      "original_sha256": "8f0941066623d9a815be3764358581b92a2eba67cdde9ccddc599fa053b94af2",
+      "sha256_updated_at": "2026-12-28 (JST)",
+      "sha256_update_reason": "commit 399859c（2026-09-28）で、本文中のMacの絶対パスを伏せたため内容が変わった。sha256は現在の内容、original_sha256は保管時の内容（commit 9be6a25で確認）。",
       "status": "moved"
     },
     {
@@ -33,7 +36,10 @@
       "source": "docs/Artifacts/implementation_plan_013_0912.md",
       "destination": "docs/Archives/20260912_183500_002/sources/implementation_plan_013_0912.md",
       "action": "move",
-      "sha256": "f9ed4c691041a105c31084c31711e831af3f5a93d1e1e4a66a7b358c96d38ae9",
+      "sha256": "0edcbfa385e6ecada92cf84706f99dc83335aee707884631ac1c58bc031bef84",
+      "original_sha256": "f9ed4c691041a105c31084c31711e831af3f5a93d1e1e4a66a7b358c96d38ae9",
+      "sha256_updated_at": "2026-12-28 (JST)",
+      "sha256_update_reason": "commit 399859c（2026-09-28）で、本文中のMacの絶対パスを伏せたため内容が変わった。sha256は現在の内容、original_sha256は保管時の内容（commit 9be6a25で確認）。",
       "status": "moved"
     },
     {

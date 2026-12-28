@@ -78,23 +78,28 @@ def main() -> int:
     layout_spec = read("openspec/specs/evidence-run-layout/spec.md")
     spec_pairs = dict(re.findall(r"`([a-z][a-z0-9-]+)`\s*→\s*`([a-z][a-z0-9_]*)`", layout_spec))
     require(runtime_map == spec_pairs, "run_scope.R と evidence-run-layout のSkill slug台帳が一致しません")
+    # AGENTS.md は規則と参照先だけを持つ。slug対応の実体は README と evidence-run-layout で照合する。
     agents = read("AGENTS.md")
     readme = read("README.md")
+    responsibilities = read("docs/reference/skill_responsibilities.md")
+    require("evidence_runs/<skill_slug>/" in agents, "AGENTS.md に成果物の保存先規則がありません")
+    for pointer in ("README.md", "openspec/specs/", "docs/reference/skill_responsibilities.md"):
+        require(f"`{pointer}`" in agents, f"AGENTS.md に正本への参照がありません: {pointer}")
     for skill, slug in runtime_map.items():
-        require(f"`{skill}` → `{slug}`" in agents, f"AGENTS.md にslug対応がありません: {skill}")
         require(f"`{skill}` | `evidence_runs/{slug}/`" in readme,
                 f"README.md にcanonical rootがありません: {skill}")
     require("evidence_runs/inspections/<project>/run_<id>/" in layout_spec,
             "OpenSpecにPass 0 inspection例外rootがありません")
-    require("inspection例外" in agents and "evidence_runs/inspections/<project>/run_<id>/" in agents,
-            "AGENTS.md にPass 0 inspection例外がありません")
+    require("evidence_runs/inspections/<project>/run_<id>/" in readme,
+            "README.md にPass 0 inspection例外rootがありません")
+    require("inspection例外" in responsibilities and "openspec/specs/evidence-run-layout/spec.md" in responsibilities,
+            "責務解説にPass 0 inspection例外の参照先がありません")
     require("resolve_pass3_run_dir" in read(".agents/skills/vcd-categorical-analysis/templates/dashboard.Rmd"),
             "2次元dashboardがshared run resolverを利用していません")
     for slug, spec_path in (("sas_proc_freq", "openspec/specs/sas-proc-freq/spec.md"),
                            ("sas_proc_means", "openspec/specs/sas-proc-means/spec.md")):
         require(f"evidence_runs/{slug}/" in read(spec_path), f"OpenSpecにSAS rootがありません: {slug}")
 
-    responsibilities = read("docs/reference/skill_responsibilities.md")
     require("2次元では$N \\ge 2,000$" in responsibilities, "責務解説に2次元N閾値がありません")
     require("3次元の現行候補条件" in responsibilities and "Nカットオフを含めない" in responsibilities,
             "責務解説に3次元Nカットオフなしの境界がありません")

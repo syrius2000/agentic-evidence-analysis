@@ -33,7 +33,10 @@
     {
       "source": "docs/Artifacts/s11_s12_qa0001_r6r7_qa_001_0925.md",
       "archived_as": "sources/s11_s12_qa0001_r6r7_qa_001_0925.md",
-      "sha256": "f2c58e2272c9040a422dd252c554bb007f4f4a00e81f9e166cd0888db3ca746d"
+      "sha256": "e0e4577b5baf784c8ed87ca7a1c3409c06fdccca99cc6801babb0fdff9313a87",
+      "original_sha256": "f2c58e2272c9040a422dd252c554bb007f4f4a00e81f9e166cd0888db3ca746d",
+      "sha256_updated_at": "2026-12-28 (JST)",
+      "sha256_update_reason": "commit 399859c（2026-09-28）で、本文中のMacの絶対パスを伏せたため内容が変わった。sha256は現在の内容、original_sha256は保管時の内容（commit 9be6a25で確認）。"
     },
     {
       "source": "docs/Artifacts/s12_qa0001_cycle01_qa_001_0924.md",
