@@ -96,18 +96,22 @@ Pass 0の `inspect_data.R` は分析root台帳の対象外です。未指定時�
 
 | カテゴリ | 対象パッケージ | 主な用途・実行経路 |
 | :--- | :--- | :--- |
-| **コア計算・データ検分**<br>(Pass 0 / Pass 1) | `jsonlite`, `digest`, `dplyr`, `readr`, `tidyr`, `effectsize`, `vcd`, `optparse` | `inspect_data.R`、`run_scope.R`、`vcd-bayesian-evidence-analysis` 計算、`vcd-categorical-analysis --profile`、`questionnaire-batch-analysis` バッチ実行 |
-| **レポート・描画**<br>(Pass 2 / Pass 3) | `rmarkdown`, `knitr`, `DT`, `htmltools`, `htmlwidgets`, `ggplot2`, `gt`, `katex` | `render_dashboard.R`、各スキルの HTML ダッシュボードおよび個別レポート生成 |
+| **コア計算・データ検分**<br>(Pass 0 / Pass 1) | `jsonlite`, `digest`, `dplyr`, `readr`, `tidyr`, `effectsize`, `vcd`, `optparse` | `inspect_data.R`、`run_scope.R`、`vcd-bayesian-evidence-analysis` 計算、`vcd-categorical-analysis`、`questionnaire-batch-analysis` バッチ実行 |
+| **レポート・描画**<br>(Pass 2 / Pass 3) | `rmarkdown`, `knitr`, `DT`, `htmltools`, `htmlwidgets`, `ggplot2`, `gt`, `katex`, `commonmark`, `xml2` | `render_dashboard.R`、各スキルの HTML ダッシュボードおよび個別レポート生成（`commonmark` と `xml2` は `vcd-categorical-reporting` の Pass 3 で必須） |
+| **任意・テスト用**<br>(一括導入の対象外) | `systemfonts`, `kableExtra`, `testthat`, `DescTools` | `systemfonts`: 日本語フォントの検出（未導入時は OS 別の既定候補を使用）、`kableExtra`: 旧 `report.Rmd` の表オプション指定時のみ、`testthat`: `tests/` の一部で必須、`DescTools`: テストの照合用（未導入時は省略） |
+
+`vcd-categorical-analysis` の `analysis.R` は `gt`, `DT`, `htmlwidgets`, `ggplot2` を、`questionnaire-batch-analysis` の `batch_runner.R` は `ggplot2` を、計算の開始時点で要求します。
 
 #### 事前一括インストール用 R コマンド
 
 R コンソールまたは `Rscript -e` で以下を実行してください：
 
 ```r
-# 全機能向けパッケージの一括導入（全エントリポイントの完全な和集合）
+# 全機能向け必須パッケージの一括導入（全エントリポイントの和集合。任意・テスト用は含まない）
 install.packages(c(
   "jsonlite", "digest", "dplyr", "readr", "tidyr", "effectsize", "vcd", "optparse",
-  "rmarkdown", "knitr", "DT", "htmltools", "htmlwidgets", "ggplot2", "gt", "katex"
+  "rmarkdown", "knitr", "DT", "htmltools", "htmlwidgets", "ggplot2", "gt", "katex",
+  "commonmark", "xml2"
 ), repos = "https://cloud.r-project.org")
 ```
 
