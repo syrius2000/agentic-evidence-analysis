@@ -1,5 +1,15 @@
 # analysis_config.json validation for vcd-bayesian-evidence-analysis.
 
+# 共有の行番号・欠測確認を読み込む（作業フォルダから親へ順に探す）
+local({
+  d <- normalizePath(getwd(), winslash = "/", mustWork = FALSE)
+  while (!file.exists(file.path(d, ".agents", "shared", "csv_row_checks.R"))) {
+    if (dirname(d) == d) stop("[ERROR] .agents/shared/csv_row_checks.R が見つかりません。", call. = FALSE)
+    d <- dirname(d)
+  }
+  sys.source(file.path(d, ".agents", "shared", "csv_row_checks.R"), envir = parent.env(environment()))
+})
+
 analysis_config_allowed_keys <- c(
   "input", "vars", "freq", "output_dir", "run_id", "dataset_name",
   "response_var", "top_k", "large_n_threshold", "base_models", "base_model",
@@ -121,37 +131,6 @@ validate_conditional_rank_reproducibility_data <- function(crr, df, vars, freq_c
     errors <- c(errors, "データに重複したセルが存在します（完全格子では各セルが1行のみ存在する必要があります）。")
   }
 
-  errors
-}
-
-# CSVの各データ行がファイルの何行目にあるか。空行や改行を含む値で数が合わないときは、見出しの次から順に数える
-csv_row_lines <- function(path, n_rows) {
-  fields <- utils::count.fields(path, sep = ",", quote = "\"", blank.lines.skip = FALSE, comment.char = "")
-  lines <- which(!is.na(fields) & fields > 0L)[-1L]
-  if (length(lines) == n_rows) lines else seq_len(n_rows) + 1L
-}
-
-# 空欄、空白だけの値、NAを欠測とみなす
-is_missing_value <- function(values) {
-  text <- trimws(as.character(values))
-  is.na(text) | text %in% c("", "NA")
-}
-
-# 該当行を「3行目（-5）、7行目」の形で並べる。多いときは先頭だけを示し、残りは件数にする
-describe_rows <- function(rows, row_lines, detail = rep("", length(row_lines)), max_shown = 10L) {
-  shown <- utils::head(rows, max_shown)
-  where <- paste0(row_lines[shown], "行目", ifelse(nzchar(detail[shown]), paste0("（", detail[shown], "）"), ""))
-  more <- if (length(rows) > length(shown)) paste0(" ほか", length(rows) - length(shown), "行") else ""
-  paste0(paste(where, collapse = "、"), more)
-}
-
-# 分析変数に欠測がある行を、変数ごとに返す（なければ長さ0）
-find_missing_levels <- function(df, vars, row_lines = seq_len(nrow(df)) + 1L) {
-  errors <- character()
-  for (v in vars) {
-    rows <- which(is_missing_value(df[[v]]))
-    if (length(rows) > 0L) errors <- c(errors, paste0(v, ": ", describe_rows(rows, row_lines)))
-  }
   errors
 }
 

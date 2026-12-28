@@ -97,6 +97,7 @@ record_run_failure <- function(target_dir, error_code, message, is_root = FALSE,
       }
     }
   }
+  options(warning.length = 8170L) # 既定の1000バイトでは、行番号の一覧が途中で切れる
   stop(sprintf("[%s] %s", error_code, message), call. = FALSE)
 }
 
@@ -229,7 +230,8 @@ run_categorical_analysis_core <- function(
       data = raw_df,
       vars = vars,
       freq = freq_col,
-      input_mode = input_mode
+      input_mode = input_mode,
+      row_lines = if (is.data.frame(config_data$input)) seq_len(nrow(raw_df)) + 1L else csv_row_lines(config_data$input, nrow(raw_df))
     )
     diag_res <- compute_residual_diagnostics(agg_df)
     evid_res <- compute_effect_evidence_metrics(diag_res)
@@ -451,7 +453,8 @@ run_categorical_analysis_core <- function(
       data = raw_df,
       vars = vars,
       freq = freq_col,
-      input_mode = input_mode
+      input_mode = input_mode,
+      row_lines = csv_row_lines(data_path, nrow(raw_df))
     ),
     error = function(e) {
       err_msg <- conditionMessage(e)
