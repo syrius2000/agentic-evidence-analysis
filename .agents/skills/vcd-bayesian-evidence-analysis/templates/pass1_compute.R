@@ -342,6 +342,26 @@ derive_model_metadata <- function(spec, factor_map, fit = NULL) {
   )
 }
 
+# 同じ水準の組合せが複数行にあれば度数を合算し、1セル1行にする（初出の行順を保つ）。
+# 分析に使わない列が残る表では同じセルが分かれ、行をセルとして扱う以降の計算が誤るため。
+# 重複がなければ入力をそのまま返す。欠測の水準も1つの水準として扱い、行を落とさない。
+aggregate_duplicate_cells <- function(df, vars, freq_col) {
+  cell_id <- rep(1L, nrow(df))
+  for (v in vars) {
+    level_id <- match(df[[v]], unique(df[[v]]))
+    # 番号どうしの組で照合するため、水準名に区切り文字が含まれても混同しない
+    pair <- paste(cell_id, level_id)
+    cell_id <- match(pair, unique(pair))
+  }
+  first_row <- !duplicated(cell_id)
+  if (all(first_row)) return(df)
+  totals <- rowsum(df[[freq_col]], cell_id, reorder = FALSE)[, 1L]
+  out <- df[first_row, c(vars, freq_col), drop = FALSE]
+  out[[freq_col]] <- as.numeric(totals)
+  rownames(out) <- NULL
+  out
+}
+
 # --- [2. モデル適合と総度数N基準の明示式BIC算出] ---
 fit_all_poisson_models <- function(df, vars, freq_col) {
   total_n <- sum(df[[freq_col]])

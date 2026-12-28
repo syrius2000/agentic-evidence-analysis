@@ -242,7 +242,8 @@ if (!file.exists(cfg$input)) {
   stop(paste("[ERROR] 入力ファイルが見つかりません:", cfg$input))
 }
 df <- read.csv(cfg$input, stringsAsFactors = FALSE, check.names = FALSE)
-message(paste("[INFO] データ読み込み完了:", nrow(df), "行,", ncol(df), "列"))
+n_input_rows <- nrow(df)
+message(paste("[INFO] データ読み込み完了:", n_input_rows, "行,", ncol(df), "列"))
 freq_col <- cfg$freq
 freq_exists <- freq_col %in% colnames(df)
 if (!freq_exists) {
@@ -259,6 +260,11 @@ cat_vars <- if (!is.null(cfg$vars)) {
 
 df[[freq_col]] <- as.numeric(df[[freq_col]])
 df <- df[!is.na(df[[freq_col]]) & df[[freq_col]] >= 0, , drop = FALSE]
+n_rows_before <- nrow(df)
+df <- aggregate_duplicate_cells(df, cat_vars, freq_col)
+if (nrow(df) < n_rows_before) {
+  message(sprintf("[INFO] 同じセルの行を合算しました: %d 行 -> %d セル", n_rows_before, nrow(df)))
+}
 n_total <- sum(df[[freq_col]])
 log_n <- log(n_total)
 
@@ -499,6 +505,11 @@ message(paste("[INFO] マニフェスト出力:", manifest_res$manifest_path))
 # run_meta.json (v2.0) 出力
 extra_meta <- list(
   requested_run_id = cfg$run_id,
+  input_aggregation = list(
+    n_input_rows = n_input_rows,
+    n_cells = nrow(df),
+    total_n = n_total
+  ),
   results_manifest_sha256 = manifest_res$manifest_sha256,
   config_origin = cfg_snap$config_origin,
   config_source_path = cfg_snap$config_source_path,

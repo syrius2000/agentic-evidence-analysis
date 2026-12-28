@@ -56,6 +56,7 @@ tests/test_vcd_categorical_input_boundary.R,tests_r_test,TRUE,none,none,tests/ru
 tests/test_vcd_categorical_pass0_boundary.R,tests_r_test,TRUE,none,none,tests/run_regression_suite.R
 tests/test_path_sanitization.R,tests_r_test,TRUE,none,none,tests/run_regression_suite.R
 tests/test_vcd_bayesian_cli_contracts.R,tests_r_test,TRUE,none,none,tests/run_regression_suite.R
+tests/test_three_way_row_aggregation.R,tests_r_test,TRUE,none,none,tests/run_regression_suite.R
 tests/test_analysis_quality_contract_docs.py,tests_py_contract,FALSE,python_contract,Pythonベースの文書品質契約検証スクリプト（pytest実行）,Python contract test suite
 tests/test_skill_ownership_contract.py,tests_py_contract,FALSE,python_contract,Pythonベースのスキル所有権契約検証スクリプト（pytest実行）,Python contract test suite
 tests/gen_sample_survey.R,tests_r_helper,FALSE,data_helper,テスト用サンプルアンケートデータ生成スクリプト（単体テストではない）,Data generation utilities
