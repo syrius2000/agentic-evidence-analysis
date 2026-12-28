@@ -37,6 +37,7 @@
         "label": { "type": "string" },
         "events": { "type": ["number", "null"] },
         "total": { "type": ["number", "null"] },
+        "effective_sample_size": { "type": ["number", "null"], "minimum": 0 },
         "incidence_proportion": { "type": ["number", "null"] },
         "estimate_semantics": { "type": "string" },
         "estimate": {
@@ -66,6 +67,7 @@
         "label": { "type": "string" },
         "events": { "type": ["number", "null"] },
         "total": { "type": ["number", "null"] },
+        "effective_sample_size": { "type": ["number", "null"], "minimum": 0 },
         "incidence_proportion": { "type": ["number", "null"] },
         "estimate_semantics": { "type": "string" },
         "estimate": {

@@ -276,7 +276,7 @@ cluster_evidence_features <- function(feature_list, frozen_range, keys = NULL,
           "' must be a finite numeric scalar"
         )
       }
-      mat[i, j] <- as.numeric(v)
+      mat[i, j] <- .scale_feature_value(v, frozen_range$features[[key]])
     }
   }
 
@@ -322,6 +322,8 @@ cluster_evidence_features <- function(feature_list, frozen_range, keys = NULL,
 #'
 #' Strictly rejects categorical / non-numeric keys when supplied explicitly.
 #' When \code{keys=NULL}, shared keys are resolved then filtered to numeric only.
+#' Features with a frozen-range \code{transform} are transformed before
+#' standardization, so centers and scales are in transformed units.
 #'
 #' @param feature_list list of evidence-feature-v1 objects (length >= 2)
 #' @param frozen_range frozen-reference-range-v1 object

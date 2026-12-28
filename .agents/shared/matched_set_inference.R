@@ -363,6 +363,8 @@ run_matched_set_inference <- function(
   contrasts$reference_cohort$estimate_semantics <- "att_set_weighted_risk"
   contrasts$reference_cohort["events"] <- list(NULL)
   contrasts$reference_cohort["total"] <- list(NULL)
+  # Kish ESS for reference weights 1/k_j: (sum w)^2 / sum w^2 = J^2 / sum(1/k_j)
+  contrasts$reference_cohort$effective_sample_size <- att$J^2 / sum(1 / att$k_j)
   contrasts$reference_cohort$incidence_proportion <- att$p_reference
   contrasts$reference_cohort$estimate$value <- att$p_reference
 

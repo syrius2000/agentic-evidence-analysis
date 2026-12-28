@@ -1,7 +1,9 @@
 # .agents/shared/evidence_feature_extract.R
 # Decision-label-free evidence feature extraction for evidence-decision-review (Section 13 Phase A)
 
-EVIDENCE_FEATURE_SCHEMA_VERSION <- "1.0.0"
+# 1.1.0: target_n / reference_n hold the Kish effective sample size for weighted
+# designs and the crude total otherwise. In 1.0.0 weighted designs held null.
+EVIDENCE_FEATURE_SCHEMA_VERSION <- "1.1.0"
 
 FORBIDDEN_DECISION_LABEL_KEYS <- c(
   "decision",
@@ -276,6 +278,31 @@ assert_delta_dependent_atomicity <- function(delta) {
   invisible(TRUE)
 }
 
+.cohort_information_n <- function(cohort) {
+  n <- if (is.null(cohort$effective_sample_size)) cohort$total else cohort$effective_sample_size
+  if (is.null(n)) NULL else as.numeric(n)
+}
+
+#' Rebind a 1.0.0 feature vector to 1.1.0 without touching the input object.
+#'
+#' Unweighted designs keep their recorded totals. A 1.0.0 vector whose sample size
+#' is null came from a weighted design; it is refused because the effective sample
+#' size can only be recovered from the original comparative-evidence-v1.
+upgrade_evidence_feature_to_1_1 <- function(features) {
+  assert_evidence_feature_v1(features, context = "upgrade_evidence_feature_to_1_1")
+  if (!identical(as.character(features$feature_schema_version), "1.0.0")) {
+    stop("[FEATURE_UPGRADE_UNSUPPORTED_VERSION] expected feature_schema_version 1.0.0, got ",
+      as.character(features$feature_schema_version))
+  }
+  if (is.null(features$core$target_n) || is.null(features$core$reference_n)) {
+    stop("[FEATURE_UPGRADE_NEEDS_EVIDENCE] sample size was not recorded; ",
+      "re-extract from the original comparative-evidence-v1")
+  }
+  features$feature_schema_version <- "1.1.0"
+  assert_evidence_feature_v1(features, context = "upgraded_evidence_feature")
+  features
+}
+
 extract_evidence_features <- function(evidence) {
   if (!is.list(evidence) || is.null(evidence$schema_version)) {
     stop("[INVALID_EVIDENCE_PROFILE] comparative-evidence-v1 object is required")
@@ -356,8 +383,8 @@ extract_evidence_features <- function(evidence) {
       has_zero_reference = isTRUE("ZERO_REFERENCE" %in% badges) ||
         identical(evidence$relative_risk$diagnostic, "ZERO_REFERENCE_EVENTS") ||
         identical(evidence$relative_risk$diagnostic, "ZERO_REFERENCE"),
-      target_n = if (is.null(evidence$target_cohort$total)) NULL else as.numeric(evidence$target_cohort$total),
-      reference_n = if (is.null(evidence$reference_cohort$total)) NULL else as.numeric(evidence$reference_cohort$total),
+      target_n = .cohort_information_n(evidence$target_cohort),
+      reference_n = .cohort_information_n(evidence$reference_cohort),
       quarantine_flag_count = as.integer(quarantine_count)
     ),
     delta_dependent = delta_block,

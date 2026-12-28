@@ -4,11 +4,16 @@
 # Overflow policy (OpenSpec): contribution clipping only —
 #   d_j = min(1, |x_i - x_j| / R_j)
 # Observations are NOT clipped to [min,max] before differencing.
-# Partial feature selection is supported only via explicit keys=; every selected
-# key (or every shared clustering key when keys=NULL) MUST have a frozen-range entry.
+# With keys=NULL the shared clustering keys are used, restricted to the range's
+# distance_keys when present (range 2.0.0 and later). Explicit keys= overrides both.
+# Every selected key MUST have a frozen-range entry.
+# A numeric feature with transform="log10" is differenced and scaled in log10 units.
+#
+# frozen_reference_range_default_v1.json (range 1.0.0, feature schema 1.0.0) is kept
+# to reproduce earlier distances.
 
 DEFAULT_FROZEN_REFERENCE_RANGE_PATH <- file.path(
-  "schemas", "fixtures", "frozen_reference_range_default_v1.json"
+  "schemas", "fixtures", "frozen_reference_range_default_v2.json"
 )
 
 assert_frozen_reference_range <- function(range_obj) {
@@ -43,6 +48,14 @@ assert_frozen_reference_range <- function(range_obj) {
       if (!(spec$max > spec$min)) {
         stop("[ZERO_FROZEN_RANGE] numeric feature ", nm, " requires max > min")
       }
+      if (!is.null(spec$transform)) {
+        if (!identical(as.character(spec$transform), "log10")) {
+          stop("[INVALID_FROZEN_REFERENCE_RANGE] numeric feature ", nm, " transform must be log10")
+        }
+        if (!(spec$min > 0)) {
+          stop("[INVALID_FROZEN_REFERENCE_RANGE] log10 feature ", nm, " requires min > 0")
+        }
+      }
     } else if (identical(typ, "categorical")) {
       levels <- unlist(spec$levels, use.names = FALSE)
       if (length(levels) < 1L || anyDuplicated(as.character(levels))) {
@@ -52,7 +65,34 @@ assert_frozen_reference_range <- function(range_obj) {
       stop("[INVALID_FROZEN_REFERENCE_RANGE] feature ", nm, " type must be numeric or categorical")
     }
   }
+  if (!is.null(range_obj$distance_keys)) {
+    dk <- unlist(range_obj$distance_keys, use.names = FALSE)
+    if (!is.character(dk) || length(dk) < 1L || anyNA(dk) || anyDuplicated(dk)) {
+      stop("[INVALID_FROZEN_REFERENCE_RANGE] distance_keys must be unique non-empty names")
+    }
+    undefined <- setdiff(dk, names(feats))
+    if (length(undefined) > 0L) {
+      stop(
+        "[FROZEN_RANGE_MISSING_FEATURE] distance_keys lack frozen-range entries: ",
+        paste(undefined, collapse = ", ")
+      )
+    }
+  }
   invisible(TRUE)
+}
+
+# Clustering keys that enter the distance under this frozen range.
+.frozen_distance_keys <- function(keys, frozen_range) {
+  if (is.null(frozen_range$distance_keys)) {
+    return(keys)
+  }
+  intersect(keys, unlist(frozen_range$distance_keys, use.names = FALSE))
+}
+
+# Values below min are floored so that log10 stays finite; they are already
+# reported as GOWER_REFERENCE_RANGE_EXCEEDED.
+.scale_feature_value <- function(x, spec) {
+  if (is.null(spec$transform)) as.numeric(x) else log10(pmax(as.numeric(x), as.numeric(spec$min)))
 }
 
 load_frozen_reference_range <- function(path = DEFAULT_FROZEN_REFERENCE_RANGE_PATH) {
@@ -98,6 +138,7 @@ flatten_evidence_feature_values <- function(features) {
     for (i in seq_along(flat_list)[-1L]) {
       candidate <- intersect(candidate, flat_list[[i]]$keys)
     }
+    candidate <- .frozen_distance_keys(candidate, frozen_range)
   } else {
     candidate <- as.character(keys)
     if (length(candidate) < 1L || any(!nzchar(candidate))) {
@@ -206,8 +247,8 @@ gower_pairwise_distance <- function(features_a, features_b, frozen_range,
       cb <- .numeric_available(vb, spec$min, spec$max, warnings)
       warnings <- cb$warnings
       if (!isTRUE(ca$available) || !isTRUE(cb$available)) next
-      Rj <- as.numeric(spec$max) - as.numeric(spec$min)
-      dj <- min(1, abs(ca$value - cb$value) / Rj)
+      Rj <- .scale_feature_value(spec$max, spec) - .scale_feature_value(spec$min, spec)
+      dj <- min(1, abs(.scale_feature_value(ca$value, spec) - .scale_feature_value(cb$value, spec)) / Rj)
       contrib <- c(contrib, dj)
       used_keys <- c(used_keys, k)
     } else if (identical(typ, "categorical")) {
