@@ -8,7 +8,11 @@
       "source": "docs/Artifacts/implementation_plan_014_0912.md",
       "destination": "docs/Archives/20260913_195758_003/sources/implementation_plan_014_0912.md",
       "operation": "move",
-      "sha256": "120ca182f9d8dbdb8e6521de9181ab032f5be7ee6c46175753a9f31f5e70b71f",
+      "sha256": "16e80a5bb0b9ab299e9922f69291c4dd70d6b76471f4b513eed62663091c65ad",
+      "original_sha256": "120ca182f9d8dbdb8e6521de9181ab032f5be7ee6c46175753a9f31f5e70b71f",
+      "original_content_verified": true,
+      "sha256_updated_at": "2026-12-28 (JST)",
+      "sha256_update_reason": "commit e399368（2026-09-20、markdownlint対応）で空行が15行加わり、内容が変わった。sha256は現在の内容、original_sha256は保管時の内容（commit 8ab3715で確認。mainの履歴にはなく、ブランチ backup/pre-v3-baseline に残る）。",
       "status": "moved"
     },
     {

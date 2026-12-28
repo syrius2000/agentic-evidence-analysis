@@ -1,3 +1,5 @@
+# 【旧仕様・正規スイート未登録】多段階閾値と viz_thresholds は廃止（e1d1343）。大標本モードの確認は現行テストへ移した。
+# 現行の確認先: tests/test_vcd_bayesian_cli_contracts.R
 # large_sample_mode / threshold_k(level倍率) / viz_thresholds の契約検証
 # Run from repo root: Rscript tests/test_vcd_bayesian_threshold_large_viz.R
 

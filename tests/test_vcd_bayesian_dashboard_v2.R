@@ -1,3 +1,5 @@
+# 【旧仕様・正規スイート未登録】旧Evidence Score中心の画面構成は標準化（e1d1343）で廃止。
+# 現行の確認先: tests/test_three_way_dashboard_html.R
 # tests/test_vcd_bayesian_dashboard_v2.R
 root <- normalizePath(".", mustWork = TRUE)
 if (!file.exists(file.path(root, ".agents")) && identical(basename(root), "tests")) {

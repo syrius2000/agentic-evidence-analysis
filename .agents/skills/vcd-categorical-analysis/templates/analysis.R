@@ -229,8 +229,7 @@ run_categorical_analysis_core <- function(
       data = raw_df,
       vars = vars,
       freq = freq_col,
-      input_mode = input_mode,
-      run_dir = NULL
+      input_mode = input_mode
     )
     diag_res <- compute_residual_diagnostics(agg_df)
     evid_res <- compute_effect_evidence_metrics(diag_res)

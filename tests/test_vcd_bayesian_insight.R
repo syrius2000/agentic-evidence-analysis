@@ -1,3 +1,5 @@
+# 【旧仕様・正規スイート未登録】structural_anomalies は現行の結果にない項目。層別比較は conditional_rate_view が担う。
+# 現行の確認先: tests/test_three_way_computation_engine.R
 library(testthat)
 library(jsonlite)
 

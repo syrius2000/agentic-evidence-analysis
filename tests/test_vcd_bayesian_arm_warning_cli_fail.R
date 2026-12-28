@@ -1,3 +1,5 @@
+# 【旧仕様・正規スイート未登録】ARMと practical_significance_low は4軸診断への移行（e1d1343）で廃止。CLI失敗の確認は現行テストへ移した。
+# 現行の確認先: tests/test_vcd_bayesian_cli_contracts.R
 # ARMスキップ経路 / practical_significance_low / CLI失敗系の検証
 # Run from repo root: Rscript tests/test_vcd_bayesian_arm_warning_cli_fail.R
 

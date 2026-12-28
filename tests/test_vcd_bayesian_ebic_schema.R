@@ -1,3 +1,5 @@
+# 【旧仕様・正規スイート未登録】EBICと旧JSON構造は明示式BIC（e1d1343）へ置換。
+# 現行の確認先: tests/test_three_way_computation_engine.R
 # EBIC主計算 + 新スキーマ（core/model_selection/effects/...）の検証
 # Run from repo root: Rscript tests/test_vcd_bayesian_ebic_schema.R
 

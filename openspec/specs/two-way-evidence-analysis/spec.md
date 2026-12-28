@@ -55,8 +55,8 @@
 
 #### Scenario: データ集約処理に先行する入力検証
 
-- **WHEN** `--render` パスで解析を実行する
-- **THEN** `sum(..., na.rm=TRUE)` 等による集約やプロファイリングを行う前に `validate_input_table()` を実行し、不正な度数データによる情報の暗黙喪失を防止する
+- **WHEN** 確定設定（`--config`）でcanonical解析を実行する
+- **THEN** `sum(..., na.rm=TRUE)` 等による集約や残差診断を行う前に `validate_input_table()` を実行し、不正な度数データによる情報の暗黙喪失を防止する
 
 ### Requirement: 5軸セル診断の分離と非有限値の安全な表現
 

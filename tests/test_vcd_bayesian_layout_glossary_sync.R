@@ -1,3 +1,5 @@
+# 【旧仕様・正規スイート未登録】Rmd内の旧用語解説は共有用語集へ置換。
+# 現行の確認先: tests/test_dashboard_theme_contract.R
 # vcd-dashboard-layout-fix: 用語解説 Markdown / agent–cursor ミラー同期
 
 suppressPackageStartupMessages({
