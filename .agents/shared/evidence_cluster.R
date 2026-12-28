@@ -7,6 +7,8 @@
 
 EVIDENCE_HCLUST_ALLOWED_LINKAGE <- c("average", "complete", "single")
 EVIDENCE_KMEANS_DEFAULT_NSTART <- 10L
+EVIDENCE_STABILITY_MAX_FAILURE_RATE <- 0.05
+EVIDENCE_AMBIGUOUS_PAIR_BOUNDS <- c(0.1, 0.9)
 EVIDENCE_CLUSTER_WORDING <- paste(
   "Cluster assignments are exploratory grouping aids only;",
   "they are never regulatory decisions."
@@ -408,27 +410,34 @@ evidence_kmeans <- function(feature_list, frozen_range, keys = NULL,
   res
 }
 
-.not_assessed_stability <- function() {
+.not_assessed_stability <- function(reason = "CROSS_THEME_DEPENDENCE_UNAVAILABLE",
+                                    wording = NULL) {
   list(
     method = "cluster_stability",
     stability_status = "NOT_ASSESSED",
-    stability_reason = "CROSS_THEME_DEPENDENCE_UNAVAILABLE",
+    stability_reason = reason,
     n_bootstrap = NULL,
     n_bootstrap_requested = NULL,
     n_bootstrap_usable = NULL,
     n_bootstrap_failed = NULL,
+    max_failure_rate = NULL,
     mean_co_clustering = NULL,
     pair_co_clustering = NULL,
+    proportion_ambiguous_pairs = NULL,
     n_units = NULL,
     k = NULL,
     linkage = NULL,
     unit_ids = NULL,
     exploratory_only = TRUE,
     decision_rule = FALSE,
-    wording = paste(
-      "Cluster stability was not assessed because cross-theme patient-level",
-      "dependence is unavailable (term summaries only)."
-    )
+    wording = if (is.null(wording)) {
+      paste(
+        "Cluster stability was not assessed because cross-theme patient-level",
+        "dependence is unavailable (term summaries only)."
+      )
+    } else {
+      wording
+    }
   )
 }
 
@@ -471,6 +480,11 @@ evidence_kmeans <- function(feature_list, frozen_range, keys = NULL,
 #' \code{NOT_ASSESSED} / \code{CROSS_THEME_DEPENDENCE_UNAVAILABLE}.
 #' Fixed distance-matrix row resampling is intentionally not supported (13.13.R1).
 #'
+#' Read stability from \code{pair_co_clustering} and
+#' \code{proportion_ambiguous_pairs} (share of pairs strictly between the
+#' ambiguous bounds; lower is clearer). \code{mean_co_clustering} depends only on
+#' cluster sizes and is kept for backward compatibility.
+#'
 #' @param patient_rows NULL or rows with subject_id and unit_id (duplicates allowed)
 #' @param refit_features callback: sampled subject IDs (with replacement) ->
 #'   named list of evidence-feature-v1 keyed by unit_id
@@ -481,6 +495,8 @@ evidence_kmeans <- function(feature_list, frozen_range, keys = NULL,
 #' @param n_bootstrap bootstrap replicates
 #' @param seed optional RNG seed
 #' @param keys optional Gower feature keys
+#' @param max_failure_rate replicates may fail up to this share; above it the
+#'   result is NOT_ASSESSED / BOOTSTRAP_FAILURE_RATE_EXCEEDED
 #' @return stability assessment list
 assess_cluster_stability <- function(patient_rows = NULL,
                                      refit_features = NULL,
@@ -490,7 +506,8 @@ assess_cluster_stability <- function(patient_rows = NULL,
                                      k = NULL,
                                      n_bootstrap = 50L,
                                      seed = NULL,
-                                     keys = NULL) {
+                                     keys = NULL,
+                                     max_failure_rate = EVIDENCE_STABILITY_MAX_FAILURE_RATE) {
   if (is.null(patient_rows) || is.null(refit_features) || is.null(frozen_range)) {
     return(.not_assessed_stability())
   }
@@ -540,6 +557,10 @@ assess_cluster_stability <- function(patient_rows = NULL,
     stop("[INVALID_STABILITY_BOOTSTRAP] n_bootstrap must be a positive finite integer")
   }
   n_bootstrap <- as.integer(n_bootstrap)
+  if (!is.numeric(max_failure_rate) || length(max_failure_rate) != 1L ||
+    !is.finite(max_failure_rate) || max_failure_rate < 0 || max_failure_rate >= 1) {
+    stop("[INVALID_STABILITY_FAILURE_RATE] max_failure_rate must be in [0, 1)")
+  }
 
   if (!is.null(seed)) {
     if (!is.numeric(seed) || length(seed) != 1L || is.na(seed) ||
@@ -555,6 +576,7 @@ assess_cluster_stability <- function(patient_rows = NULL,
   diag(co_sum) <- as.numeric(n_bootstrap)
   n_usable <- 0L
   n_failed <- 0L
+  replicate_keys <- list()
 
   for (b in seq_len(n_bootstrap)) {
     sampled <- subjects[sample.int(n_subj, size = n_subj, replace = TRUE)]
@@ -615,6 +637,7 @@ assess_cluster_stability <- function(patient_rows = NULL,
     cl <- stats::cutree(hc, k = k)
     names(cl) <- present_units
     n_usable <- n_usable + 1L
+    replicate_keys <- unique(c(replicate_keys, list(sort(gower_res$keys_used))))
     m <- length(present_units)
     for (i in seq_len(m)) {
       for (j in seq_len(m)) {
@@ -633,6 +656,22 @@ assess_cluster_stability <- function(patient_rows = NULL,
     stop("[STABILITY_BOOTSTRAP_FAILED] no usable patient-level bootstrap replicates")
   }
 
+  if (n_failed / n_bootstrap > max_failure_rate) {
+    res <- .not_assessed_stability(
+      reason = "BOOTSTRAP_FAILURE_RATE_EXCEEDED",
+      wording = paste0(
+        "Cluster stability was not assessed because ", n_failed, " of ", n_bootstrap,
+        " bootstrap replicates were unusable; the remaining replicates may be a biased subset."
+      )
+    )
+    res$n_bootstrap <- n_bootstrap
+    res$n_bootstrap_requested <- n_bootstrap
+    res$n_bootstrap_usable <- as.integer(n_usable)
+    res$n_bootstrap_failed <- as.integer(n_failed)
+    res$max_failure_rate <- as.numeric(max_failure_rate)
+    return(res)
+  }
+
   pair_co <- matrix(NA_real_, nrow = n, ncol = n)
   dimnames(pair_co) <- list(unit_ids, unit_ids)
   for (i in seq_len(n)) {
@@ -647,6 +686,8 @@ assess_cluster_stability <- function(patient_rows = NULL,
   if (!is.finite(mean_co)) {
     stop("[STABILITY_BOOTSTRAP_FAILED] insufficient co-clustering observations")
   }
+  bounds <- EVIDENCE_AMBIGUOUS_PAIR_BOUNDS
+  ambiguous <- pair_co[upper] > bounds[[1L]] & pair_co[upper] < bounds[[2L]]
 
   list(
     method = "patient_bootstrap_co_clustering",
@@ -660,7 +701,14 @@ assess_cluster_stability <- function(patient_rows = NULL,
     k = k,
     linkage = linkage,
     seed = if (is.null(seed)) NULL else as.integer(seed),
+    max_failure_rate = as.numeric(max_failure_rate),
+    # NULL when replicates used different key sets (attach then reports UNVERIFIED)
+    gower_feature_keys = if (length(replicate_keys) == 1L) replicate_keys[[1L]] else NULL,
+    range_version = as.character(frozen_range$range_version),
+    feature_schema_version = as.character(frozen_range$feature_schema_version),
     mean_co_clustering = as.numeric(mean_co),
+    proportion_ambiguous_pairs = mean(ambiguous, na.rm = TRUE),
+    ambiguous_pair_bounds = bounds,
     pair_co_clustering = pair_co,
     unit_ids = as.character(unit_ids),
     n_subjects = as.integer(n_subj),
@@ -668,12 +716,31 @@ assess_cluster_stability <- function(patient_rows = NULL,
     decision_rule = FALSE,
     wording = paste(
       "Patient-level bootstrap co-clustering is an exploratory stability summary;",
+      "mean_co_clustering reflects cluster sizes and is not a stability index;",
       "it is never a regulatory decision rule."
     )
   )
 }
 
+# Mean pairwise co-clustering within each assigned cluster (NA for singletons).
+.cluster_consensus <- function(pair_co, assignments) {
+  groups <- sort(unique(as.integer(assignments)))
+  out <- vapply(groups, function(g) {
+    idx <- which(as.integer(assignments) == g)
+    if (length(idx) < 2L) {
+      return(NA_real_)
+    }
+    sub <- pair_co[idx, idx, drop = FALSE]
+    mean(sub[upper.tri(sub)], na.rm = TRUE)
+  }, numeric(1))
+  stats::setNames(out, as.character(groups))
+}
+
 #' Attach a stability assessment onto an existing cluster result (13.13 / 13.13.R2).
+#'
+#' ASSESSED results must share Gower keys and range_version with the cluster
+#' result. Clusters built from a raw distance matrix carry no such provenance and
+#' are attached as \code{stability_provenance = "UNVERIFIED"}.
 attach_cluster_stability <- function(cluster_result, stability) {
   if (!is.list(cluster_result)) {
     stop("[INVALID_CLUSTER_RESULT] cluster_result must be a list")
@@ -689,6 +756,7 @@ attach_cluster_stability <- function(cluster_result, stability) {
     )
   }
 
+  provenance <- NULL
   if (identical(stability$stability_status, "ASSESSED")) {
     if (!identical(cluster_result$method, "hierarchical_agglomerative")) {
       stop(
@@ -715,6 +783,18 @@ attach_cluster_stability <- function(cluster_result, stability) {
     if (!identical(as.character(cluster_result$labels), as.character(stab_units))) {
       stop("[STABILITY_ATTACH_INCOMPATIBLE] labels / unit_ids mismatch")
     }
+    if (is.null(cluster_result$gower_feature_keys) || is.null(stability$gower_feature_keys) ||
+      is.null(cluster_result$range_version) || is.null(stability$range_version)) {
+      provenance <- "UNVERIFIED"
+    } else {
+      if (!setequal(cluster_result$gower_feature_keys, stability$gower_feature_keys)) {
+        stop("[STABILITY_ATTACH_INCOMPATIBLE] gower_feature_keys mismatch")
+      }
+      if (!identical(as.character(cluster_result$range_version), as.character(stability$range_version))) {
+        stop("[STABILITY_ATTACH_INCOMPATIBLE] range_version mismatch")
+      }
+      provenance <- "VERIFIED"
+    }
     if (!is.null(stability$pair_co_clustering)) {
       pc <- stability$pair_co_clustering
       if (!is.matrix(pc) || !identical(dim(pc), c(length(stab_units), length(stab_units)))) {
@@ -738,12 +818,18 @@ attach_cluster_stability <- function(cluster_result, stability) {
   out$stability_n_bootstrap <- stability$n_bootstrap
   out$stability_n_bootstrap_usable <- stability$n_bootstrap_usable
   out$stability_n_bootstrap_failed <- stability$n_bootstrap_failed
+  out$stability_max_failure_rate <- stability$max_failure_rate
+  out$stability_provenance <- provenance
   out$stability_mean_co_clustering <- stability$mean_co_clustering
+  out$stability_proportion_ambiguous_pairs <- stability$proportion_ambiguous_pairs
   out$stability_k <- stability$k
   out$stability_linkage <- stability$linkage
   out$stability_unit_ids <- stability$unit_ids
   if (!is.null(stability$pair_co_clustering)) {
     out$stability_pair_co_clustering <- stability$pair_co_clustering
+    out$stability_cluster_consensus <- .cluster_consensus(
+      stability$pair_co_clustering, cluster_result$assignments
+    )
   }
   if (!is.null(stability$wording)) {
     out$stability_wording <- stability$wording

@@ -1,7 +1,7 @@
 # 決定監査の統計数理（Evidence-Decision Audit Math）
 
 created: 2026-12-28 20:45 (JST)
-update: 2026-12-28 20:45 (JST)
+update: 2026-12-28 22:55 (JST)
 author: Claude (Claude Code)
 依拠仕様: `openspec/specs/evidence-decision-consistency`
 主スキル: `evidence-decision-review`
@@ -138,7 +138,7 @@ $$D_{12} = \tfrac{2}{3},\quad D_{13} = \tfrac{1}{2},\quad D_{23} = 0,\qquad D_{1
 | `gower_distance_matrix()`、`keys = NULL` | **全事例**の共通キー。 $\Delta$ 未設定が 1 件でもあれば、全対が `core` のみになる |
 | `retrieve_nearest_precedents()`、`keys = NULL` | **問い合わせと各先例の対ごと**の共通キー。先例によって 13 キーと 9 キーが混在しうる |
 
-後者では、 $\Delta$ の有無が異なる先例の距離が、違う分母のまま同じ順位表に並ぶ。`gower_keys_used` が先例間でそろっているかを確認し、そろえる必要があれば `keys` を明示する。
+後者では、 $\Delta$ の有無が異なる先例の距離が、違う分母のまま同じ順位表に並ぶ。この場合は検索結果の `warnings` に `PRECEDENT_GOWER_KEYS_MIXED` が付く。そろえる必要があれば `keys` を明示する。
 
 ### 3.6 既定範囲での実効的な重み
 
@@ -217,7 +217,8 @@ $$\hat{p}_{ij} = \frac{\sum_{b \in \mathcal{B}_{ij}} \mathbb{I}\lbrace c_b(i) = 
 | `stability_status` | 条件 | 解釈 |
 | :--- | :--- | :--- |
 | `NOT_ASSESSED` | `patient_rows`、`refit_features`、`frozen_range` のいずれかがない。`stability_reason = "CROSS_THEME_DEPENDENCE_UNAVAILABLE"` | 安定とも不安定とも言えない |
-| `ASSESSED` | 3 つがそろい、有効な反復が 1 回以上ある | $\hat{p}_{ij}$ を計算した、という意味。**安定と判定したわけではない** |
+| `NOT_ASSESSED` | 失敗した反復の割合が `max_failure_rate`（既定 0.05）を超えた。`stability_reason = "BOOTSTRAP_FAILURE_RATE_EXCEEDED"` | 成功した反復だけでは偏りうるので評価しない |
+| `ASSESSED` | 3 つがそろい、失敗の割合が上限以下 | $\hat{p}_{ij}$ を計算した、という意味。**安定と判定したわけではない** |
 
 有効な反復が 0 なら `STABILITY_BOOTSTRAP_FAILED` で停止する。`n_bootstrap_requested`、`n_bootstrap_usable`、`n_bootstrap_failed` を必ず併記する。
 
@@ -239,7 +240,15 @@ $$\overline{p} = \frac{1}{B} \sum_{b=1}^{B} \frac{\sum_{c} \binom{n_{bc}}{2}}{\b
 
 また、20 事例が毎回同じ 2 群に分かれても、10 対 10 なら 0.474、19 対 1 なら 0.900 になる。
 
-安定性は `pair_co_clustering`（行列全体）で読む。 $\hat{p}_{ij}$ が 0 か 1 に近ければ安定、中間に多ければ不安定である。文献上の要約には、中間値（例: 0.1〜0.9）の対の割合を測る PAC（Șenbabaoğlu et al. 2014）や、クラスタごとの Jaccard 係数（Hennig 2007）がある。**いずれも本実装は出力しない。**
+この値は互換のために残している。安定性は次の 3 つで読む。 $\hat{p}_{ij}$ が 0 か 1 に近ければ安定、中間に多ければ不安定である。
+
+| 出力 | 定義 | 上の 4 事例の例（安定 / 不安定） |
+| :--- | :--- | :---: |
+| `pair_co_clustering` | $\hat{p}_{ij}$ の行列全体 | 0 と 1 / すべて 1/3 |
+| `proportion_ambiguous_pairs` | $0.1 \lt \hat{p}_{ij} \lt 0.9$ の対の割合。PAC（Șenbabaoğlu et al. 2014） | 0 / 1 |
+| `stability_cluster_consensus` | 割り当てられたクラスタ内での $\hat{p}_{ij}$ の平均（Monti et al. 2003 の cluster consensus）。1 事例のクラスタは `NA`。`attach_cluster_stability()` が付ける | 1, 1 / 1/3, 1/3 |
+
+**PAC が小さくても、群が存在する証拠にはならない。** 群のない単峰データでも安定に見えることがある（Șenbabaoğlu et al. 2014）。クラスタごとの Jaccard 係数（Hennig 2007）は出力しない。
 
 ### 5.4 その他の限界
 
@@ -249,7 +258,8 @@ $$\mathrm{MCSE}(\hat{p}_{ij}) = \sqrt{\frac{\hat{p}_{ij}(1-\hat{p}_{ij})}{\lvert
 
 で、既定の $B = 50$ では最大約 0.071 である。ほかに次の限界がある。
 
-- 有効反復率の下限はない。失敗が多いと、成功した反復だけに条件付けた偏りが入る。
+- 失敗の割合が上限以下でも、成功した反復だけに条件付けた偏りは残りうる。`n_bootstrap_failed` を確認する。
+- 結合の照合は、件数、 $k$、連結法、ラベル、使用キー、`range_version` で行う。距離行列を直接渡したクラスタには使用キーの記録がなく、`stability_provenance = "UNVERIFIED"` になる。
 - 分割が安定でも、その群が臨床的に意味を持つとは限らない。1 事例だけ離れていれば、 $k = 2$ の分割は安定しやすい。
 
 ---
@@ -276,6 +286,8 @@ $$\mathrm{MCSE}(\hat{p}_{ij}) = \sqrt{\frac{\hat{p}_{ij}(1-\hat{p}_{ij})}{\lvert
 `NOT_COMPARABLE` は「遠い」ではなく「測れない」を意味する。距離 1 を代入してはならない。計算可能な先例が 1 件もなければ `PRECEDENT_NO_SCORABLE_CASES` で停止する。
 
 辞書版が違えば PT の範囲が、 $\Delta$ 方針が違えば $q_T, q_N, q_R$ と U-Grade の意味が変わる。`COMPARABLE` は計算できるという意味で、内容が比較に値するかは人が判断する。
+
+推論の意味論（事後確率かブートストラップか）が問い合わせと違う先例は、`semantics_compatible = FALSE` と `n_semantics_mismatch` で示し、距離は変えない。両者は大標本では近づく（Efron 2012）が、事象が少ないとずれる。たとえば 0/100 対 0/100 では、Jeffreys 事後の $P(\mathrm{RD}>0)$ は約 0.5、経験分布からのブートストラップ支持比率は 0 になる。
 
 ### 6.3 判断の分布
 
@@ -306,7 +318,7 @@ $$\mathrm{MCSE}(\hat{p}_{ij}) = \sqrt{\frac{\hat{p}_{ij}(1-\hat{p}_{ij})}{\lvert
 - 助言は判断理由の記録を促すもので、誤りの指摘ではない。
 
 > [!CAUTION]
-> `distance_radius` は**渡された近傍の中だけ**で半径を適用する。`retrieve_nearest_precedents()` の結果を渡すと、先に `n_neighbors`（既定 5）件に絞られているため、半径内の先例がそれより多くても数えない。`k_neighbors` で $k$ が渡された件数を超える場合も同様に頭打ちになる。半径方針では `n_neighbors` を十分大きくし、`n_neighborhood` を確認する。半径内が 0 件なら、助言ではなく `EMPTY_DISCORDANCE_NEIGHBORHOOD` で停止する。
+> `retrieve_nearest_precedents()` の結果をそのまま渡すと、方針は `ranked_candidates`（距離を計算できた全先例）に適用され、`n_neighbors` では頭打ちにならない。表示された近傍より多くの先例が助言に入りうるので、`n_neighborhood` と `neighborhood_case_ids` を確認する。先例のリストだけを渡した場合や、`neighborhood` を編集した場合は、渡された範囲だけに適用される。半径内が 0 件なら、助言ではなく `EMPTY_DISCORDANCE_NEIGHBORHOOD` で停止する。
 
 ---
 
@@ -338,20 +350,25 @@ $$n_{\mathrm{changes}} = \sum_{t=2}^{T} \mathbb{I}(Y_t \ne Y_{t-1})$$
 
 ---
 
-## 9. 仕様・理論との差分（未解消）
+## 9. 仕様・理論との差分
 
-本文書は実装を変更しない。以下は執筆時に見つけた差分で、対応は Owner の判断による。
+執筆時に見つけた差分のうち、D1・D4・D7・D8 は解消した（`docs/Artifacts/plans/implementation_plan_005_1228.md` の第 1 段）。
+
+| # | 解消の方法 | 本文 |
+| :---: | :--- | :--- |
+| D1 | `proportion_ambiguous_pairs` とクラスタごとの合意度を追加し、`mean_co_clustering` は指標でないと明記 | §5.3 |
+| D4 | 方針を `ranked_candidates` の全先例に適用 | §7 |
+| D7 | 失敗率の上限を設け、結合時に使用キーと `range_version` を照合 | §5.2、§5.4 |
+| D8 | 意味論の不一致を表示する。適切な罰則の大きさに根拠がないため、距離には入れない | §6.2 |
+
+残る差分は次のとおりで、距離の版上げを伴う。
 
 | # | 種別 | 内容 | 影響 |
 | :---: | :--- | :--- | :--- |
-| D1 | 理論 | `mean_co_clustering` は安定・不安定を識別しない（§5.3） | 要約値だけを読むと安定性を誤解する |
 | D2 | 仕様 | 仕様は特徴量の例に effective sample size を挙げるが、実装は `total` を使い ESS を参照しない。IPTW では両群の `total`、マッチドセットでは参照群の `total` が `null` なので、その標本情報は距離から落ちる | IPTW では標本規模の情報が距離に入らない |
 | D3 | 仕様 | `diagnostics.quarantine_flags` を出力する処理がリポジトリ内になく、`comparative-evidence-v1` のスキーマにも定義がないため、`quarantine_flag_count` は常に 0 になる | 全距離が一律に縮む（13 キーで上限 12/13） |
-| D4 | 実装 | `distance_radius` が、検索時の `n_neighbors` で絞られた近傍にしか効かない（§7） | 半径内の先例を数え落とす |
 | D5 | 設計 | 既定範囲では標本サイズがほぼ効かず、カテゴリ不一致と重複情報が支配的になる（§3.6） | 距離の順位が U-Grade に左右される |
-| D6 | 設計 | 先例検索で `keys` を省くと、分母の異なる距離が同じ順位表に並ぶ（§3.5） | $\Delta$ の有無が混在すると順位の意味が揺れる |
-| D7 | 実装 | `ASSESSED` に有効反復率の下限がない。`attach_cluster_stability()` は $n$、 $k$、連結法、ラベルを照合するが、使用キーと `range_version` は照合しない | 別条件の安定性を結び付けうる |
-| D8 | 設計 | `inferential_semantics`（事後確率かブートストラップか）が距離にも版の照合にも入らない | 意味の異なる `direction_support` を同じ尺度で比べる |
+| D6 | 設計 | 先例検索で `keys` を省くと、分母の異なる距離が同じ順位表に並ぶ（§3.5）。警告 `PRECEDENT_GOWER_KEYS_MIXED` は付くが、順位は分けない | $\Delta$ の有無が混在すると順位の意味が揺れる |
 
 ---
 
@@ -368,7 +385,7 @@ $$n_{\mathrm{changes}} = \sum_{t=2}^{T} \mathbb{I}(Y_t \ne Y_{t-1})$$
 | Identifying discordant decision relative to precedent cluster | §7 | `test_evidence_discordance.R`（13.10、13.11） |
 | Logging expert decision rationale | §8 | `test_evidence_ledger.R`（13.9、13.9.R1、13.9.R2）、`test_evidence_trajectory.R`（13.12） |
 
-§9 の D1〜D8 を検出する回帰テストはない。
+D1・D4・D7・D8 と D6 の警告は、同じテストファイルの「D1」「D4」「D7」「D4 / D6 / D8」の見出しで確かめる。D2・D3・D5 を検出する回帰テストはない。
 
 ---
 
@@ -395,3 +412,4 @@ $$n_{\mathrm{changes}} = \sum_{t=2}^{T} \mathbb{I}(Y_t \ne Y_{t-1})$$
 10. **Șenbabaoğlu, Y., Michailidis, G., & Li, J. Z. (2014)**. "Critical limitations of consensus clustering in class discovery." *Scientific Reports*, 4, 6207. [DOI:10.1038/srep06207](https://doi.org/10.1038/srep06207)
 11. **Haber, S., & Stornetta, W. S. (1991)**. "How to time-stamp a digital document." *Journal of Cryptology*, 3, 99–111. [DOI:10.1007/BF00196791](https://doi.org/10.1007/BF00196791)
 12. **National Institute of Standards and Technology (2015)**. *Secure Hash Standard (SHS)*. FIPS PUB 180-4. [DOI:10.6028/NIST.FIPS.180-4](https://doi.org/10.6028/NIST.FIPS.180-4)
+13. **Efron, B. (2012)**. "Bayesian inference and the parametric bootstrap." *The Annals of Applied Statistics*, 6(4), 1971–1997. [PMC3703677](https://pmc.ncbi.nlm.nih.gov/articles/PMC3703677)

@@ -16,7 +16,7 @@ The system SHALL construct standardized evidence feature vectors from statistica
 
 ### Requirement: Exploratory Evidence Clustering and Stability Evaluation
 
-The system SHALL provide exploratory evidence clustering over historical analysis feature vectors using Gower distance and hierarchical agglomerative clustering as the primary method, with optional standardized K-means restricted strictly to continuous numerical features, evaluating cluster stability via joint patient-level resampling when individual data are present, or explicitly assigning `stability_status = "NOT_ASSESSED"` with reason `CROSS_THEME_DEPENDENCE_UNAVAILABLE` when only marginal term summaries are available. Hierarchical agglomerative clustering SHALL default to average linkage (allowing complete or single; disallowing Ward-family methods for Gower dissimilarities), SHALL partition via an explicit fixed-\(k\) policy without automatic \(K\) inference, SHALL record linkage and \(k\) in provenance, and SHALL treat assignments as exploratory grouping aids only.
+The system SHALL provide exploratory evidence clustering over historical analysis feature vectors using Gower distance and hierarchical agglomerative clustering as the primary method, with optional standardized K-means restricted strictly to continuous numerical features, evaluating cluster stability via joint patient-level resampling when individual data are present, or explicitly assigning `stability_status = "NOT_ASSESSED"` with reason `CROSS_THEME_DEPENDENCE_UNAVAILABLE` when only marginal term summaries are available. When the share of unusable bootstrap replicates exceeds `max_failure_rate` (default 0.05), the system SHALL assign `NOT_ASSESSED` with reason `BOOTSTRAP_FAILURE_RATE_EXCEEDED` and retain the replicate counts. Stability output SHALL include the pairwise co-clustering matrix and the proportion of ambiguous pairs, and SHALL NOT present the overall mean co-clustering rate as a stability index. An `ASSESSED` result SHALL NOT be attached to a cluster result whose Gower feature keys or `range_version` differ; when either side lacks that provenance the attachment SHALL be marked `UNVERIFIED`. Hierarchical agglomerative clustering SHALL default to average linkage (allowing complete or single; disallowing Ward-family methods for Gower dissimilarities), SHALL partition via an explicit fixed-\(k\) policy without automatic \(K\) inference, SHALL record linkage and \(k\) in provenance, and SHALL treat assignments as exploratory grouping aids only.
 
 #### Scenario: Clustering historical evidence profiles with stability check
 
@@ -31,6 +31,11 @@ The system SHALL calculate pairwise dissimilarities between the active evidence 
 
 - **WHEN** an evidence feature vector is submitted to the consistency engine
 - **THEN** the system MUST compute Gower distance using versioned reference ranges across available attributes against historical cases, clip per-feature contributions at 1 via $d_j = \min(1, |x_i - x_j| / R_j)$ while emitting `GOWER_REFERENCE_RANGE_EXCEEDED` when observations exceed frozen bounds, expose version differences across cases, rank historical cases by proximity, and retrieve the nearest precedent cohort.
+
+#### Scenario: Reporting comparability limits of a precedent ranking
+
+- **WHEN** a ranking contains precedents whose `inferential_semantics` differs from the query, or distances computed from different feature-key sets
+- **THEN** the system MUST expose the semantics mismatch per precedent and in total without altering any distance, and MUST emit `PRECEDENT_GOWER_KEYS_MIXED` when the key sets differ.
 
 ### Requirement: Precedent Distribution and Context Presentation
 
@@ -49,6 +54,11 @@ The system SHALL evaluate case decisions against precedent distributions using a
 
 - **WHEN** an expert's provisional decision diverges from the dominant pattern of its nearest precedent neighborhood under the active discordance policy
 - **THEN** the system MUST generate an advisory notification flagging the case as a "QA Review Candidate", prompting the reviewer to document their context-specific rationale, without halting workflow progression or labeling the state as an error.
+
+#### Scenario: Applying the discordance policy to a truncated retrieval
+
+- **WHEN** a discordance policy is evaluated on a retrieval result that returned fewer precedents than fall within the policy neighborhood
+- **THEN** the system MUST apply the distance radius or neighborhood size $k$ to every distance-scorable precedent, not only to the returned `n_neighbors`.
 
 ### Requirement: Append-Only Tamper-Evident Decision Ledger
 
