@@ -1,24 +1,22 @@
-# tests/test_vcd_bayesian_help.R
-root <- normalizePath(".", mustWork = TRUE)
-if (!file.exists(file.path(root, ".agents")) && identical(basename(root), "tests")) {
-  root <- normalizePath(file.path(root, ".."), mustWork = TRUE)
+# --help と --help_stats が、現行のオプションと指標だけを案内することを検証する
+
+source(file.path(if (dir.exists("tests")) "tests" else ".", "helpers", "helpers_vcd_bayesian_run.R"))
+root <- vcd_bayesian_test_root()
+
+help <- run_vcd_bayesian_cli(root, "--help")
+stopifnot(help$status == 0L)
+for (option in c("--config", "--validate-only", "--out", "--run-id", "--vars", "--freq",
+                 "--response_var", "--top_k", "--large_n_threshold", "--help_stats")) {
+  if (!grepl(option, help$text, fixed = TRUE)) stop("--help に案内がありません: ", option)
 }
-analysis <- file.path(root, ".agents/skills/vcd-bayesian-evidence-analysis/templates/analysis.R")
-stopifnot(file.exists(analysis))
+for (retired in c("--threshold_k", "--ebic_gamma", "--arm_min_support")) {
+  if (grepl(retired, help$text, fixed = TRUE)) stop("--help に廃止済みのオプションがあります: ", retired)
+}
 
-# --help テスト
-out_help <- system2("Rscript", c(analysis, "--help"), stdout = TRUE, stderr = TRUE)
-help_text <- paste(out_help, collapse = "\n")
-stopifnot(grepl("--top_k", help_text, fixed = TRUE))
-stopifnot(grepl("--threshold_k", help_text, fixed = TRUE))
-stopifnot(grepl("--large_n_threshold", help_text, fixed = TRUE))
-stopifnot(grepl("--help_stats", help_text, fixed = TRUE))
-
-# --help_stats テスト
-out_stats <- system2("Rscript", c(analysis, "--help_stats"), stdout = TRUE, stderr = TRUE)
-stats_text <- paste(out_stats, collapse = "\n")
-stopifnot(grepl("Evidence Score", stats_text, fixed = TRUE))
-stopifnot(grepl("Cram", stats_text, fixed = TRUE))
-stopifnot(grepl("BF", stats_text, fixed = TRUE))
+stats <- run_vcd_bayesian_cli(root, "--help_stats")
+stopifnot(stats$status == 0L)
+for (term in c("Effect", "Evidence", "Influence", "Stability", "log(O/E)", "Cram")) {
+  if (!grepl(term, stats$text, fixed = TRUE)) stop("--help_stats に説明がありません: ", term)
+}
 
 message("OK: help and help_stats output")

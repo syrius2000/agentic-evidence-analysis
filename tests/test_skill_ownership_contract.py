@@ -184,10 +184,15 @@ def test_categorical_docs_forbid_retired_two_pass_flow():
         "data_profile",
         "render_config",
     )
-    for path in sorted((SKILL_ROOT / "vcd-categorical-analysis").rglob("*.md")):
-        text = path.read_text(encoding="utf-8")
-        for term in retired:
-            assert term not in text, f"{term} in {path}"
+    for skill in ("vcd-categorical-analysis", "vcd-categorical-reporting"):
+        for path in sorted((SKILL_ROOT / skill).rglob("*.md")):
+            text = path.read_text(encoding="utf-8")
+            for term in retired:
+                assert term not in text, f"{term} in {path}"
+    # 正本仕様も、廃止した経路を条件に使わない。
+    spec = read("openspec/specs/two-way-evidence-analysis/spec.md")
+    for term in ("`--profile`", "`--render`"):
+        assert term not in spec, f"{term} in two-way-evidence-analysis spec"
 
 
 def test_pass0_applicability_boundary_matches_governance_matrix():

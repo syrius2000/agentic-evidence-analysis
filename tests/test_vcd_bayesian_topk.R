@@ -1,39 +1,21 @@
-# tests/test_vcd_bayesian_topk.R
-root <- normalizePath(getwd(), mustWork = TRUE)
-if (!file.exists(file.path(root, ".agents")) && basename(root) == "tests") {
-  root <- normalizePath(file.path(root, ".."), mustWork = TRUE)
+# top_k は表示用の上位件数だけを変え、全セルの結果は変えないことを検証する
+
+source(file.path(if (dir.exists("tests")) "tests" else ".", "helpers", "helpers_vcd_bayesian_run.R"))
+root <- vcd_bayesian_test_root()
+td <- vcd_bayesian_test_out(root, "topk_")
+on.exit(unlink(td, recursive = TRUE), add = TRUE)
+
+top3 <- run_vcd_bayesian_config(root, td, "top3", top_k = 3L)$results$cells
+top5 <- run_vcd_bayesian_config(root, td, "top5", top_k = 5L)$results$cells
+
+n_cells <- nrow(top3$full_data)
+stopifnot(n_cells > 5L)
+stopifnot(identical(top3$full_data, top5$full_data))
+for (model in names(top3$by_base_model)) {
+  full <- top3$by_base_model[[model]]$full_data
+  stopifnot(nrow(full) == n_cells)
+  stopifnot(isTRUE(all.equal(top3$by_base_model[[model]]$top_k_data, full[1:3, ], check.attributes = FALSE)))
+  stopifnot(isTRUE(all.equal(top5$by_base_model[[model]]$top_k_data, full[1:5, ], check.attributes = FALSE)))
 }
-analysis <- file.path(root, ".agents/skills/vcd-bayesian-evidence-analysis/templates/analysis.R")
-stopifnot(file.exists(analysis))
 
-# Top-K = 3 で実行
-td <- tempfile("vcd_bay_topk_")
-dir.create(td)
-status <- system2("Rscript", c(analysis, "--output_dir", td, "--top_k", "3"))
-stopifnot(identical(as.integer(status), 0L))
-
-jp <- list.files(td, pattern = "^evidence_results\\.json$", full.names = TRUE, recursive = TRUE)
-stopifnot(length(jp) == 1L)
-run_dir <- dirname(jp[1L])
-dt_fixed <- file.path(run_dir, "dt_table.html")
-stopifnot(file.exists(dt_fixed))
-stopifnot(identical(dirname(jp[1L]), dirname(dt_fixed)))
-res <- jsonlite::fromJSON(jp[1L])
-
-# top_k_data が 3 行
-stopifnot(nrow(res$top_k_data) == 3)
-
-# full_data は全セル（32行: HairEyeColor）
-stopifnot(nrow(res$full_data) == 32)
-
-# top_k 値が 3
-stopifnot(res$top_k == 3)
-
-# dt_table.html は JSON と同一 run ディレクトリ（非再帰で run_dir 直下に両方）
-stopifnot(file.exists(file.path(run_dir, "evidence_results.json")))
-stopifnot(file.exists(file.path(run_dir, "dt_table.html")))
-dt <- list.files(run_dir, pattern = "^dt_table\\.html$", full.names = TRUE, recursive = FALSE)
-stopifnot(length(dt) == 1L && file.exists(dt[1L]))
-
-unlink(td, recursive = TRUE)
-message("OK: top_k extraction works")
+message("OK: top_k limits only the displayed cells")

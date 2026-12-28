@@ -28,7 +28,7 @@
 ## Phase 1: 検証（読み取りと一時ディレクトリのみ。製品コードは変更しない）
 
 - [x] **T1.0 ベースライン取得**: `Rscript tests/run_regression_suite.R` を実行し、結果（通過/失敗）を進捗ログに記録する。失敗が既にあるなら、それを「既存の失敗」として一覧化する（以後の判定の基準）。
-- [x] **T1.1 run_state 不整合の実確認**: `/tmp/probe/` に R スクリプトを作り、`.agents/shared/run_scope.R` を `source` して次を確認する。
+- [x] **T1.1 run_state 不整合の実確認**: `<tmp>/probe/` に R スクリプトを作り、`.agents/shared/run_scope.R` を `source` して次を確認する。
   - `run_state` が `completed` / `failed` の `run_meta.json`（interface_version 2.0）を `read_run_control()` に渡すと `[ERROR] 不正なrun_state` になるか（`run_scope.R:510`）。
   - 書込側: `run_freq.R:1291`、`run_means.R:677`、`batch_runner.R:596`、`analysis.R:508` が `write_run_meta(extra=list(run_state=...))` で何を書くかを、実際に各スキルを fixture で実行して `run_meta.json` から確認する。
   - 結果（再現手順・出力）を `docs/Artifacts/plans/findings_001_1013.md` に記録する。バグ確定なら Phase 2 の T2.4 を有効化する。
@@ -141,7 +141,7 @@
 
 - [2026-10-13 18:53:51 JST] T1.0: `Rscript tests/run_regression_suite.R` 実行完了 (50本中47 PASS, 3 FAIL: test_vcd_categorical_input_boundary.R, test_questionnaire_batch_smoke.R, test_summary_csv_new_columns.R。既存の出力ルート名前空間制限等による既知の失敗として記録)
 - [2026-10-13 18:54:53 JST] T1.1: `read_run_control()` で `run_state` が `completed` / `failed` の時に `[ERROR] 不正なrun_state` となるバグを実機で再現・確認。T2.4 を有効化決定
-- [2026-10-13 18:55:43 JST] T1.2: ヘッドレス Chrome による MathML レンダリングスクリーンショット採取 (`/tmp/mathml_probe.png`) 完了。崩れなく正常描画を確認
+- [2026-10-13 18:55:43 JST] T1.2: ヘッドレス Chrome による MathML レンダリングスクリーンショット採取 (`<tmp>/mathml_probe.png`) 完了。崩れなく正常描画を確認
 - [2026-10-13 18:56:05 JST] T1.3: `pass2_stub.R` 呼び出し元調査完了。`vcd-bayesian` の Pass 2 骨子生成として現役稼働中であることを確認
 - [2026-10-13 18:56:20 JST] T1.4: `analysis.R` および `batch_runner.R` の出力先確認完了。run 配下・適切な早期失敗 root 記録の契約を確認
 - [2026-10-13 18:56:28 JST] T1.5: `openspec/specs/` 全 19 件の一致監査完了。計画書 §2.6 の記載と完全に整合していることを確認
@@ -175,7 +175,7 @@
 - [2026-10-13 23:15:44 JST] T3.0-T3.3: OpenSpec Change `unify-run-metadata` の文書作成（.openspec.yaml, proposal.md, design.md, tasks.md, delta specs 4件: evidence-run-layout, sas-proc-freq, sas-proc-means, two-way-evidence-analysis）を完了。`openspec validate unify-run-metadata --strict` による厳格検証 PASS（終了コード 0, "Change 'unify-run-metadata' is valid"）を確認。Phase 3A 完了。
 - [2026-10-13 23:34:50 JST] Phase 3A レビュー修正: H1（物理名sha256化の事実誤認撤回・現行spec維持）、M1（スキル別ライフサイクル表・許可遷移表・runs_index追記およびlatest更新事象の厳密化）、M2（sas-proc-freqのMonte Carlo記録先事実反映・freq_results.json/analysis_config.json）、M3（旧manifest項目と実在項目の一対一対応表への是正）、M4（session_info.txtマニフェスト登録順・manifest_roles許可タスク・対象スキル7件の棚卸し明記・run_meta版未決事項追加）、LOW（新規run必須と旧run読取寛容の明確化）を反映完了。`openspec validate unify-run-metadata --strict` 終了コード 0 PASS 確認。
 - [2026-10-13 23:45:50 JST] Phase 3A 再レビュー修正: 決定1（vcd-categorical-reporting/evidence-decision-reviewの正常終了時completed明記と中断されたrun注記）、決定2（runs_index.jsonlを1行1確定事象の履歴ログとしrun_idごと最終行が現在状態）、決定3（run_meta.jsonのtimestampsをAsia/Tokyo JST固定記録とする仕様・タスク追加）、LOW（inputs[].source_path/sha256記法是正）を反映完了。`openspec validate unify-run-metadata --strict` 終了コード 0 PASS 確認。
-- [2026-10-14 00:09:14 JST] Phase 3B-1 Step 1 ベースライン取得完了: `Rscript tests/run_regression_suite.R` 全54本中 54 PASS / 0 FAIL（87.93秒）。主要スキルの主結果（sas-proc-freq: freq_results.json, sas-proc-means: means_results.json, questionnaire: summary.csv, vcd-categorical: categorical_results.json）を /tmp/baseline_snapshot_3b1 に退避完了。
+- [2026-10-14 00:09:14 JST] Phase 3B-1 Step 1 ベースライン取得完了: `Rscript tests/run_regression_suite.R` 全54本中 54 PASS / 0 FAIL（87.93秒）。主要スキルの主結果（sas-proc-freq: freq_results.json, sas-proc-means: means_results.json, questionnaire: summary.csv, vcd-categorical: categorical_results.json）を <tmp>/baseline_snapshot_3b1 に退避完了。
 - [2026-10-14 00:13:30 JST] Phase 3B-1 session_info 登録設計案: manifest_roles() 各スキルに "environment_info" を追加。write_results_manifest(run_output_dir, skill, artifacts) 内で、artifacts 内に "environment_info" が含まれていない場合、write_run_environment_session_info(run_output_dir) を呼び出し session_info.txt を物理生成した上で artifacts 配列に list(path="session_info.txt", role="environment_info") を自動補完・統合する。これにより、7スキルすべての個別ランナー改修を不要とし、write_results_manifest の共通エントリポイントで上書き防止契約を完全に満たしつつ一括実現する。
 - [2026-10-14 00:27:35 JST] Phase 3B-1 実装・TDD完了:
   - 1.1〜1.2: `tests/test_run_scope_environment.R` (RED→GREEN 22 PASS)。`run_scope.R` に `collect_run_environment()`, `manifest_roles()` 各スキルへの `"environment_info"` 追加、`write_results_manifest()` での `session_info.txt` 自動補完・生成を実装。
@@ -188,7 +188,7 @@
   - 作業ツリー全体回帰: 全58本中 58 PASS / 0 FAIL（89.21秒）。
   - クリーン展開（git archive HEAD）全体回帰: 全58本中 58 PASS / 0 FAIL（88.48秒）。実行後 `find evidence_runs -mindepth 2` が 0 件であることを確認。
   - 統計値不変性検証: sas-proc-freq (tables 一致), sas-proc-means (tables 一致), questionnaire summary.csv (全25解析列完全一致), vcd-categorical (posterior, cramers_v, n_total 完全一致) を確認。Phase 3B-1 完了。
-- [2026-10-14 00:58:00 JST] Phase 3B-1 レビュー対応 Step 0 ベースライン取得完了: `Rscript tests/run_regression_suite.R` 全58本中 58 PASS / 0 FAIL（90.36秒）。主要スキルの主結果（sas-proc-freq, sas-proc-means, questionnaire, vcd-categorical）を `/tmp/baseline_snapshot_3b1_review` に保存完了。
+- [2026-10-14 00:58:00 JST] Phase 3B-1 レビュー対応 Step 0 ベースライン取得完了: `Rscript tests/run_regression_suite.R` 全58本中 58 PASS / 0 FAIL（90.36秒）。主要スキルの主結果（sas-proc-freq, sas-proc-means, questionnaire, vcd-categorical）を `<tmp>/baseline_snapshot_3b1_review` に保存完了。
 - [2026-10-14 01:27:00 JST] Phase 3B-1 レビュー指摘（H1, M1, M2, M3）対応完了:
   - H1: `latest.json` の `path` を `run_id` ではなく出力 root からの相対パス（`basename(run_output_dir)`、例: `run_20261014_...`）に修正。`runs_index.jsonl` に `run_dir` 列を追加。実スキル統合テスト `tests/test_latest_pointer_real_path.R` を新規追加（RED→GREEN 24 PASS）。
   - M1: `session_info.txt` 内の環境依存絶対パス（BLAS, LAPACK等）をファイル名のみに置換（Redaction）。`tests/test_run_scope_environment.R` で絶対パストークン非存在を検証（RED→GREEN 25 PASS）。
@@ -205,7 +205,7 @@
 - [2026-10-14 02:40:30 JST] Step 4 最終検証完了:
   - 作業ツリー全体回帰: `Rscript tests/run_regression_suite.R` 全59本中 59 PASS / 0 FAIL（93.14秒）。
   - クリーン展開（git archive HEAD + patch）全体回帰: 全59本中 59 PASS / 0 FAIL（92.30秒）、実行後 `find evidence_runs -mindepth 2` が 0 件であることを確認。
-  - 統計値不変性検証: `/tmp/baseline_snapshot_3b2` との比較により、sas-proc-freq (MC p値), sas-proc-means (要約値), vcd-categorical (効果量・事後分布) の完全一致を確認。
+  - 統計値不変性検証: `<tmp>/baseline_snapshot_3b2` との比較により、sas-proc-freq (MC p値), sas-proc-means (要約値), vcd-categorical (効果量・事後分布) の完全一致を確認。
   - 実スキル実行出力の目視検証: sas の run 内に `manifest.json` が未存在であること、categorical の run 内に `run_state.json` が未存在であることを確認。
   - `openspec validate unify-run-metadata --strict`: valid（終了コード 0）。
   - grep 棚卸し再確認: `git grep -nE "manifest\.json|run_state\.json"` の残存全ヒットが「出力 root 直下の早期失敗記録」「results_manifest.json との区別」「fixture」「歴史的アーカイブ」のみであることを確認。Phase 3B-2 実装完了。
@@ -219,7 +219,7 @@
   - `analysis.R`: 入力検証例外を捕捉して `record_run_failure(run_output_dir, code, clean_msg, config_file_sha256 = ...)` を呼出。完了時・失敗時の両方で `config_file_sha256` を `extra` に記録。
   - `tests/test_vcd_categorical_input_validation.R`: Test 8 を `analysis.R` 実実行検証へ改修。run 内 `run_state.json` 非存在、`run_meta.json` の `run_state == "failed"`、`error_code == "STRUCTURAL_ZERO_NOT_SUPPORTED"`、`config_file_sha256` 存在を検証（11 PASS / 0 FAIL）。
   - 全体回帰テスト: `Rscript tests/run_regression_suite.R` 全59本 PASS / 0 FAIL（95.58秒）。
-  - 統計値不変性検証: `/tmp/baseline_snapshot_3b2/categorical_results.json` との比較で数値完全一致を確認。
+  - 統計値不変性検証: `<tmp>/baseline_snapshot_3b2/categorical_results.json` との比較で数値完全一致を確認。
   - `openspec validate unify-run-metadata --strict`: valid（終了コード 0）。Phase 3B-2 レビュー対応完了。
 - [2026-10-14 08:52:00 JST] AGENTS.md 統一メタデータ規約反映（ユーザー承認完了）:
   - ユーザー明示承認に基づき、`AGENTS.md` の「3. 解析成果物をrun単位で分離する」へ統一メタデータ規約（`run_meta.json` / `results_manifest.json` 正本、出力 root 直下の `runs_index.jsonl` / `latest.json` / `.run_locks`、早期失敗 `run_state.json` 例外維持）を追記。

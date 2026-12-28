@@ -1,35 +1,25 @@
-# Test: vcd-dashboard-layout-fix Foundation
-# 目的: ダッシュボードに共通コンテナと最大幅制約が導入されていることを検証する
+# 3次元ダッシュボードの本文が、共有テーマの中央寄せコンテナに収まることを検証する
+# （コンテナのCSSは dashboard.Rmd から .agents/shared/dashboard_theme.css へ移った）
 
 suppressPackageStartupMessages({
   library(testthat)
-  library(rmarkdown)
 })
 
-repo_root <- function() {
-  d <- normalizePath(getwd(), mustWork = TRUE)
-  if (file.exists(file.path(d, ".agents"))) return(d)
-  if (identical(basename(d), "tests")) return(normalizePath(file.path(d, ".."), mustWork = TRUE))
-  d
-}
+root <- normalizePath(getwd(), mustWork = TRUE)
+if (!file.exists(file.path(root, ".agents")) && identical(basename(root), "tests")) root <- dirname(root)
+read_text <- function(...) paste(readLines(file.path(root, ...), encoding = "UTF-8", warn = FALSE), collapse = "\n")
 
-test_rmd_path <- file.path(repo_root(), ".agents/skills/vcd-bayesian-evidence-analysis/templates/dashboard.Rmd")
+css <- read_text(".agents/shared/dashboard_theme.css")
+rmd <- read_text(".agents/skills/vcd-bayesian-evidence-analysis/templates/dashboard.Rmd")
 
-test_that("ダッシュボードにメインコンテナと最大幅制約が導入されている", {
-  if (!file.exists(test_rmd_path)) skip("Rmd file not found")
-  
-  # Rmd の内容を読み込む
-  rmd_content <- paste(readLines(test_rmd_path, encoding = "UTF-8"), collapse = "\n")
-  
-  # 1. .dashboard-main-content クラスが定義されているか
-  expect_true(grepl("\\.dashboard-main-content", rmd_content), 
-              info = ".dashboard-main-content CSS クラスが定義されていません")
-  
-  # 2. max-width: 1000px が定義されているか
-  expect_true(grepl("max-width:\\s*1000px", rmd_content), 
-              info = "max-width: 1000px の制約が定義されていません")
-  
-  # 3. margin: auto (または 0 auto) が定義されているか
-  expect_true(grepl("margin:\\s*(0\\s+)?auto", rmd_content), 
-              info = "margin: auto による中央寄せが定義されていません")
+test_that("共有テーマが本文コンテナの最大幅と中央寄せを定める", {
+  rules <- regmatches(css, gregexpr("[^{}]*\\.dashboard-main-content[^{}]*\\{[^}]*\\}", css))[[1L]]
+  expect_true(length(rules) > 0L)
+  expect_true(any(grepl("max-width:\\s*[0-9]+px", rules)))
+  expect_true(any(grepl("margin:\\s*(0\\s+)?auto", rules)))
+})
+
+test_that("dashboard.Rmd は共有テーマを読み、本文コンテナを使う", {
+  expect_true(grepl("load_shared_dashboard_theme_css(repo_root)", rmd, fixed = TRUE))
+  expect_true(grepl('<div class="dashboard-main-content">', rmd, fixed = TRUE))
 })

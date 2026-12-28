@@ -102,6 +102,25 @@ def test_batches_012_013_014_manifest_integrity():
             assert actual_sha == expected_sha, f"Mismatch in {dest}"
 
 
+def test_every_recorded_hash_matches_current_content():
+    """Every manifest entry with a SHA-256 must match the archived file, in all batches."""
+    checked = 0
+    for manifest_path in sorted(ARCHIVES_ROOT.glob("*/archive_manifest.json")):
+        data = json.loads(manifest_path.read_text(encoding="utf-8"))
+        for key in ("items", "sources", "files"):
+            for entry in data.get(key, []):
+                if not isinstance(entry, dict) or not entry.get("sha256"):
+                    continue
+                if "archived_as" in entry:
+                    dest = manifest_path.parent / entry["archived_as"]
+                else:
+                    dest = ROOT / (entry.get("destination") or entry["archive_path"])
+                assert dest.is_file(), f"Archived source missing: {dest}"
+                assert sha256_of(dest) == entry["sha256"], f"Mismatch in {dest}"
+                checked += 1
+    assert checked > 0, "No recorded hashes found"
+
+
 def test_updated_hashes_keep_original_and_reason():
     """A manifest hash changed after archiving must keep the original hash and say why."""
     updated = []
@@ -116,6 +135,9 @@ def test_updated_hashes_keep_original_and_reason():
     for entry in updated:
         assert entry["original_sha256"] != entry["sha256"]
         assert entry["sha256_updated_at"] and entry["sha256_update_reason"]
+        # 保管時の内容を確認できていないものは、その旨を理由に書く。
+        if entry.get("original_content_verified") is False:
+            assert "原因不明" in entry["sha256_update_reason"]
 
 
 if __name__ == "__main__":
@@ -129,6 +151,8 @@ if __name__ == "__main__":
     print("[PASS] test_batch_007_manifest_integrity")
     test_batches_012_013_014_manifest_integrity()
     print("[PASS] test_batches_012_013_014_manifest_integrity")
+    test_every_recorded_hash_matches_current_content()
+    print("[PASS] test_every_recorded_hash_matches_current_content")
     test_updated_hashes_keep_original_and_reason()
     print("[PASS] test_updated_hashes_keep_original_and_reason")
     print("All archive manifest integrity tests passed!")

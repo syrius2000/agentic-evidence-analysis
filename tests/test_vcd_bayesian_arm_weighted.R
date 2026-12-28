@@ -1,3 +1,5 @@
+# 【旧仕様・正規スイート未登録】ARM（連関規則）は4軸診断への移行（e1d1343）で廃止。
+# 現行の確認先: なし（機能を廃止）
 # ARM: 行データ + Freq重み の検証
 # Run from repo root: Rscript tests/test_vcd_bayesian_arm_weighted.R
 

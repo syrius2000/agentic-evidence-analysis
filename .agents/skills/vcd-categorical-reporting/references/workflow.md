@@ -1,42 +1,67 @@
-# ワークフロー（2パス方式）
+# ワークフロー（Pass 0 と 3 つの Pass）
 
-このスキルはデータ特性に応じた最適な可視化を行うため、以下の2パス方式を採用しています。
+比較エビデンス報告（v3）の実行順序。規範は [SKILL.md](../SKILL.md)、出力の形式は [interface.md](interface.md) を参照する。
+
+本スキルは入力の集計度数から自分で推論を行う。`vcd-categorical-analysis` の成果物を読み込む経路はない。
 
 ```mermaid
 sequenceDiagram
-    participant AI as AI Agent (Reporting)
-    participant R as analysis.R
+    participant AI as AI Agent
+    participant R as comparative_reporting.R
+    participant F as finalize_run_stage.R
+    participant D as render_dashboard.R
     participant Out as evidence_runs/vcd_categorical_reporting/run_<canonical_id>[_N]/
 
-    Note over AI,R: Pass 1: プロファイリング（軽量）
-    AI->>R: analysis.R --profile
-    R->>Out: data_profile.json
-    Out->>AI: 次元数・水準数・セル数・疎密度を確認
+    Note over AI: Pass 0 入力検分・ルーティング・実務閾値の確定
+    AI->>R: Pass 1 generate_comparative_report()
+    R->>Out: comparative_evidence.json, comparative_summary.csv, comparative_report.md
+    R->>Out: dashboard_preview.html（暫定）, results_manifest.json, run_meta.json, run_handover.json
+    Note over Out: run_state は active
 
-    Note over AI: AI がデータ特性に基づき表示パラメータを決定
-    Note over AI: 例: 水準集約・層選択・表示モード
+    AI->>Out: Pass 2 staging/executive_summary.md を作成
+    AI->>F: pass2_ai.finalize.argv
+    F->>Out: executive_summary.md を確定
 
-    Note over AI,R: Pass 2: 本生成（パラメータ付き）
-    AI->>R: analysis.R --render --config render_config.json
-    R->>Out: JSON, CSV, gt HTML, DT HTML, PNG
-    Out->>AI: 成果物読取
-
-    Note over AI: AI 判断フェーズ
-    AI->>AI: 第1段階 主効果残差の俯瞰
-    AI->>AI: 第2段階 交互作用の洞察
-    AI->>AI: 層別判断 前面配置する層を選択
-
-    Note over AI: レポート構成
-    AI->>Out: vcd_analysis_report.md 作成
+    AI->>D: Pass 3 pass3.argv
+    D->>Out: dashboard.html（要約全文とスキルIDを含む）
+    Note over Out: run_state は sealed
 ```
 
-## `render_config.json` の判断ガイド
+## Pass 0：入力検分と設定
 
-AI は `data_profile.json` を読んだ後、以下の目安で `config` を構成します。
+`vcd-pass0-consultation` で入力を検分し、`routing_decision.json` を受け取る。実務閾値は、データを見る前に確定する。Safety の既定方針、単位変換、評価を省略できる条件は [SKILL.md](../SKILL.md) の「実務領域評価の必須確認」に従う。
 
-| 条件 | 対策 |
-| :--- | :--- |
-| `total_cells` > 200 | `collapse_below_n` または `max_levels_per_var` で水準を集約 |
-| 水準数が多すぎる（>15等） | `max_levels_per_var: 10` などを設定 |
-| 3-way の層が多い（>5等） | `strata_to_render` に特に重要な1〜3層のみを指定 |
-| 疎密度（`sparsity_ratio`）が低い | セル数が多くても0が多いなら集約を強める |
+## Pass 1：推論と暫定表示
+
+リポジトリルートで `comparative_reporting.R` を読み込み、`generate_comparative_report()` を呼ぶ。コマンドライン引数で動く入口はない。
+
+```r
+source(".agents/skills/vcd-categorical-reporting/comparative_reporting.R")
+
+result <- generate_comparative_report(
+  df,                          # theme, arm, events, total の4列
+  reference_arm = "Placebo",
+  contrast_mode = "reference_vs_all",
+  primary_delta = 0.001,       # 割合尺度
+  domain = "safety"
+)
+result$run_output_dir
+```
+
+`comparative_evidence.json` の全 `contrasts` で、実務評価の状態と設定値が一致することを確かめてから先へ進む。
+
+## Pass 2：AI要約の確定
+
+1. `comparative_evidence.json` と `comparative_summary.csv` を読み、日本語の考察を run 内の `staging/executive_summary.md` に書く（`staging/` がなければ作る）。
+2. `run_handover.json` の `next_actions.pass2_ai.finalize.argv` をそのまま実行する。結果マニフェストのハッシュが合わなければ停止する。
+
+## Pass 3：Dashboard の確定
+
+`run_handover.json` の `next_actions.pass3.argv` を実行する。中身は次のコマンドである。
+
+```bash
+Rscript .agents/skills/vcd-categorical-reporting/render_dashboard.R \
+  --run-dir evidence_runs/vcd_categorical_reporting/run_<canonical_id>
+```
+
+要約の欠落・空・改変、結果や暫定表示のハッシュ不一致があれば停止する。`run_state` が `sealed` になるまで、完成した報告として提示しない。

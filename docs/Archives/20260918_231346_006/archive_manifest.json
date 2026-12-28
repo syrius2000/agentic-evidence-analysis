@@ -9,7 +9,11 @@
       "source": "docs/Artifacts/Implementation-plan-vcd-categorical-analysis-v4.2.md",
       "destination": "docs/Archives/20260918_231346_006/sources/Implementation-plan-vcd-categorical-analysis-v4.2.md",
       "operation": "move",
-      "sha256": "bd28aa26f8845c33215ae682c11a5524318bfef07ed352a43533055eb20f6b18",
+      "sha256": "90d7c9c11a711dbc8e191c73ed58cff23854097fbc7dc63913b63c3284341728",
+      "original_sha256": "bd28aa26f8845c33215ae682c11a5524318bfef07ed352a43533055eb20f6b18",
+      "original_content_verified": true,
+      "sha256_updated_at": "2026-12-28 (JST)",
+      "sha256_update_reason": "commit e399368（2026-09-20、markdownlint対応）で空行が1行減り、内容が変わった。sha256は現在の内容、original_sha256は保管時の内容（commit b40b73eで確認。mainの履歴にはなく、ブランチ backup/pre-v3-baseline に残る）。",
       "status": "archived"
     },
     {
@@ -23,7 +27,11 @@
       "source": "docs/Artifacts/implementation_plan_004_0918.md",
       "destination": "docs/Archives/20260918_231346_006/sources/implementation_plan_004_0918.md",
       "operation": "move",
-      "sha256": "da9ab5d6bf30f57fd97df045f9110b21a6fab8dfc8fe94d24eba8d4478d269a4",
+      "sha256": "b32fa492e2740b09032aca228cc94a9b552824046f4d729679f22dc1aeb7e179",
+      "original_sha256": "da9ab5d6bf30f57fd97df045f9110b21a6fab8dfc8fe94d24eba8d4478d269a4",
+      "original_content_verified": true,
+      "sha256_updated_at": "2026-12-28 (JST)",
+      "sha256_update_reason": "commit e399368（2026-09-20、markdownlint対応）で空行が3行減り、内容が変わった。sha256は現在の内容、original_sha256は保管時の内容（commit b40b73eで確認。mainの履歴にはなく、ブランチ backup/pre-v3-baseline に残る）。",
       "status": "archived"
     },
     {

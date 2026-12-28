@@ -22,9 +22,9 @@
 ## 2. T1.2 ヘッドレス Chrome で MathML 描画確認
 
 - **検証内容**:
-  - `katex::katex_mathml("x^2 + y^2 = z^2")` を埋め込んだ最小 HTML (`/tmp/mathml_probe.html`) を生成し、ヘッドレス Chrome (`/Applications/Google Chrome.app/Contents/MacOS/Google Chrome --headless --screenshot`) で描画検証。
+  - `katex::katex_mathml("x^2 + y^2 = z^2")` を埋め込んだ最小 HTML (`<tmp>/mathml_probe.html`) を生成し、ヘッドレス Chrome (`/Applications/Google Chrome.app/Contents/MacOS/Google Chrome --headless --screenshot`) で描画検証。
 - **実測結果**:
-  - スクリーンショット `/tmp/mathml_probe.png` (5,382 bytes) が正常に出力された。
+  - スクリーンショット `<tmp>/mathml_probe.png` (5,382 bytes) が正常に出力された。
   - 外部 CSS/JS/フォントの読み込みを行わずに native MathML (`<math xmlns="http://www.w3.org/1998/Math/MathML">`) による数式レンダリングが実行可能であることを確認。
 
 ---

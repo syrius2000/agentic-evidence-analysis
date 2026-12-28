@@ -74,7 +74,16 @@ official_tests <- c(
   "tests/test_run_scope_timestamp_jst.R",
   "tests/test_run_scope_index.R",
   "tests/test_single_pass_completed_state.R",
-  "tests/test_latest_pointer_real_path.R"
+  "tests/test_latest_pointer_real_path.R",
+  "tests/test_vcd_bayesian_cli_contracts.R",
+  "tests/test_vcd_bayesian_help.R",
+  "tests/test_vcd_bayesian_cramers_v.R",
+  "tests/test_vcd_bayesian_topk.R",
+  "tests/test_vcd_bayesian_dashboard_require_pass2.R",
+  "tests/test_conditional_rank_reproducibility.R",
+  "tests/test_vcd_categorical_pass0_boundary.R",
+  "tests/test_vcd_dashboard_layout_foundation.R",
+  "tests/test_path_sanitization.R"
 )
 
 cat("========================================================\n")

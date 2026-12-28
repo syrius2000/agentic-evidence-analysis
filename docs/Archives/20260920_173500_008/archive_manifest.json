@@ -26,14 +26,22 @@
       "source": "docs/Artifacts/implementation_plan_020_0920.md",
       "destination": "docs/Archives/20260920_173500_008/sources/implementation_plan_020_0920.md",
       "action": "move",
-      "sha256": "bfb7a3259bf13412b1e8bb9713e165111bc3f30aad31d0d9ef8d31e2ead712df",
+      "sha256": "f67da8730c98b2bc93f119129378d4e31e3cc568fe3dae4712b2c015c45e9c92",
+      "original_sha256": "bfb7a3259bf13412b1e8bb9713e165111bc3f30aad31d0d9ef8d31e2ead712df",
+      "original_content_verified": true,
+      "sha256_updated_at": "2026-12-28 (JST)",
+      "sha256_update_reason": "移動時に文書内の相対リンク3か所を ../plans/ から ./ へ直した（journal/move_journal.md に記載）が、移動前のハッシュだけが記録されていた。sha256は現在の内容、original_sha256は移動前の内容（リンクを戻すと一致することを確認）。",
       "status": "moved"
     },
     {
       "source": "docs/Artifacts/verification_shared_dashboard_005_0920.md",
       "destination": "docs/Archives/20260920_173500_008/sources/verification_shared_dashboard_005_0920.md",
       "action": "move",
-      "sha256": "32be5bf455a77af7ba0537c4f83584252a5fb89db40ea637c8c00fe79d2e95a1",
+      "sha256": "589a39d060b8bdad3ed6a8f415591c8b70f229c272002da0235a28d924db0184",
+      "original_sha256": "32be5bf455a77af7ba0537c4f83584252a5fb89db40ea637c8c00fe79d2e95a1",
+      "original_content_verified": false,
+      "sha256_updated_at": "2026-12-28 (JST)",
+      "sha256_update_reason": "原因不明。記録済みのハッシュに合う内容は、Gitの全履歴にも、空行やリンクを戻した候補にも見つからない。文書がGitに初めて入ったcommit e399368（2026-09-20）の時点で、すでに現在の内容だった。sha256は今後の変更を見つけるための現在の値で、保管時の内容であることを示さない。",
       "status": "moved"
     },
     {
