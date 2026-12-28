@@ -124,6 +124,39 @@ validate_conditional_rank_reproducibility_data <- function(crr, df, vars, freq_c
   errors
 }
 
+# CSVの各データ行がファイルの何行目にあるか。空行や改行を含む値で数が合わないときは、見出しの次から順に数える
+csv_row_lines <- function(path, n_rows) {
+  fields <- utils::count.fields(path, sep = ",", quote = "\"", blank.lines.skip = FALSE, comment.char = "")
+  lines <- which(!is.na(fields) & fields > 0L)[-1L]
+  if (length(lines) == n_rows) lines else seq_len(n_rows) + 1L
+}
+
+# 度数列の無効な値を、理由ごとにCSVの行番号と値を付けて返す（問題がなければ長さ0）
+find_invalid_counts <- function(values, row_lines = seq_along(values) + 1L, max_shown = 10L) {
+  text <- trimws(as.character(values))
+  is_missing <- is.na(text) | text %in% c("", "NA")
+  num <- if (is.logical(values)) rep(NA_real_, length(values)) else suppressWarnings(as.numeric(values))
+  ok <- !is.na(num)
+  reasons <- list(
+    "欠測（空欄またはNA）" = is_missing,
+    "数値として読めない値" = !is_missing & !ok,
+    "無限大" = ok & is.infinite(num),
+    "負の値" = ok & is.finite(num) & num < 0,
+    "小数" = ok & is.finite(num) & num >= 0 & num != floor(num)
+  )
+  errors <- character()
+  for (reason in names(reasons)) {
+    rows <- which(reasons[[reason]])
+    if (length(rows) == 0L) next
+    shown <- utils::head(rows, max_shown)
+    where <- paste0(row_lines[shown], "行目", ifelse(is_missing[shown], "", paste0("（", text[shown], "）")))
+    more <- if (length(rows) > length(shown)) paste0(" ほか", length(rows) - length(shown), "行") else ""
+    errors <- c(errors, paste0(reason, ": ", paste(where, collapse = "、"), more))
+  }
+  if (length(errors) == 0L && sum(num) <= 0) errors <- "総度数が0です。"
+  errors
+}
+
 validate_analysis_config <- function(config_data, config_path = NULL, repo_root = NULL) {
   errors <- character()
 
