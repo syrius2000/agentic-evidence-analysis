@@ -39,17 +39,13 @@ author: Antigravity (Pair Programming Agent)
   ※ 一致ペア（ $n_{11}, n_{00}$）は相殺され、不一致ペア（Discordant Pairs）のみがリスク差に寄与する。
 
 - **主たるオッズ比 (McNemar オッズ比)**:
-  ```math
-  \mathrm{OR}_{\mathrm{discordant}}^{(s)} = \frac{\pi_{10}^{(s)}}{\pi_{01}^{(s)}}
-  ```
+  $`\displaystyle \mathrm{OR}_{\mathrm{discordant}}^{(s)} = \frac{\pi_{10}^{(s)}}{\pi_{01}^{(s)}}`$
 - **Dirichlet 解析的厳密期待値（Analytic Exact Mean）**:
   モンテカルロ平均の代わりに、以下の閉形式期待値を用いる：
-  ```math
-  E\left[\mathrm{OR}_{\mathrm{discordant}} \mid \mathbf{n}\right] = \frac{n_{10} + 0.5}{n_{01} - 0.5} \quad (n_{01} \ge 1 \text{ のとき有限})
-  ```
+  $`\displaystyle E\left[\mathrm{OR}_{\mathrm{discordant}} \mid \mathbf{n}\right] = \frac{n_{10} + 0.5}{n_{01} - 0.5} \quad (n_{01} \ge 1 \text{ のとき有限})`$
   $n_{01} = 0$ のときは期待値発散のため `mean = null, mean_is_finite = false` を確定する。
 - **ペア内転帰一致連関の完全分離**:
-  ペア内の相関度合いを表すオッズ比 $\mathrm{OR}_{\mathrm{assoc}} = \frac{\pi_{11} \pi_{00}}{\pi_{10} \pi_{01}}$ は、治療効果とは直交する副次指標（`intra_pair_association_or`）として完全に分離して出力する。
+  ペア内の相関度合いを表すオッズ比 $`\mathrm{OR}_{\mathrm{assoc}} = \frac{\pi_{11} \pi_{00}}{\pi_{10} \pi_{01}}`$ は、治療効果とは直交する副次指標（`intra_pair_association_or`）として完全に分離して出力する。
 
 ---
 
@@ -61,12 +57,8 @@ author: Antigravity (Pair Programming Agent)
 
 - **標的推定量**: 処置群における平均処置効果（Average Treatment Effect on the Treated: **ATT**）
 - **観測標本点推定値 (`estimate.source = "observed_sample_estimate"`)**:
-  ```math
-  \hat{p}_{T, \mathrm{obs}} = \frac{1}{J} \sum_{j=1}^J Y_{Tj}, \quad \hat{p}_{R, \mathrm{obs}} = \frac{1}{J} \sum_{j=1}^J \bar{Y}_{Rj} \quad \left( \text{where } \bar{Y}_{Rj} = \frac{1}{k_j} \sum_{\ell=1}^{k_j} Y_{Rj\ell} \right)
-  ```
-  ```math
-  \widehat{\mathrm{RD}}_{\mathrm{obs}} = \hat{p}_{T, \mathrm{obs}} - \hat{p}_{R, \mathrm{obs}}
-  ```
+  $`\displaystyle \hat{p}_{T, \mathrm{obs}} = \frac{1}{J} \sum_{j=1}^J Y_{Tj}, \quad \hat{p}_{R, \mathrm{obs}} = \frac{1}{J} \sum_{j=1}^J \bar{Y}_{Rj} \quad \left( \text{where } \bar{Y}_{Rj} = \frac{1}{k_j} \sum_{\ell=1}^{k_j} Y_{Rj\ell} \right)`$
+  $`\displaystyle \widehat{\mathrm{RD}}_{\mathrm{obs}} = \hat{p}_{T, \mathrm{obs}} - \hat{p}_{R, \mathrm{obs}}`$
 
 ### 2.2 固定条件付き原子クラスタブートストラップ（Atomic Cluster Bootstrap）
 
@@ -191,7 +183,7 @@ $$p(\lambda_g) \propto \sqrt{I(\lambda_g)} = \frac{1}{\sqrt{\lambda_g}} = \lambd
   $$\mathrm{IRD}^{(s)} = \lambda_T^{(s)} - \lambda_R^{(s)}$$
 - **発症率比（Incidence Rate Ratio: IRR）**:
   $$\mathrm{IRR}^{(s)} = \frac{\lambda_T^{(s)}}{\lambda_R^{(s)}}$$
-- **参照群ゼロ発生時（$x_R = 0$）の契約**:
+- **参照群ゼロ発生時（ $x_R = 0$）の契約**:
   $x_R = 0$ のとき $\lambda_R \sim \mathrm{Gamma}(0.5, T_R)$ であり、 $E[\lambda_R^{-1}] = \infty$ となるため、IRR の事後期待値は発散する。この場合、事後中央値と ETI を報告しつつ、`mean = null, mean_is_finite = false`、`incidence_rate_ratio$diagnostic = "ZERO_REFERENCE_EVENTS"` を確定する。
 
 ---

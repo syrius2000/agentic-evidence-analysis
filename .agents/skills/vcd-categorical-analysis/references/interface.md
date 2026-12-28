@@ -66,7 +66,7 @@
 - `observed`, `expected`: 観測度数 $O_{ij}$、独立モデル期待度数 $E_{ij}$
 - `pearson_res`: Pearson 残差 $r^P_{ij} = (O-E)/\sqrt{E}$
 - `deviance_res`: Deviance 残差 $r^D_{ij} = \text{sign}(O-E)\sqrt{2 [O \log(O/E) - (O-E)]}$
-- `adj_res`: Haberman 調整残差 $r^{\rm adj}_{ij} = r^P_{ij} / \sqrt{1 - h_{ij}}$
+- `adj_res`: Haberman 調整残差 $`r^{\rm adj}_{ij} = r^P_{ij} / \sqrt{1 - h_{ij}}`$
 - `leverage`: Hat 行列対角成分 $h_{ij} = (n_{i+} / N) + (n_{+j} / N) - (n_{i+} n_{+j} / N^2)$
 - **非有限値安全契約**:
   - 観測度数 $O=0$ の場合:
@@ -78,7 +78,7 @@
     - `log_oe_state`: `"FINITE"`
     - `is_finite`: `true`
 - `signed_diff_ratio`: 符号付き割合差 $(O-E)/N$
-- `rao_score`: 局所 Rao スコア検定統計量 $T^{\rm score}_{ij} = (r^P_{ij})^2 / (1 - h_{ij})$
+- `rao_score`: 局所 Rao スコア検定統計量 $`T^{\rm score}_{ij} = (r^P_{ij})^2 / (1 - h_{ij})`$
 - `p_value_unadj`, `p_value_bh`: 未調整局所 $p$ 値および Benjamini-Hochberg 調整 $p$ 値
 - `quarantine_status`: `"ACTIVE"` または `"QUARANTINED"`
 - `quarantine_reasons`: `["ZERO_OBSERVED", "EXPECTED_LT_5", "HIGH_LEVERAGE"]`

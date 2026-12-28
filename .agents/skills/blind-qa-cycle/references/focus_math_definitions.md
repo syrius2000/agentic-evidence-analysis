@@ -15,7 +15,7 @@ Use when the invite lists `math-definitions`.
    - 12 列ダッシュボード提示階層のデータ契約。
 
 2. **デザイン考慮型比較推論の数理整合性 (`docs/reference/design_aware_inference_math.md`)**:
-   - 1:1 Matched Pairs: 4セル多項 Jeffreys Dirichlet 事後推論、McNemar オッズ比 $\mathrm{OR}_{\mathrm{discordant}}$、Dirichlet 解析的厳密期待値 $E[\mathrm{OR}_{\mathrm{discordant}}] = (n_{10}+0.5)/(n_{01}-0.5)$、およびペア内一致連関 $\mathrm{OR}_{\mathrm{assoc}}$ の分離。
+   - 1:1 Matched Pairs: 4セル多項 Jeffreys Dirichlet 事後推論、McNemar オッズ比 $`\mathrm{OR}_{\mathrm{discordant}}`$、Dirichlet 解析的厳密期待値 $`E[\mathrm{OR}_{\mathrm{discordant}}] = (n_{10}+0.5)/(n_{01}-0.5)`$、およびペア内一致連関 $\mathrm{OR}_{\mathrm{assoc}}$ の分離。
    - 1:k Matched Sets: ATT エスティマンド、固定条件付き原子クラスタブートストラップ（Abadie & Imbens 2008 の留意点）、ゼロ除算 RR 保守ポリシー、加重 SMD。
    - IPTW: ATE / ATT（非安定化・安定化 marginal odds scaled）、Kish 有効標本サイズ（ESS）、PS モデル再適合患者ブートストラップ、Positivity / Overlap 診断と PS クランプ、非整数度数拒絶原則。
    - 人年発症率: 共役 Gamma-Poisson 率モデル（Jeffreys 非正格事前分布 $p(\lambda) \propto \lambda^{-1/2} \implies \mathrm{Gamma}(x_g+0.5, T_g)$）、IRD / IRR、ゼロイベント契約。

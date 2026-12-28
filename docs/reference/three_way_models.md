@@ -65,7 +65,7 @@ $$
 | **M9** | $[ABC]$ | $n_{ijk}$（観測値と完全一致） | $\lbrace n_{ijk}\rbrace$ |
 
 #### M8 均一連関モデルにおける反復比例適合（IPF: Iterative Proportional Fitting）
-M8 は全 2 因子交互作用を含み、対応するグラフは 3 頂点の閉路（Cycle）を成すため三角化（Chordal）されておらず、閉形式の解が存在しません。最尤推定量 $\hat{\mu}_{ijk}$ は、充足統計量である 3 つの 2 次元周辺和 $\lbrace n_{ij\cdot}\rbrace , \lbrace n_{i\cdot k}\rbrace , \lbrace n_{\cdot jk}\rbrace$ を逐次スケーリングする反復比例適合法（Deming & Stephan, 1940; Bishop et al., 1975）によって計算されます：
+M8 は全 2 因子交互作用を含み、対応するグラフは 3 頂点の閉路（Cycle）を成すため三角化（Chordal）されておらず、閉形式の解が存在しません。最尤推定量 $`\hat{\mu}_{ijk}`$ は、充足統計量である 3 つの 2 次元周辺和 $`\lbrace n_{ij\cdot}\rbrace , \lbrace n_{i\cdot k}\rbrace , \lbrace n_{\cdot jk}\rbrace`$ を逐次スケーリングする反復比例適合法（Deming & Stephan, 1940; Bishop et al., 1975）によって計算されます：
 
 初期値 $\mu_{ijk}^{(0)} = 1.0$ から開始し、第 $m$ 反復サイクルにおいて以下の 3 ステップを収束するまで繰り返します：
 
@@ -89,7 +89,7 @@ M8 は全 2 因子交互作用を含み、対応するグラフは 3 頂点の�
    医学的・論理的・物理的に生起確率がゼロ（ $\pi_{ijk} \equiv 0$）であるセル（例: 男性における子宮頸癌の発生）。
 
 #### 最尤推定量の有限存在条件（Haberman 1974; Fienberg 1970）
-対数線形モデルにおいて最尤推定量 $\hat{\mu}_{ijk}$ がすべて有限かつ正（ $0 < \hat{\mu}_{ijk} < \infty$）として一意に存在するための必要十分条件は、**周辺和がすべて正であること（必要条件）に加えて、観測充足統計量ベクトルがモデルの許容する周辺多面体（marginal polytope）の相対的内部（relative interior）に存在すること**です（Haberman, 1974; Fienberg, 1970; Eriksson et al., 2006）。
+対数線形モデルにおいて最尤推定量 $`\hat{\mu}_{ijk}`$ がすべて有限かつ正（ $`0 < \hat{\mu}_{ijk} < \infty`$）として一意に存在するための必要十分条件は、**周辺和がすべて正であること（必要条件）に加えて、観測充足統計量ベクトルがモデルの許容する周辺多面体（marginal polytope）の相対的内部（relative interior）に存在すること**です（Haberman, 1974; Fienberg, 1970; Eriksson et al., 2006）。
 
 単に 1 次元・2 次元の周辺和が正であっても、特定のゼロ配置によって充足統計量が多面体の境界上（facet や boundary）に位置する場合、最尤推定量は境界解となり：
 - パラメータ $\lambda$ の一部が $-\infty$ に発散し、推定量の一意性や数値的安定性が失われます。
@@ -161,16 +161,12 @@ $$
 標本サイズ $N$ が数万・数十万に膨張しても値が一定に保たれる不変指標（ $\mathcal{O}(1)$）であり、大標本スクリーニングにおいて最優先されます。
 - **局所対数効果比 (Log Relative Excess)**:
 
-  ```math
-  \log(O_i / E_i)
-  ```
+  $$\log(O_i / E_i)$$
 
   モデル期待度数に対する観測度数の乗法的な乖離を表します。
 - **大標本規格化差 (Global Normalized Difference)**:
 
-  ```math
-  e_i^{(\mathrm{global})} = \frac{O_i - E_i}{\sqrt{E_i N}}
-  ```
+  $$e_i^{(\mathrm{global})} = \frac{O_i - E_i}{\sqrt{E_i N}}$$
 
   > [!NOTE]
   > **標準化残差 $r_{S,i}$ との数理的区別**:
@@ -178,32 +174,26 @@ $$
   > 一方、本ツールキットで定義する大標本規格化差 $e_i^{(\mathrm{global})}$ は、分母にさらに総度数 $\sqrt{N}$ を掛けて規格化することで、度数を $c$ 倍（ $N \to cN$）にスケールしても値が厳密に変化しない（ $\mathcal{O}(1)$）よう設計された **標本倍率不変の Effect 補助指標** です（コード上の変数名は後方互換性のため `std_diff` / `e_i` を用いますが、概念上は $r_{S,i}$ と峻別されます）。
 - **率差 (Rate Difference)**:
 
-  ```math
-  d_i = \frac{O_i - E_i}{N}
-  ```
+  $$d_i = \frac{O_i - E_i}{N}$$
 
 ### 4.2 軸 2: Evidence（証拠の強さ / 標本数比例）
 帰無仮説（基準モデル）からの乖離を統計的に検定する指標であり、標本サイズ $N$ に比例して増大します。
 - **Rao のスコア検定統計量（Leverage 補正 Score 統計量）**:
   セル $i$ に局所インジケータ（ダミー変数）を追加したモデルの局所スコア検定統計量は、基準モデル（Null fit）の重み付き設計行列 $X$ と対角重み行列 $W = \mathrm{diag}(\hat{\mu})$ から導出されます（Rao, 1948; Pregibon, 1981）：
 
-  ```math
-  T_i^{\rm score} = \frac{r_{P,i}^2}{1 - h_{ii}}
-  ```
+  $$T_i^{\rm score} = \frac{r_{P,i}^2}{1 - h_{ii}}$$
 
   ここで $r_{P,i} = \frac{O_i - E_i}{\sqrt{E_i}}$ はピアソン残差、 $h_{ii}$ はハット行列 $H = W^{1/2} X (X^T W X)^{-1} X^T W^{1/2}$ の対角成分（Leverage）です。
 - **自然対数 P 値**:
 
-  ```math
-  \ln(P) = \log\left( \Pr(\chi_1^2 \ge T_i^{\rm score}) \right)
-  ```
+  $$\ln(P) = \log\left( \Pr(\chi_1^2 \ge T_i^{\rm score}) \right)$$
 
   大標本下での浮動小数点アンダーフロー（0 への丸め）を防止するため、対数スケールで厳密に保持します。
 
 ### 4.3 軸 3: Influence（影響度 / ハット行列 Leverage）
 - **レバレッジ $h_{ii}$**:
-  セル $i$ の観測値が自分自身のモデル予測値 $\hat{\mu}_i$ に及ぼす感度 $\frac{\partial \hat{\mu}_i}{\partial y_i}$ を表します。
-  $h_{ii} \in [0, 1]$ であり、 $h_{ii}$ が 1 に近いセルは、モデルのフィッティングそのものを自身に強く引き寄せるため、局所的な誤差や乖離が見かけ上小さく隠蔽されるリスク（過小残差）を持ちます。
+  セル $i$ の観測値が自分自身のモデル予測値 $`\hat{\mu}_i`$ に及ぼす感度 $`\frac{\partial \hat{\mu}_i}{\partial y_i}`$ を表します。
+  $`h_{ii} \in [0, 1]`$ であり、 $`h_{ii}`$ が 1 に近いセルは、モデルのフィッティングそのものを自身に強く引き寄せるため、局所的な誤差や乖離が見かけ上小さく隠蔽されるリスク（過小残差）を持ちます。
 
 ### 4.4 軸 4: Stability（数値安定性と隔離判定）
 統計的推定の妥当性を保証するため、以下の 3 条件の論理和（OR 条件）に基づく厳密なスクリーニングを行います：
@@ -219,17 +209,13 @@ $$
 
 1. **M1 相互独立基準 ($E_i^{(M1)}$)**:
 
-   ```math
-   H_0^{(M1)}: \text{全変数が完全相互独立} \quad (\log \mu_{ijk} = \lambda + \lambda_i^A + \lambda_j^B + \lambda_k^C)
-   ```
+   $$H_0^{(M1)}: \text{全変数が完全相互独立} \quad (\log \mu_{ijk} = \lambda + \lambda_i^A + \lambda_j^B + \lambda_k^C)$$
 
    - **診断の問い**: 「このセルは、主効果（全体の構成比）だけから期待される値に対して、どれだけ全体的な連関（乖離）を持っているか？」
    - **役割**: 大局的な偏りや集積パターンの検出。
 2. **選択モデル基準 ($E_i^{(M_{\text{best}})}$、例: M5 や M8)**:
 
-   ```math
-   H_0^{(M_{\text{best}})}: \text{データ全体の連関構造が最良モデル } M_{\text{best}} \text{ で説明される}
-   ```
+   $$H_0^{(M_{\text{best}})}: \text{データ全体の連関構造が最良モデル } M_{\text{best}} \text{ で説明される}$$
 
    - **診断の問い**: 「全体モデル $M_{\text{best}}$ で共分散・条件付き独立・均一連関を説明した後に、**なお説明しきれず残った局所的な異常乖離（Residual Anomaly）** は存在するか？」
    - **役割**: モデルの局所的な適合不全や、特定の水準組合せにのみ生じている特殊な局所相互作用の検出。
@@ -333,23 +319,17 @@ Step 2: Evidence フィルタリング（第二関門: 低検出力・微小セ�
 したがって、各反復 $b$（ $b = 1, \dots, B$）において生成された度数ベクトル $\boldsymbol{n}^{(b)} \sim \mathrm{Multinomial}(N, \hat{\boldsymbol{p}})$ に対し、指定された基準モデル（M1 または M5）の最尤期待度数 $\widehat{\boldsymbol{E}}^{(b)}$ を反復ごとに再適合（閉形式 MLE）して局所効果比を算出しなければなりません（SHALL）：
 
 - **M1 相互独立モデル再適合 ($[A][B][C]$)**:
-  ```math
-  \widehat{\mu}_{ijk}^{(b)} = \frac{n_{i++}^{(b)} n_{+j+}^{(b)} n_{++k}^{(b)}}{N^2}
-  ```
+  $`\displaystyle \widehat{\mu}_{ijk}^{(b)} = \frac{n_{i++}^{(b)} n_{+j+}^{(b)} n_{++k}^{(b)}}{N^2}`$
 - **M5 条件付き独立モデル再適合 ($[AB][AC]$: $B \perp C \mid A$)**:
-  ```math
-  \widehat{\mu}_{ijk}^{(b)} = \frac{n_{ij+}^{(b)} n_{i+k}^{(b)}}{n_{i++}^{(b)}}
-  ```
+  $`\displaystyle \widehat{\mu}_{ijk}^{(b)} = \frac{n_{ij+}^{(b)} n_{i+k}^{(b)}}{n_{i++}^{(b)}}`$
 
 ### 7.2 Estimand の条件付けと連続性補正
 
 1. **元データ適格セル集合（ $\mathcal{C}_{\mathrm{reg}}$）への条件付け**:
-   順位付けの母集合は、元データ診断で `REGULAR` と判定された適格セル集合 $\mathcal{C}_{\mathrm{reg}}$（要素数 $C_{\mathrm{reg}}$）に固定します。元データで観測ゼロ（ $O_i=0$）、疎セル（ $E_i < 5.0$）、または過大レバレッジ（ $h_{ii} \ge 0.80$）により `QUARANTINED` とされたセルは、順位付け競争から除外されます。
+   順位付けの母集合は、元データ診断で `REGULAR` と判定された適格セル集合 $`\mathcal{C}_{\mathrm{reg}}`$（要素数 $`C_{\mathrm{reg}}`$）に固定します。元データで観測ゼロ（ $O_i=0$）、疎セル（ $E_i < 5.0$）、または過大レバレッジ（ $h_{ii} \ge 0.80$）により `QUARANTINED` とされたセルは、順位付け競争から除外されます。
 2. **反復中観測ゼロに対する 0.5 連続性補正**:
    反復 $b$ において適格セル $i \in \mathcal{C}_{\mathrm{reg}}$ の度数が偶然 $O_i^{(b)} = 0$ となった場合、局所効果比 $\log(0 / \widehat{E}_i^{(b)})$ が $-\infty$ に発散することを回避するため、標準的な 0.5 連続性補正（continuity correction）を適用して有限な順位付けを維持します：
-   ```math
-   S_i^{(b)} = \begin{cases} \left|\log\left(\frac{O_i^{(b)}}{\widehat{E}_i^{(b)}}\right)\right| & (O_i^{(b)} > 0) \\ \left|\log\left(\frac{0.5}{\widehat{E}_i^{(b)}}\right)\right| & (O_i^{(b)} = 0) \end{cases}
-   ```
+   $`\displaystyle S_i^{(b)} = \begin{cases} \left|\log\left(\frac{O_i^{(b)}}{\widehat{E}_i^{(b)}}\right)\right| & (O_i^{(b)} > 0) \\ \left|\log\left(\frac{0.5}{\widehat{E}_i^{(b)}}\right)\right| & (O_i^{(b)} = 0) \end{cases}`$
 3. **正準セルインデックスによる決定論的タイブレーク**:
    同一反復内で $S_i^{(b)} = S_j^{(b)}$ となるタイが発生した場合、因子水準の直積順序に基づいて付番された正準セルインデックス（`canonical_cell_index`）の昇順で厳格に順位を決定します。これにより、入力 CSV の行順や内部表示ソートに対する完全な順位不変性を保証します。
 

@@ -102,7 +102,7 @@
 #### Scenario: 非心カイ二乗反転による信頼区間導出と単調写像
 
 - **WHEN** 観測カイ二乗統計量 $X^2$ から母集団非心パラメータ $\lambda$ の 95% 信頼区間 $[\lambda_L, \lambda_U]$ を導出する
-- **THEN** 累積分布関数の求根により $0 \le \lambda_L \le \lambda_U$ を得た上で、未補正区間 $V_* = \sqrt{(\lambda_*/N)/(k-1)}$ および bias-corrected 区間 $\tilde{V}_* = \min(1, \sqrt{\max(0, \lambda_*/N)/(\tilde{k}-1)})$ を単調写像により算出し、区間端点 $0 \le \tilde{V}_L \le \tilde{V}_U \le 1$ を保証する
+- **THEN** 累積分布関数の求根により $0 \le \lambda_L \le \lambda_U$ を得た上で、未補正区間 $`V_* = \sqrt{(\lambda_*/N)/(k-1)}`$ および bias-corrected 区間 $`\tilde{V}_* = \min(1, \sqrt{\max(0, \lambda_*/N)/(\tilde{k}-1)})`$ を単調写像により算出し、区間端点 $0 \le \tilde{V}_L \le \tilde{V}_U \le 1$ を保証する
 
 #### Scenario: 退化表・小標本時のフォールバック
 

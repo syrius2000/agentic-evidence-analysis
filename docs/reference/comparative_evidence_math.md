@@ -77,16 +77,12 @@ $$p_T^{(s)} \sim \mathrm{Beta}(x_T + 0.5, n_T - x_T + 0.5), \quad p_R^{(s)} \sim
    $$\mathrm{E100} = 100 \times \mathrm{RD}$$
    ※ RD の線形変換（自然単位への変換）であり、RD 点推定値から一意に派生する。
 4. **絶対リスク差の逆数（Reciprocal Absolute RD）**:
-   ```math
-   \mathrm{reciprocal\_absolute\_rd} = \frac{1}{|\mathrm{RD}|}
-   ```
+   $`\displaystyle \mathrm{reciprocal\_absolute\_rd} = \frac{1}{|\mathrm{RD}|}`$
    ※ **二次解釈指標**。RD 点推定値の逆数であり、ドローの逆数要約（ $\frac{1}{S}\sum \frac{1}{|\mathrm{RD}^{(s)}|}$）ではない（特異点発散防止）。
 5. **方向支持指標（Direction Support）**:
    $$P(\mathrm{RD} > 0) = \frac{1}{S} \sum_{s=1}^S \mathbb{I}(\mathrm{RD}^{(s)} > 0)$$
 6. **不確実性区間（95% 等裾信用区間: ETI）**:
-   ```math
-   \mathrm{ETI}_{95\%} = \left[ q_{0.025}(\mathrm{RD}), \; q_{0.975}(\mathrm{RD}) \right]
-   ```
+   $`\displaystyle \mathrm{ETI}_{95\%} = \left[ q_{0.025}(\mathrm{RD}), \; q_{0.975}(\mathrm{RD}) \right]`$
 
 ### 2.2 推論セマンティクスと点推定ソース契約
 

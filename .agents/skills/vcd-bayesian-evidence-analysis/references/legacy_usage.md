@@ -51,7 +51,7 @@ metadata:
 
 $$\log \mathrm{BF}_{10} \approx \tfrac{1}{2}\bigl(\mathrm{EBIC}_{\mathrm{indep}} - \mathrm{EBIC}_{\mathrm{sat}}\bigr)$$
 
-- $\mathrm{EBIC}_{\mathrm{indep}}$: **主効果のみ**の Poisson（独立構造）、 $\mathrm{EBIC}_{\mathrm{sat}}$: **セルごとに別期待値**の飽和 Poisson
+- $`\mathrm{EBIC}_{\mathrm{indep}}`$: **主効果のみ**の Poisson（独立構造）、 $`\mathrm{EBIC}_{\mathrm{sat}}`$: **セルごとに別期待値**の飽和 Poisson
 - Jeffreys の目安: $\mathrm{BF}_{10} > 100$ 決定的、 $> 10$ 強い、 $> 3$ 中程度
 - $\mathrm{BF}_{10} = \infty$ に近い極大値: 独立モデルでは到底説明しきれない強い逸脱（飽和側が圧倒的に有利）
 

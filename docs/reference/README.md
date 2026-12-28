@@ -103,9 +103,9 @@ author: Codex (GPT-5) / Antigravity / Cursor (Composer) / Codex (GPT-6) / Claude
 本リポジトリで採用されている統計数理手法の原著論文および標準教科書の一覧です：
 
 1. **Rao, C. R. (1948)**. "Large sample tests of statistical hypotheses concerning several parameters with applications to problems of estimation." *Proceedings of the Cambridge Philosophical Society*, 44(1), 50–57. [DOI:10.1017/S0305004100024038](https://doi.org/10.1017/S0305004100024038)
-   - *Leverage 補正 Score 検定統計量 $T_i^{\rm score} = \frac{r_{P,i}^2}{1-h_{ii}}$ の基礎となる局所スコア検定理論。*
+   - *Leverage 補正 Score 検定統計量 $`T_i^{\rm score} = \frac{r_{P,i}^2}{1-h_{ii}}`$ の基礎となる局所スコア検定理論。*
 2. **Pregibon, D. (1981)**. "Logistic regression diagnostics." *The Annals of Statistics*, 9(4), 705–724. [DOI:10.1214/aos/1176345513](https://doi.org/10.1214/aos/1176345513)
-   - *一般化線形モデル（GLM）におけるハット行列 $H$、Leverage $h_{ii}$、および過大レバレッジ（ $h_{ii} \ge 0.80$）の診断理論。*
+   - *一般化線形モデル（GLM）におけるハット行列 $`H`$、Leverage $`h_{ii}`$、および過大レバレッジ（ $`h_{ii} \ge 0.80`$）の診断理論。*
 3. **Pierce, D. A., & Schafer, D. W. (1986)**. "Residuals in generalized linear models." *Journal of the American Statistical Association*, 81(396), 977–986. [DOI:10.1080/01621459.1986.10478361](https://doi.org/10.1080/01621459.1986.10478361)
    - *GLM における残差の漸近分散と標準化ピアソン残差の定式化。*
 4. **Schwarz, G. (1978)**. "Estimating the dimension of a model." *The Annals of Statistics*, 6(2), 461–464. [DOI:10.1214/aos/1176344136](https://doi.org/10.1214/aos/1176344136)

@@ -36,17 +36,17 @@
 
 ### Requirement: 元データ REGULAR セル限定の条件付き順位付けと 0.5 連続性補正
 
-システムは、元データ診断で `REGULAR` と判定された適格セル集合 $\mathcal{C}_{\mathrm{reg}}$ を順位付けの母集合として固定しなければならない（SHALL）。反復 $b$ において適格セル $i \in \mathcal{C}_{\mathrm{reg}}$ の度数が $O_i^{(b)} = 0$ となった場合は 0.5 連続性補正 $\log(0.5 / \widehat{E}_i^{(b)})$ を適用して有限値を保ち、反復を破棄せずに $\mathcal{C}_{\mathrm{reg}}$ 内での決定論的順位付けを継続しなければならない。
+システムは、元データ診断で `REGULAR` と判定された適格セル集合 $`\mathcal{C}_{\mathrm{reg}}`$ を順位付けの母集合として固定しなければならない（SHALL）。反復 $b$ において適格セル $i \in \mathcal{C}_{\mathrm{reg}}$ の度数が $O_i^{(b)} = 0$ となった場合は 0.5 連続性補正 $`\log(0.5 / \widehat{E}_i^{(b)})`$ を適用して有限値を保ち、反復を破棄せずに $`\mathcal{C}_{\mathrm{reg}}`$ 内での決定論的順位付けを継続しなければならない。
 
 #### Scenario: 反復中観測ゼロを含む適格セルの順位付け
 
-- **WHEN** 反復 $b$ において適格セル $i \in \mathcal{C}_{\mathrm{reg}}$ の観測度数が $O_i^{(b)} = 0$ となったとき
-- **THEN** $|\log(0.5 / \widehat{E}_i^{(b)})|$ により有限値として評価指標が算出され、 $\mathcal{C}_{\mathrm{reg}}$ 内の他セルと降順順位付けが行われること
+- **WHEN** 反復 $b$ において適格セル $`i \in \mathcal{C}_{\mathrm{reg}}`$ の観測度数が $O_i^{(b)} = 0$ となったとき
+- **THEN** $`|\log(0.5 / \widehat{E}_i^{(b)})|`$ により有限値として評価指標が算出され、 $`\mathcal{C}_{\mathrm{reg}}`$ 内の他セルと降順順位付けが行われること
 
 #### Scenario: 条件付き順位選択頻度とMCSEの出力
 
 - **WHEN** 有効反復 $B_{\mathrm{valid}}$ の計算が完了したとき
-- **THEN** 各適格セルについて Top-*K* 選択頻度 $\widehat{\pi}_i^{(K)}$ の `estimate` と $\mathrm{MCSE} = \sqrt{\frac{\hat{\pi}(1-\hat{\pi})}{B_{\mathrm{valid}}}}$ が対で出力され、分母として `eligible_cell_count` および `quarantined_cell_count` が明記されること
+- **THEN** 各適格セルについて Top-*K* 選択頻度 $`\widehat{\pi}_i^{(K)}`$ の `estimate` と $`\mathrm{MCSE} = \sqrt{\frac{\hat{\pi}(1-\hat{\pi})}{B_{\mathrm{valid}}}}`$ が対で出力され、分母として `eligible_cell_count` および `quarantined_cell_count` が明記されること
 
 ### Requirement: 正準セル順序の固定と衝突のないセルID
 
