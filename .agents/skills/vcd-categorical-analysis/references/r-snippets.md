@@ -2,7 +2,7 @@
 
 現行canonical Dashboardの主診断表示はHaberman型の調整標準化残差ヒートマップです。モザイク関連スニペットは過去資料・比較検討用であり、現行必須成果物ではありません。
 
-`analysis.R` の各関数で使用する典型的なコードパターンをまとめたリファレンス。
+カテゴリカル分析でよく使うコードパターンをまとめたリファレンス。`analysis.R` の実装そのものではなく、`analysis.R` は確定済みの `analysis_config.json` だけを `--config` で受け取る。
 
 ## 1. データ読み込みと前処理
 
@@ -139,5 +139,5 @@ jsonlite::write_json(obj, "output.json",
   auto_unbox = TRUE, pretty = TRUE, null = "null")
 
 # 読み込み
-raw <- jsonlite::read_json("render_config.json")
+raw <- jsonlite::read_json("analysis_config.json")
 ```

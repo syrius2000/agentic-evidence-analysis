@@ -34,6 +34,7 @@ cat("=== Pass 1 表示依存遮断・自律完結テスト開始 ===\n")
 
 # 1. 一時ディレクトリとテスト用設定の準備
 td <- file.path(root, "evidence_runs/vcd_bayesian", paste0(".test_pass1_", Sys.getpid()))
+td_2way <- file.path(root, "evidence_runs/vcd_categorical", paste0(".test_pass1_", Sys.getpid()))
 dir.create(td, recursive = TRUE, showWarnings = FALSE)
 
 tryCatch({
@@ -253,13 +254,133 @@ if (file.exists(proc_results_json)) {
          "物理隔離生成成果物に完全な対数線形モデル・セル診断が含まれていること")
 }
 
+# ============================================================
+# Part C: 2次元分析（vcd-categorical-analysis）の物理隔離
+# 計算用の jsonlite / digest だけで完了し、表だけが省かれて run_meta.json に残ること
+# ============================================================
+cat("\n=== Part C: 2次元 analysis.R の表示依存隔離検証 ===\n")
+
+source(file.path(root, ".agents", "shared", "pass0_contract.R"))
+dir.create(td_2way, recursive = TRUE, showWarnings = FALSE)
+script_2way <- file.path(root, ".agents", "skills", "vcd-categorical-analysis", "templates", "analysis.R")
+
+# Pass 0 確定済みの設定（ゼロ度数セルを含む 3x3 表）
+data_2way <- file.path(td_2way, "data.csv")
+write.csv(
+  data.frame(
+    A = rep(c("a", "b", "c"), each = 3L), B = rep(c("x", "y", "z"), 3L),
+    n = c(0L, 4L, 9L, 12L, 3L, 1L, 7L, 8L, 2L)
+  ),
+  data_2way, row.names = FALSE
+)
+sha_2way <- pass0_sha256_file(data_2way)
+cfg_sha_2way <- compute_canonical_config_sha256(
+  vars = c("A", "B"), freq = "n", input_mode = "aggregated", prior_alpha = 0.5
+)
+insp_2way <- file.path(td_2way, "inspection_results.json")
+jsonlite::write_json(list(
+  contract_version = "1.0", inspection_status = "ready", input_sha256 = sha_2way,
+  approved_config = list(canonical_config_sha256 = cfg_sha_2way)
+), insp_2way, auto_unbox = TRUE)
+cfg_2way <- file.path(td_2way, "analysis_config.json")
+jsonlite::write_json(list(
+  input = data_2way, vars = c("A", "B"), freq = "n", input_mode = "aggregated",
+  pass0_provenance = list(
+    contract_version = "1.0", target_skill = "vcd-categorical-analysis",
+    inspection_results = insp_2way, inspection_results_sha256 = pass0_sha256_file(insp_2way),
+    input_sha256 = sha_2way, finalized_at_jst = "2026-12-28 22:00",
+    canonical_config_sha256 = cfg_sha_2way
+  )
+), cfg_2way, auto_unbox = TRUE)
+
+# 指定パッケージだけを置いたライブラリを作り、別プロセスで analysis.R を実行する
+run_two_way_isolated <- function(tag, calc) {
+  lib <- file.path(td_2way, paste0("lib_", tag))
+  dir.create(lib)
+  deps <- unlist(tools::package_dependencies(calc, db = ip, recursive = TRUE))
+  for (p in unique(c(base_pkgs, calc, deps))) {
+    p_dir <- find.package(p, quiet = TRUE)
+    if (length(p_dir) > 0L) file.symlink(p_dir[1L], file.path(lib, p))
+  }
+  out <- file.path(td_2way, paste0("out_", tag))
+  runner <- file.path(td_2way, paste0("runner_", tag, ".R"))
+  writeLines(sprintf('
+for (nm in c(".Library", ".Library.site")) unlockBinding(nm, asNamespace("base"))
+assign(".Library", "%s", envir = asNamespace("base"))
+assign(".Library.site", character(), envir = asNamespace("base"))
+.libPaths("%s")
+ui <- c("vcd", "gt", "DT", "htmlwidgets", "ggplot2", "rmarkdown", "knitr")
+cat("[CHILD_OBS] ui resolved:", sum(vapply(ui, requireNamespace, logical(1L), quietly = TRUE)), "\\n")
+commandArgs <- function(trailingOnly = FALSE) c("--config", "%s", "--out", "%s")
+source("%s")
+', lib, lib, cfg_2way, out, script_2way), runner)
+  log <- suppressWarnings(system2("Rscript", c("--vanilla", shQuote(runner)), stdout = TRUE, stderr = TRUE))
+  status <- attr(log, "status")
+  runs <- list.files(out, pattern = "^run_[0-9a-f]{16}", full.names = TRUE)
+  list(status = if (is.null(status)) 0L else status, log = log, run = runs)
+}
+
+iso <- run_two_way_isolated("calc", c("jsonlite", "digest"))
+assert(any(grepl("ui resolved: 0", iso$log, fixed = TRUE)),
+       "2次元: 子プロセスで vcd / gt / DT / ggplot2 等の表示系がすべて解決不能であること")
+assert(iso$status == 0L, "2次元: jsonlite と digest だけで analysis.R が正常終了すること")
+if (iso$status != 0L) cat(paste(iso$log, collapse = "\n"), "\n")
+assert(length(iso$run) == 1L, "2次元: run ディレクトリが1つ作成されること")
+
+if (length(iso$run) == 1L) {
+  assert(all(file.exists(file.path(iso$run, c(
+    "categorical_results.json", "evidence_profile.json", "residuals_table.csv", "quarantine_cells.csv"
+  )))), "2次元: 統計計算の成果物4点がすべて生成されること")
+
+  meta <- jsonlite::read_json(file.path(iso$run, "run_meta.json"))
+  tables <- c("gt_residuals_two_way_analysis.html", "dt_residuals_two_way_analysis.html")
+  assert(identical(meta$run_state, "completed") && identical(meta$pass_status$pass1, "completed"),
+         "2次元: run_state と Pass 1 が completed であること")
+  assert(identical(vapply(meta$omitted_artifacts, function(x) x$path, character(1L)), tables),
+         "2次元: 省いた2つの表が run_meta.json の omitted_artifacts に記録されること")
+  assert(identical(lapply(meta$omitted_artifacts, function(x) unlist(x$missing)),
+                   list("gt", c("DT", "htmlwidgets"))),
+         "2次元: 省略理由の不足パッケージ名が記録されること")
+  manifest <- jsonlite::read_json(file.path(iso$run, "results_manifest.json"))
+  listed <- vapply(manifest$artifacts, function(x) x$path, character(1L))
+  assert(!any(file.exists(file.path(iso$run, tables))) && !any(tables %in% listed),
+         "2次元: 省いた表のファイルも results_manifest.json への登録も存在しないこと")
+
+  # 通常のライブラリで実行しても統計結果は同じであること（表の有無だけが環境で変わる）
+  out_full <- file.path(td_2way, "out_full")
+  log_full <- suppressWarnings(system2(
+    "Rscript", shQuote(c(script_2way, "--config", cfg_2way, "--out", out_full)), stdout = TRUE, stderr = TRUE
+  ))
+  run_full <- list.files(out_full, pattern = "^run_[0-9a-f]{16}", full.names = TRUE)
+  assert(is.null(attr(log_full, "status")) && length(run_full) == 1L, "2次元: 通常環境でも正常終了すること")
+  if (length(run_full) == 1L) {
+    results <- lapply(c(iso$run, run_full), function(d) {
+      x <- jsonlite::read_json(file.path(d, "categorical_results.json"))
+      x$provenance$timestamp_jst <- NULL
+      x
+    })
+    assert(identical(results[[1L]], results[[2L]]) &&
+             identical(readLines(file.path(iso$run, "residuals_table.csv")),
+                       readLines(file.path(run_full, "residuals_table.csv"))),
+           "2次元: 隔離環境と通常環境で統計結果が一致すること（実行時刻を除く）")
+    meta_full <- jsonlite::read_json(file.path(run_full, "run_meta.json"))
+    omitted_full <- vapply(meta_full$omitted_artifacts, function(x) x$path, character(1L))
+    assert(identical(file.exists(file.path(run_full, tables)), !tables %in% omitted_full),
+           "2次元: 通常環境では各表が生成されるか、省略として記録されること")
+  }
+}
+
+no_digest <- run_two_way_isolated("nodigest", "jsonlite")
+assert(no_digest$status != 0L && any(grepl("digest", no_digest$log, fixed = TRUE)) && length(no_digest$run) == 0L,
+       "2次元: 計算用の digest がなければ、従来どおり開始時に停止すること")
+
   cat(sprintf("\n=== テスト完了: PASS=%d, FAIL=%d ===\n", PASS, FAIL))
   if (FAIL > 0) {
     stop("Pass 1 表示依存遮断テストに失敗しました")
   }
   cat("=== 全テスト合格: 表示系未導入環境での Pass 1 自律完結性を完全実証 ===\n")
 }, finally = {
-  if (dir.exists(td)) {
-    unlink(td, recursive = TRUE, force = TRUE)
+  for (d in c(td, td_2way)) {
+    if (dir.exists(d)) unlink(d, recursive = TRUE, force = TRUE)
   }
 })

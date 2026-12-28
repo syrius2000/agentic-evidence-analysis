@@ -29,8 +29,10 @@ base::source(base::file.path(repo_root, ".agents", "skills", "vcd-categorical-an
 source_only <- isTRUE(base::getOption("vcd_categorical.source_only", FALSE))
 
 if (!source_only) {
+  # 開始時に必須とするのは計算用だけ。表示用（gt / DT / htmlwidgets）の不足で統計計算を止めない
+  # （openspec/specs/deterministic-r-dependencies: Separation of Execution-Path Dependencies）
   check_r_dependencies(
-    c("vcd", "gt", "DT", "htmlwidgets", "ggplot2", "jsonlite", "digest"),
+    c("jsonlite", "digest"),
     context = "vcd-categorical-analysis v4.1"
   )
 } else {
@@ -116,6 +118,23 @@ validate_canonical_cli_args <- function(args_vec, out_root) {
 # ============================================================
 # 可視化・テーブル生成ヘルパー (2-way 専用)
 # ============================================================
+# 表示用の表を生成する。必要なパッケージ（または Pandoc）がなければその表だけを省き、
+# 省略記録を返す（生成時は NULL）。揃っているときの生成エラーは握りつぶさず、そのまま停止させる。
+generate_or_omit_table <- function(file_name, packages, generate, needs_pandoc = FALSE) {
+  missing <- packages[!vapply(packages, requireNamespace, logical(1L), quietly = TRUE)]
+  # 自己完結HTMLの保存は Pandoc を使う。rmarkdown は htmlwidgets の依存として必ず入っている
+  if (needs_pandoc && length(missing) == 0L && !rmarkdown::pandoc_available()) missing <- "pandoc"
+  if (length(missing) == 0L) {
+    generate()
+    return(NULL)
+  }
+  message(sprintf(
+    "[SKIP] %s を省略しました（表示用の依存が未導入: %s）。統計計算の結果には影響しません。",
+    file_name, paste(missing, collapse = ", ")
+  ))
+  list(path = file_name, reason = "missing_display_dependency", missing = as.list(unname(missing)))
+}
+
 generate_gt_matrix <- function(cells_df, vars, freq_col, output_dir, data_label) {
   v1 <- vars[1]
   v2 <- vars[2]
@@ -483,16 +502,24 @@ run_categorical_analysis_core <- function(
     }
   )
 
-  generate_gt_matrix(evid_res$cells_df, vars, freq_col, run_output_dir, data_label)
-  generate_dt_table(evid_res$cells_df, vars, run_output_dir, data_label)
+  gt_file <- paste0("gt_residuals_", data_label, ".html")
+  dt_file <- paste0("dt_residuals_", data_label, ".html")
+  omitted_artifacts <- Filter(Negate(is.null), list(
+    generate_or_omit_table(gt_file, "gt", function() {
+      generate_gt_matrix(evid_res$cells_df, vars, freq_col, run_output_dir, data_label)
+    }),
+    generate_or_omit_table(dt_file, c("DT", "htmlwidgets"), function() {
+      generate_dt_table(evid_res$cells_df, vars, run_output_dir, data_label)
+    }, needs_pandoc = TRUE)
+  ))
 
   artifacts_list <- c(
     "categorical_results.json",
     "evidence_profile.json",
     "residuals_table.csv",
     "quarantine_cells.csv",
-    paste0("gt_residuals_", data_label, ".html"),
-    paste0("dt_residuals_", data_label, ".html")
+    gt_file,
+    dt_file
   )
 
   artifacts_to_manifest <- list()
@@ -527,6 +554,7 @@ run_categorical_analysis_core <- function(
     config_file_sha256 = config_file_sha256,
     canonical_config_sha256 = canonical_config_sha256,
     results_manifest_sha256 = if (!is.null(manifest_res)) manifest_res$manifest_sha256 else NULL,
+    omitted_artifacts = omitted_artifacts,
     pass_status = list(pass0 = "completed", pass1 = "completed", pass2 = "pending", pass3 = "pending")
   )
 

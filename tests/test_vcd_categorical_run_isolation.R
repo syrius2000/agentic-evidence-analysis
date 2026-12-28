@@ -25,7 +25,7 @@ source(file.path(repo_root, ".agents", "shared", "dependency_check.R"))
 source(file.path(repo_root, ".agents", "shared", "pass0_contract.R"))
 
 check_r_dependencies(
-  c("vcd", "gt", "DT", "htmlwidgets", "ggplot2", "jsonlite", "digest"),
+  c("jsonlite", "digest"),
   context = "test_vcd_categorical_run_isolation.R"
 )
 

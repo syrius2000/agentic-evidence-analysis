@@ -1,4 +1,4 @@
-# ワークフロー（エージェント3ステップ + R 2パス）
+# ワークフロー（エージェント3ステップ・Rは1回実行）
 
 ## 入力受入境界と事前検証（Pass 0/入力ゲート）
 
@@ -13,12 +13,13 @@
 
 ```mermaid
 flowchart TB
-  subgraph step1 [Step1 Data R 2パス]
+  CFG[Pass 0: 承認済み analysis_config.json]
+  subgraph step1 [Step1 Canonical R 1回実行]
+    P[Pass 0 来歴・設定の照合]
     V[validate_input_table: 入力受入境界検証]
-    P1[Pass 1: analysis.R --profile]
-    CFG[AI: render_config.json 決定]
-    P2[Pass 2: analysis.R --render]
-    V --> P1 --> CFG --> P2
+    C[残差診断・効果量・Dirichlet事後推論]
+    O[Interface 3.0 成果物の書き出し]
+    P --> V --> C --> O
   end
   subgraph step2 [Step2 AI Review]
     ES[executive_summary.md 7ステップ考察]
@@ -26,10 +27,19 @@ flowchart TB
   subgraph step3 [Step3 Report]
     DB[dashboard.Rmd → 残差・estimand・不確実性中心の完全オフライン dashboard.html]
   end
-  step1 --> step2 --> step3
+  CFG --> step1 --> step2 --> step3
 ```
 
-## Step 1 詳細（R 2パス）
+## Step 1 詳細（1回実行）
+
+`analysis.R` は `--config` で渡した確定設定から、検証・計算・書き出しまでを1回で行う。途中で止めて設定を足す段階はない。
+
+```bash
+Rscript .agents/skills/vcd-categorical-analysis/templates/analysis.R \
+  --config path/to/analysis_config.json \
+  --out ./evidence_runs/vcd_categorical/ \
+  --label datasetA
+```
 
 ```mermaid
 sequenceDiagram
@@ -37,15 +47,15 @@ sequenceDiagram
     participant R as analysis.R
     participant Out as evidence_runs/vcd_categorical/run_<canonical_id>[_N]/
 
-    Note over AI,R: Pass 1 入力検証 & プロファイリング
-    AI->>R: --profile
-    Note over R: validate_input_table 実行
-    R->>Out: data_profile.json, run_meta.json
-
-    Note over AI: render_config.json を決定
-    Note over AI,R: Pass 2 本生成（GLM・Dirichlet事後推論・Interface 3.0）
-    AI->>R: --render --config render_config.json
-    R->>Out: categorical_results.json, residuals_table.csv, quarantine_cells.csv
+    Note over AI: Pass 0 で analysis_config.json を確定
+    AI->>R: --config analysis_config.json
+    Note over R: 来歴照合 → validate_input_table → GLM・Dirichlet事後推論
+    R->>Out: categorical_results.json, evidence_profile.json
+    R->>Out: residuals_table.csv, quarantine_cells.csv
+    opt 表示用パッケージがあるとき
+        R->>Out: gt_residuals_<label>.html, dt_residuals_<label>.html
+    end
+    R->>Out: results_manifest.json, session_info.txt, run_meta.json
 
     Note over AI: Step 2 AI Narrative 生成
     AI->>Out: executive_summary.md
@@ -54,6 +64,8 @@ sequenceDiagram
     AI->>R: rmarkdown::render(dashboard.Rmd)
     R->>Out: dashboard.html
 ```
+
+表示用パッケージが不足しているときの扱いは [dependencies.md](dependencies.md) を参照。
 
 ## 非推奨・禁止事項
 

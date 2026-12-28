@@ -45,13 +45,19 @@ def test_repository_guides_define_canonical_ownership_without_legacy_wording():
     readme = read("README.md")
     agents = read("AGENTS.md")
     assert "agentic-evidence-analysis" in readme
-    for text in (readme, agents):
-        assert "schema" in text
-        assert "品質契約" in text
-        assert "正本" in text
+    for contract in ("schema", "品質契約", "正本"):
+        assert contract in readme
     assert "Productivity-Skill" in readme
     assert "rwd-mysql-skill-toolkit" in readme
-    assert "README.md" in agents
+    # AGENTS.md は規則だけを持ち、内容の正本へ参照する。
+    assert "正本" in agents
+    for pointer in (
+        "`README.md`",
+        "`openspec/specs/`",
+        "`docs/reference/skill_responsibilities.md`",
+        "`.agents/skills/*/SKILL.md`",
+    ):
+        assert pointer in agents
     for phrase in FORBIDDEN_OWNERSHIP_PHRASES:
         assert phrase not in readme
         assert phrase not in agents
@@ -82,7 +88,8 @@ def test_installation_uses_agentic_canonical_repository():
 def test_categorical_run_layout_documentation_matches_canonical_runtime():
     layout_contracts = {
         "README.md": "evidence_runs/vcd_categorical/",
-        "AGENTS.md": "vcd_categorical",
+        "AGENTS.md": "evidence_runs/<skill_slug>/",
+        "openspec/specs/evidence-run-layout/spec.md": "`vcd-categorical-analysis` → `vcd_categorical`",
         ".agents/skills/vcd-categorical-analysis/SKILL.md": "evidence_runs/vcd_categorical/",
         ".agents/skills/vcd-categorical-analysis/references/interface.md": "evidence_runs/vcd_categorical/",
         ".agents/skills/vcd-categorical-reporting/SKILL.md": "evidence_runs/vcd_categorical_reporting/",
@@ -148,23 +155,39 @@ def test_questionnaire_output_slug_schema_documents_path_safety():
 
 
 def test_categorical_resume_identity_is_documented():
-    for path in (
-        ".agents/skills/vcd-categorical-analysis/SKILL.md",
-        ".agents/skills/vcd-categorical-analysis/references/interface.md",
-    ):
-        text = read(path)
+    skill = read(".agents/skills/vcd-categorical-analysis/SKILL.md")
+    interface = read(".agents/skills/vcd-categorical-analysis/references/interface.md")
+
+    for text in (skill, interface):
         for contract in (
             "requested_run_id",
             "analysis_signature",
             "run_state",
-            "`allocated`",
-            "`profile_complete`",
-            "`render_in_progress`",
-            "`render_complete`",
             "atomic reservation",
-            "存在しない `--data`",
+            "`--data`",
         ):
-            assert contract in text
+            assert contract in text, contract
+
+    # run_state の語彙は現行仕様（two-way-evidence-analysis）と同じものを interface.md に置く。
+    assert "`active / completed / failed / sealed`" in read("openspec/specs/two-way-evidence-analysis/spec.md")
+    for state in ("`active`", "`completed`", "`failed`", "`sealed`"):
+        assert state in interface, state
+
+
+def test_categorical_docs_forbid_retired_two_pass_flow():
+    retired = (
+        "profile_complete",
+        "render_in_progress",
+        "render_complete",
+        "--profile",
+        "--render",
+        "data_profile",
+        "render_config",
+    )
+    for path in sorted((SKILL_ROOT / "vcd-categorical-analysis").rglob("*.md")):
+        text = path.read_text(encoding="utf-8")
+        for term in retired:
+            assert term not in text, f"{term} in {path}"
 
 
 def test_pass0_applicability_boundary_matches_governance_matrix():
@@ -172,19 +195,23 @@ def test_pass0_applicability_boundary_matches_governance_matrix():
     agents_text = read("AGENTS.md")
     responsibilities_text = read("docs/reference/skill_responsibilities.md")
 
+    # AGENTS.md は適用範囲の表を持たず、各スキルと責務解説へ委ねる。
+    assert "Pass 0を適用する範囲" in agents_text
+    assert "`docs/reference/skill_responsibilities.md`" in agents_text
+
     # Mandatory contracts
-    for doc in (pass0_text, agents_text, responsibilities_text):
+    for doc in (pass0_text, responsibilities_text):
         assert "vcd-categorical-analysis" in doc
         assert "vcd-bayesian-evidence-analysis" in doc
         assert "comparative-design-analysis" in doc
 
     # Recommended contracts
-    for doc in (pass0_text, agents_text, responsibilities_text):
+    for doc in (pass0_text, responsibilities_text):
         assert "vcd-categorical-reporting" in doc
         assert "questionnaire-batch-analysis" in doc
 
     # Not required contracts
-    for doc in (pass0_text, agents_text, responsibilities_text):
+    for doc in (pass0_text, responsibilities_text):
         assert "sas-proc-freq" in doc
         assert "sas-proc-means" in doc
 

@@ -23,7 +23,7 @@
 │   ├── dirichlet_posterior.R         # 多項Dirichlet事後推論・サンプリング・条件付き確率
 │   └── serializer_v3.R               # Interface 3.0 JSON / CSV エクスポート
 ├── templates/
-│   ├── analysis.R                    # 2パス実行エントリーポイント
+│   ├── analysis.R                    # 実行エントリーポイント（--config の1回実行）
 │   └── dashboard.Rmd                 # 完全オフラインScientific Dashboard
 └── tests/                            # スキル個別ユニットテスト
 

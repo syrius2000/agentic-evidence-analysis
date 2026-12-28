@@ -102,6 +102,22 @@ def test_batches_012_013_014_manifest_integrity():
             assert actual_sha == expected_sha, f"Mismatch in {dest}"
 
 
+def test_updated_hashes_keep_original_and_reason():
+    """A manifest hash changed after archiving must keep the original hash and say why."""
+    updated = []
+    for manifest_path in sorted(ARCHIVES_ROOT.glob("*/archive_manifest.json")):
+        data = json.loads(manifest_path.read_text(encoding="utf-8"))
+        for key in ("items", "sources", "files"):
+            for entry in data.get(key, []):
+                if isinstance(entry, dict) and "original_sha256" in entry:
+                    updated.append(entry)
+
+    assert updated, "No updated hashes found"
+    for entry in updated:
+        assert entry["original_sha256"] != entry["sha256"]
+        assert entry["sha256_updated_at"] and entry["sha256_update_reason"]
+
+
 if __name__ == "__main__":
     test_batch_002_manifest_integrity()
     print("[PASS] test_batch_002_manifest_integrity")
@@ -113,4 +129,6 @@ if __name__ == "__main__":
     print("[PASS] test_batch_007_manifest_integrity")
     test_batches_012_013_014_manifest_integrity()
     print("[PASS] test_batches_012_013_014_manifest_integrity")
+    test_updated_hashes_keep_original_and_reason()
+    print("[PASS] test_updated_hashes_keep_original_and_reason")
     print("All archive manifest integrity tests passed!")
