@@ -8,6 +8,7 @@ if (!file.exists(file.path(root, ".agents")) && identical(basename(root), "tests
 setwd(root)
 source(".agents/shared/pass0_contract.R")
 source(".agents/skills/vcd-categorical-analysis/R/validate_input.R")
+source("tests/helpers/helpers_two_way_canonical_run.R")
 
 vars <- c("Treatment", "Outcome")
 valid <- data.frame(
@@ -55,36 +56,7 @@ test_that("既存の度数エラーは、欠測より先に同じコードで止
 out_base <- file.path(root, "evidence_runs", "vcd_categorical", basename(tempfile("missing_levels_")))
 dir.create(out_base, recursive = TRUE)
 tryCatch({
-  # Pass 0 の来歴を付けて、確定設定から analysis.R を実行する
-  run_canonical <- function(id, lines, freq = "Freq", input_mode = "aggregated") {
-    input <- file.path(out_base, paste0(id, ".csv"))
-    writeLines(lines, input)
-    config_sha <- compute_canonical_config_sha256(
-      vars = vars, freq = freq, input_mode = input_mode, prior_alpha = 0.5, practical_delta = NULL
-    )
-    inspection <- file.path(out_base, paste0(id, "_inspection.json"))
-    write_json(list(
-      contract_version = "1.0", inspection_status = "ready", input_sha256 = pass0_sha256_file(input),
-      candidate_variables = vars, detected_freq = freq, approved_config = list(canonical_config_sha256 = config_sha)
-    ), inspection, auto_unbox = TRUE)
-    config <- list(input = input, vars = vars, freq = freq, input_mode = input_mode, pass0_provenance = list(
-      contract_version = "1.0", inspection_results = inspection,
-      inspection_results_sha256 = pass0_sha256_file(inspection), input_sha256 = pass0_sha256_file(input),
-      finalized_at_jst = "2026-12-29 08:00", target_skill = "vcd-categorical-analysis",
-      canonical_config_sha256 = config_sha
-    ))
-    config_path <- file.path(out_base, paste0(id, "_config.json"))
-    write_json(config, config_path, auto_unbox = TRUE)
-    out <- file.path(out_base, id)
-    text <- suppressWarnings(system2("Rscript", shQuote(c(
-      ".agents/skills/vcd-categorical-analysis/templates/analysis.R", "--config", config_path, "--out", out
-    )), stdout = TRUE, stderr = TRUE))
-    status <- attr(text, "status")
-    list(
-      status = if (is.null(status)) 0L else status, text = paste(text, collapse = "\n"),
-      run = grep("^run_", list.files(out), value = TRUE), out = out
-    )
-  }
+  run_canonical <- function(id, lines) run_two_way_canonical(out_base, id, lines, vars)
   csv <- c("Treatment,Outcome,Freq,Note", "Drug,Yes,50,", "", "Drug,No,30,NA", "NA,Yes,20,", "Placebo,,60,", "Placebo,Yes,20,", "Placebo,No,60,")
 
   test_that("analysis.R は計算結果を作らず、失敗の記録に理由と実際の行番号を残す", {

@@ -3,7 +3,7 @@
 ## 入力受入境界と事前検証（Pass 0/入力ゲート）
 
 1. **次元数（Arity）**: 厳密に2（ $I \ge 2, J \ge 2$）。3次元以上の入力は即時フェイルファスト停止（`INVALID_INPUT_ARITY`）し、3次元正本スキル `vcd-bayesian-evidence-analysis` へ委譲案内を出力する。
-2. **度数契約**: 総度数 $N = \sum n_{ij} > 0$、有限非負整数（整数の度数データのみ許容）。欠測、負値、非整数重み度数、無限大は即時停止（`INVALID_FREQUENCY_VALUES`）。
+2. **度数契約**: 総度数 $N = \sum n_{ij} > 0$、有限非負整数（整数の度数データのみ許容）。欠測と無限大は`NON_FINITE_COUNTS`、負値は`NEGATIVE_COUNT_DETECTED`、非整数重み度数は`NON_INTEGER_COUNTS`、総度数0は`ZERO_TOTAL_COUNT`で即時停止する。
 3. **分析変数の欠測**: 分析変数に空欄またはNAの行があれば、黙って除いたり名前のない水準にしたりせず、列名とCSVの行番号を示して即時停止する（`MISSING_VARIABLE_VALUES`）。欠測を1つの水準として分析するときは、入力側で「不明」などの水準名を付ける。分析に使わない列の欠測は問わない。
 4. **構造的ゼロ（発生不能セル）の入力禁止**: 本エンジンは完全2次元名義分割表専用である。構造的ゼロ（不完全分割表・準独立モデル）が指定された場合は即時フェイルファスト停止（`STRUCTURAL_ZERO_NOT_SUPPORTED`）し、専用解析を案内する。観測度数0はすべてサンプリングゼロとして一貫して扱い、Quarantine（`ZERO_OBSERVED`）に分類する。
 5. **その他入力検証例外**: 形式に合致しない予期せぬ入力検証エラーは `INPUT_VALIDATION_FAILED` として `run_meta.json` にフェイルファスト記録する。

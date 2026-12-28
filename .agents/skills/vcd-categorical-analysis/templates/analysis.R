@@ -67,7 +67,7 @@ record_run_failure <- function(target_dir, error_code, message, is_root = FALSE,
           phase = "gateway",
           run_id = NULL,
           analysis_signature = NULL,
-          timestamp_jst = format(Sys.time(), "%Y-%m-%dT%H:%M:%S+09:00")
+          timestamp_jst = format(Sys.time(), "%Y-%m-%dT%H:%M:%S+09:00", tz = "Asia/Tokyo")
         )
         tryCatch(
           writeLines(jsonlite::toJSON(payload, auto_unbox = TRUE, pretty = TRUE, null = "null"), state_file),
