@@ -4,7 +4,7 @@
 > **この文書は過去の分析ログおよび旧ダッシュボード出力を照合するための履歴保守資料です。**
 >
 > 以下の本文に記載されている `Evidence Score = r² − k \log(N)` による正負の合否判定、EBIC の粗い近似、および固定的な効果量閾値は、大標本シミュレーション実験において破綻が実証された旧方式です。
-> 現行の推論本体は、9 階層対数線形モデル、総度数 $N$ 基準の明示式 BIC（$\mathrm{BIC}_{\mathrm{explicit}} = -2\ln L + p\ln N$）、新 4 軸セル診断フレームワーク（Effect, Evidence, Influence, Stability）、大標本 Dual-Filter 原則（$N > 2,000$）、および多項 Dirichlet 事後推論に完全に移行しています。
+> 現行の推論本体は、9 階層対数線形モデル、総度数 $N$ 基準の明示式 BIC（ $\mathrm{BIC}_{\mathrm{explicit}} = -2\ln L + p\ln N$）、新 4 軸セル診断フレームワーク（Effect, Evidence, Influence, Stability）、大標本 Dual-Filter 原則（ $N > 2,000$）、および多項 Dirichlet 事後推論に完全に移行しています。
 > 新規分析・仕様設計においては、必ず [現行スキル (SKILL.md)](../SKILL.md) および [3次元分析契約 (three_way_contract.md)](three_way_contract.md) に従ってください。
 
 ---
@@ -39,7 +39,9 @@ metadata:
 
 ### Evidence Score
 
-$$\mathrm{Evidence\;Score}_{ijk} = r_{ijk}^2 - k \cdot \log(N)$$
+```math
+\mathrm{Evidence\;Score}_{ijk} = r_{ijk}^2 - k \cdot \log(N)
+```
 
 - $r_{ijk}$: **独立** Poisson GLM（主効果のみ）に基づくセル $(i,j,k)$ の標準化ピアソン残差
 - $k \cdot \log(N)$: 多段階閾値（CLI の `--threshold_k`、JSON の `thresholds.threshold_k` と `core.log_n`）
@@ -49,13 +51,13 @@ $$\mathrm{Evidence\;Score}_{ijk} = r_{ijk}^2 - k \cdot \log(N)$$
 
 $$\log \mathrm{BF}_{10} \approx \tfrac{1}{2}\bigl(\mathrm{EBIC}_{\mathrm{indep}} - \mathrm{EBIC}_{\mathrm{sat}}\bigr)$$
 
-- $\mathrm{EBIC}_{\mathrm{indep}}$: **主効果のみ**の Poisson（独立構造）、$\mathrm{EBIC}_{\mathrm{sat}}$: **セルごとに別期待値**の飽和 Poisson
-- Jeffreys の目安: $\mathrm{BF}_{10} > 100$ 決定的、$> 10$ 強い、$> 3$ 中程度
+- $\mathrm{EBIC}_{\mathrm{indep}}$: **主効果のみ**の Poisson（独立構造）、 $\mathrm{EBIC}_{\mathrm{sat}}$: **セルごとに別期待値**の飽和 Poisson
+- Jeffreys の目安: $\mathrm{BF}_{10} > 100$ 決定的、 $> 10$ 強い、 $> 3$ 中程度
 - $\mathrm{BF}_{10} = \infty$ に近い極大値: 独立モデルでは到底説明しきれない強い逸脱（飽和側が圧倒的に有利）
 
-### BIC ペナルティの類比（$M_0$ / $M_1$）
+### BIC ペナルティの類比（ $M_0$ / $M_1$）
 
-ダッシュボードでは、**「主効果に対し、ある1セルだけ余分なパラメータを1つ足すと BIC のペナルティが $\log(N)$ だけ増える」**という直観を、連続反応の加法モデル（$y_{ijk}=\mu+\alpha_i+\beta_j+\gamma_k+\varepsilon$ と、1セルだけ $\delta$ を付ける $M_1$）で **類比**として示しています。これは **ペナルティ項の読み**用であり、セル度数 $n_{ijk}$ の Poisson 期待値の式そのものではありません。$\mathrm{BF}_{10}$ の比較は **独立 Poisson vs 飽和 Poisson** です。
+ダッシュボードでは、**「主効果に対し、ある1セルだけ余分なパラメータを1つ足すと BIC のペナルティが $\log(N)$ だけ増える」**という直観を、連続反応の加法モデル（ $y_{ijk}=\mu+\alpha_i+\beta_j+\gamma_k+\varepsilon$ と、1セルだけ $\delta$ を付ける $M_1$）で **類比**として示しています。これは **ペナルティ項の読み**用であり、セル度数 $n_{ijk}$ の Poisson 期待値の式そのものではありません。 $\mathrm{BF}_{10}$ の比較は **独立 Poisson vs 飽和 Poisson** です。
 
 ## 前提条件
 
@@ -157,7 +159,7 @@ Pass 1 が生成した `evidence_results.json` を読み込み、以下の **日
 #### 節2: エビデンス・スコアによる「真の関連」の抽出
 
 - **重要: 見出しには必ず `####` (H4) を使用してください。**
-- Evidence Score の定義を数式で示す: $\mathrm{Evidence\;Score} = r^2 - k \cdot \log(N)$（JSON の `thresholds.threshold_k` と `core.log_n` を明示）
+- Evidence Score の定義を数式で示す: $\mathrm{Evidence\ Score} = r^2 - k \cdot \log(N)$（JSON の `thresholds.threshold_k` と `core.log_n` を明示）
 - `thresholds.level1/level2/level3` の値と意味（強度レベル）を説明
 - 正値セル数 / 全セル数を集計して記載
 - 大標本でのP値の限界（type I error inflation）に言及

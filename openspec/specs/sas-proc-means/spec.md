@@ -22,12 +22,12 @@ SAS PROC MEANS の明示された集計規則、CLASS群化、欠損処理、FRE
 
 ### Requirement: 分散定義（VARDEF）と基本要約統計量
 
-システムは、N、NMISS、SUM、SUMWGT（$W$）、MEAN（$\bar{x}$）、MIN、MAX、RANGE、CSS、USS、VAR、STD、CV を計算しなければならない（MUST）。分散の分母 $d$ を決定する4つの VARDEF（DF: $n-1$、N: $n$、WDF: $W-1$、WEIGHT: $W$）を厳密に区別して計算しなければならない（MUST）。平均標準誤差 STDERR（$STD/\sqrt{W}$）および平均 $t$ 信頼区間（LCLM/UCLM）は VARDEF=DF の場合のみ算出し、他の VARDEF では未定義（null）としなければならない（MUST）。
+システムは、N、NMISS、SUM、SUMWGT（ $W$）、MEAN（ $\bar{x}$）、MIN、MAX、RANGE、CSS、USS、VAR、STD、CV を計算しなければならない（MUST）。分散の分母 $d$ を決定する4つの VARDEF（DF: $n-1$、N: $n$、WDF: $W-1$、WEIGHT: $W$）を厳密に区別して計算しなければならない（MUST）。平均標準誤差 STDERR（ $STD/\sqrt{W}$）および平均 $t$ 信頼区間（LCLM/UCLM）は VARDEF=DF の場合のみ算出し、他の VARDEF では未定義（null）としなければならない（MUST）。
 
 #### Scenario: VARDEFの4分岐計算
 
 - **WHEN** 同一のデータセットに対して VARDEF に DF, N, WDF, WEIGHT をそれぞれ指定する
-- **THEN** それぞれの分母 $d$（$n-1, n, W-1, W$）に従って VAR および STD を正しく算出する
+- **THEN** それぞれの分母 $d$（ $n-1, n, W-1, W$）に従って VAR および STD を正しく算出する
 
 #### Scenario: VARDEF=DF 以外のSTDERR要求
 
@@ -45,7 +45,7 @@ SAS PROC MEANS の明示された集計規則、CLASS群化、欠損処理、FRE
 
 #### Scenario: WEIGHT未指定時の歪度・尖度算出
 
-- **WHEN** `weight_variable` が未指定で有効観測数が十分（$n \ge 4$）である
+- **WHEN** `weight_variable` が未指定で有効観測数が十分（ $n \ge 4$）である
 - **THEN** 指定された VARDEF（DFまたはN）に従って SAS定義通りの歪度および超過尖度を出力する
 
 ### Requirement: 分位数（QNTLDEF 1〜5）の計算

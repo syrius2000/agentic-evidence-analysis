@@ -41,16 +41,16 @@
 #### Scenario: 反復中観測ゼロを含む適格セルの順位付け
 
 - **WHEN** 反復 $b$ において適格セル $i \in \mathcal{C}_{\mathrm{reg}}$ の観測度数が $O_i^{(b)} = 0$ となったとき
-- **THEN** $|\log(0.5 / \widehat{E}_i^{(b)})|$ により有限値として評価指標が算出され、$\mathcal{C}_{\mathrm{reg}}$ 内の他セルと降順順位付けが行われること
+- **THEN** $|\log(0.5 / \widehat{E}_i^{(b)})|$ により有限値として評価指標が算出され、 $\mathcal{C}_{\mathrm{reg}}$ 内の他セルと降順順位付けが行われること
 
 #### Scenario: 条件付き順位選択頻度とMCSEの出力
 
 - **WHEN** 有効反復 $B_{\mathrm{valid}}$ の計算が完了したとき
-- **THEN** 各適格セルについて Top-$K$ 選択頻度 $\widehat{\pi}_i^{(K)}$ の `estimate` と $\mathrm{MCSE} = \sqrt{\frac{\hat{\pi}(1-\hat{\pi})}{B_{\mathrm{valid}}}}$ が対で出力され、分母として `eligible_cell_count` および `quarantined_cell_count` が明記されること
+- **THEN** 各適格セルについて Top-*K* 選択頻度 $\widehat{\pi}_i^{(K)}$ の `estimate` と $\mathrm{MCSE} = \sqrt{\frac{\hat{\pi}(1-\hat{\pi})}{B_{\mathrm{valid}}}}$ が対で出力され、分母として `eligible_cell_count` および `quarantined_cell_count` が明記されること
 
 ### Requirement: 正準セル順序の固定と衝突のないセルID
 
-システムは、`vars` 順および `factor_levels_order` の直積順に基づいて `canonical_cell_index`（1から始まる連番）およびキー付き構造化 `cell_id`（例: `Dept=A/Gender=Female/Admit=Admitted`）を生成し、全反復の決定論的タイブレーク（セルインデックス昇順）および結果出力順序に一貫して用いなければならない（SHALL）。入力行の並び順や表示用ソート（$|\log(O/E)|$ 降順）によって順位やタイ判定が変化してはならない。
+システムは、`vars` 順および `factor_levels_order` の直積順に基づいて `canonical_cell_index`（1から始まる連番）およびキー付き構造化 `cell_id`（例: `Dept=A/Gender=Female/Admit=Admitted`）を生成し、全反復の決定論的タイブレーク（セルインデックス昇順）および結果出力順序に一貫して用いなければならない（SHALL）。入力行の並び順や表示用ソート（ $|\log(O/E)|$ 降順）によって順位やタイ判定が変化してはならない。
 
 #### Scenario: 入力行順および表示順に対するタイ順位不変性
 
@@ -68,12 +68,12 @@
 
 #### Scenario: 運用品質ゲートの正常通過と条件付けの明記
 
-- **WHEN** 1000 回の反復のうち有効反復が 950 回以上（$\text{valid\_rate} \ge 0.95$）であったとき
+- **WHEN** 1000 回の反復のうち有効反復が 950 回以上（ $`\text{valid\_rate} \ge 0.95`$）であったとき
 - **THEN** `status: "COMPUTED"`, `quality_gate.passed: true` として各適格セルの結果が出力され、`estimand_conditioning` に `valid_replicates_only: true` が記録されること
 
 #### Scenario: 運用品質ゲートの作動による保留
 
-- **WHEN** 疎セル多発等により有効反復が 950 回未満（$\text{valid\_rate} < 0.95$）となったとき
+- **WHEN** 疎セル多発等により有効反復が 950 回未満（ $`\text{valid\_rate} < 0.95`$）となったとき
 - **THEN** `status: "INSUFFICIENT_VALID_REPLICATES"`, `quality_gate.passed: false`, `cells: null` となり、個別セルの再現率は出力されないこと
 
 ### Requirement: 完全な後方互換性

@@ -14,17 +14,21 @@ author: Antigravity (Pair Programming Agent)
 
 ### 1.1 観測モデルと尤度
 
-比較対象の 2 群を処置群（Target）$T$ および対照群（Reference）$R$ とする。各群の被験者総数を $n_g$、イベント発現例数を $x_g$（$g \in \{T, R\}$）とする。
+比較対象の 2 群を処置群（Target） $T$ および対照群（Reference） $R$ とする。各群の被験者総数を $n_g$、イベント発現例数を $x_g$（ $g \in \lbrace T, R\rbrace$）とする。
 
 各群の観測は独立な二項分布に従うと仮定する：
-$$x_g \mid p_g \sim \mathrm{Binomial}(n_g, p_g), \quad x_g \in \{0, 1, \dots, n_g\}$$
+```math
+x_g \mid p_g \sim \mathrm{Binomial}(n_g, p_g), \quad x_g \in \{0, 1, \dots, n_g\}
+```
 
 観測尤度は以下で与えられる：
-$$L(p_T, p_R \mid x_T, n_T, x_R, n_R) = \prod_{g \in \{T, R\}} \binom{n_g}{x_g} p_g^{x_g} (1 - p_g)^{n_g - x_g}$$
+```math
+L(p_T, p_R \mid x_T, n_T, x_R, n_R) = \prod_{g \in \{T, R\}} \binom{n_g}{x_g} p_g^{x_g} (1 - p_g)^{n_g - x_g}
+```
 
 > [!IMPORTANT]
 > **非整数カウント投入の禁止（厳密整数契約: `NON_INTEGER_COUNT`）**:
-> 本モデルは厳密な二項尤度に基づく。丸めフォールバック（rounding）を行わず、厳密な整数値（$x = \lfloor x \rfloor$）のみを受け入れる。微小な浮動小数点差分（$5 + 10^{-9}$ 等）や IPTW 等の加重擬似度数（pseudo-counts）が渡された場合は即座に停止（`NON_INTEGER_COUNT`）する。加重データには `comparative-design-analysis`（IPTW 推論エンジン）を使用しなければならない。
+> 本モデルは厳密な二項尤度に基づく。丸めフォールバック（rounding）を行わず、厳密な整数値（ $x = \lfloor x \rfloor$）のみを受け入れる。微小な浮動小数点差分（ $5 + 10^{-9}$ 等）や IPTW 等の加重擬似度数（pseudo-counts）が渡された場合は即座に停止（`NON_INTEGER_COUNT`）する。加重データには `comparative-design-analysis`（IPTW 推論エンジン）を使用しなければならない。
 
 ### 1.2 主事前分布：Jeffreys 非情報事前分布
 
@@ -36,7 +40,9 @@ $$p_g \sim \mathrm{Beta}\left(\frac{1}{2}, \frac{1}{2}\right)$$
 ### 1.3 共役事後分布と標本化
 
 Beta 事前分布と二項尤度の共役性（Conjugacy）により、各群の事後分布は閉形式の Beta 分布となる：
-$$p_g \mid x_g, n_g \sim \mathrm{Beta}\left(x_g + \frac{1}{2}, \; n_g - x_g + \frac{1}{2}\right)$$
+```math
+p_g \mid x_g, n_g \sim \mathrm{Beta}\left(x_g + \frac{1}{2}, \; n_g - x_g + \frac{1}{2}\right)
+```
 
 事後ドロー（Posterior Draws）は、各群独立に $S$ 回（既定: $S = 4,000$）生成される：
 $$p_T^{(s)} \sim \mathrm{Beta}(x_T + 0.5, n_T - x_T + 0.5), \quad p_R^{(s)} \sim \mathrm{Beta}(x_R + 0.5, n_R - x_R + 0.5), \quad s = 1, \dots, S$$
@@ -45,14 +51,14 @@ $$p_T^{(s)} \sim \mathrm{Beta}(x_T + 0.5, n_T - x_T + 0.5), \quad p_R^{(s)} \sim
 
 事前の影響を点検するため、一様事前分布 $\mathrm{Beta}(1, 1)$（Laplace 事前）に対する感度分析をサポートする（`prior_sensitivity.mode ∈ {zero_cell, off, explicit}`）。
 
-- 既定の `zero_cell` モードでは、いずれかの群でイベントゼロ（$x_T = 0$ または $x_R = 0$）が発生した境界条件（`x_T == 0L || x_R == 0L`）において自動的に感度差を診断する（all-event $x_g = n_g$ は対象外）。
+- 既定の `zero_cell` モードでは、いずれかの群でイベントゼロ（ $x_T = 0$ または $x_R = 0$）が発生した境界条件（`x_T == 0L || x_R == 0L`）において自動的に感度差を診断する（all-event $x_g = n_g$ は対象外）。
 
 ### 1.5 多項 Dirichlet との峻別
 
 | 特性 | 独立 Beta-Binomial（本推論） | 多項 Dirichlet（分割表推論） |
 | :--- | :--- | :--- |
 | **データ構造** | 各群の分母 $n_T, n_R$ が固定された独立 2 群 | 全体総数 $N$ が固定された分割表（同時度数） |
-| **パラメータ** | $(p_T, p_R) \in [0, 1]^2$（独立パラメータ） | $\mathbf{\pi} \in \Delta^{K-1}$（$\sum \pi_k = 1$ の単体上制約） |
+| **パラメータ** | $(p_T, p_R) \in [0, 1]^2$（独立パラメータ） | $\mathbf{\pi} \in \Delta^{K-1}$（ $\sum \pi_k = 1$ の単体上制約） |
 | **適用場面** | コホート比較、臨床試験 2 群、安全性 PT 比較 | 2元・3元クロス集計表、全体連関構造探索 |
 
 ---
@@ -71,12 +77,16 @@ $$p_T^{(s)} \sim \mathrm{Beta}(x_T + 0.5, n_T - x_T + 0.5), \quad p_R^{(s)} \sim
    $$\mathrm{E100} = 100 \times \mathrm{RD}$$
    ※ RD の線形変換（自然単位への変換）であり、RD 点推定値から一意に派生する。
 4. **絶対リスク差の逆数（Reciprocal Absolute RD）**:
-   $$\mathrm{reciprocal\_absolute\_rd} = \frac{1}{|\mathrm{RD}|}$$
-   ※ **二次解釈指標**。RD 点推定値の逆数であり、ドローの逆数要約（$\frac{1}{S}\sum \frac{1}{|\mathrm{RD}^{(s)}|}$）ではない（特異点発散防止）。
+   ```math
+   \mathrm{reciprocal\_absolute\_rd} = \frac{1}{|\mathrm{RD}|}
+   ```
+   ※ **二次解釈指標**。RD 点推定値の逆数であり、ドローの逆数要約（ $\frac{1}{S}\sum \frac{1}{|\mathrm{RD}^{(s)}|}$）ではない（特異点発散防止）。
 5. **方向支持指標（Direction Support）**:
    $$P(\mathrm{RD} > 0) = \frac{1}{S} \sum_{s=1}^S \mathbb{I}(\mathrm{RD}^{(s)} > 0)$$
 6. **不確実性区間（95% 等裾信用区間: ETI）**:
-   $$\mathrm{ETI}_{95\%} = \left[ q_{0.025}(\mathrm{RD}), \; q_{0.975}(\mathrm{RD}) \right]$$
+   ```math
+   \mathrm{ETI}_{95\%} = \left[ q_{0.025}(\mathrm{RD}), \; q_{0.975}(\mathrm{RD}) \right]
+   ```
 
 ### 2.2 推論セマンティクスと点推定ソース契約
 
@@ -92,7 +102,7 @@ $$p_T^{(s)} \sim \mathrm{Beta}(x_T + 0.5, n_T - x_T + 0.5), \quad p_R^{(s)} \sim
 
 ## 3. reciprocal RD（逆数）状態機械
 
-絶対リスク差の逆数 $1/|\mathrm{RD}|$（NNT / NNH 類似指標）は、$RD \to 0$ において特異点（発散）を持つため、以下の**決定論的状態機械（Finite State Machine）**により挙動を確定する：
+絶対リスク差の逆数 $1/|\mathrm{RD}|$（NNT / NNH 類似指標）は、 $RD \to 0$ において特異点（発散）を持つため、以下の**決定論的状態機械（Finite State Machine）**により挙動を確定する：
 
 ```mermaid
 stateDiagram-v2
@@ -109,8 +119,8 @@ stateDiagram-v2
 | 状態コード (`reciprocal_status`) | 条件 | 値契約（canonical） | 表示契約・ラベル |
 | :--- | :--- | :--- | :--- |
 | `STABLE_DIRECTION` | 95% 区間が 0 を跨がず、点と同符号 | `reciprocal_absolute_rd = 1/&#124;RD&#124;`（有限） | **Safety**: `target_excess` $\to$ **NNH-like**、`reference_excess` $\to$ **NNT-like**<br>**非 Safety**: 単純に `1/&#124;RD&#124;` を表示 |
-| `SIGN_AMBIGUOUS` | 95% 区間が 0 を跨ぐ（$L \le 0 \le U$） | 有限非ゼロ点なら `reciprocal_absolute_rd` を**保持**（status と値は独立） | 方向ラベルを抑制、`— (SIGN_AMBIGUOUS)` 表示 |
-| `RD_NEAR_ZERO` | 点推定値が数値的ゼロ（$&#124;\mathrm{RD}&#124; \le \sqrt{\epsilon_{\mathrm{mach}}}$） | `reciprocal_absolute_rd = null`、`reciprocal_direction = "none"` | `— (RD_NEAR_ZERO)` |
+| `SIGN_AMBIGUOUS` | 95% 区間が 0 を跨ぐ（ $L \le 0 \le U$） | 有限非ゼロ点なら `reciprocal_absolute_rd` を**保持**（status と値は独立） | 方向ラベルを抑制、`— (SIGN_AMBIGUOUS)` 表示 |
+| `RD_NEAR_ZERO` | 点推定値が数値的ゼロ（ $\lvert \mathrm{RD} \rvert \le \sqrt{\epsilon_{\mathrm{mach}}}$） | `reciprocal_absolute_rd = null`、`reciprocal_direction = "none"` | `— (RD_NEAR_ZERO)` |
 | `NOT_INTERPRETABLE`（非有限） | `rd_point` / 区間のいずれかが非有限・NaN | `reciprocal_absolute_rd = null`、`reciprocal_direction = "none"` | `— (NOT_INTERPRETABLE)` |
 | `NOT_INTERPRETABLE`（病理的方向不一致） | 点と区間がともに有限かつ点が非ゼロだが、区間が 0 を跨がず点と異符号（ブートストラップ点推定がパーセンタイル区間外など） | `reciprocal_absolute_rd = 1/&#124;RD&#124;` を**保持し得る**（値 null 化はしない）。表示抑制は status 側 | `— (NOT_INTERPRETABLE)`（方向ラベル・数値表示を抑制） |
 
@@ -120,7 +130,7 @@ stateDiagram-v2
 
 ## 4. 参照群イベントゼロ時の確定契約（Zero Reference Events）
 
-対照群（参照群）のイベント発現数がゼロ（$x_R = 0$）のとき、相対リスクの理論的期待値は発散する：
+対照群（参照群）のイベント発現数がゼロ（ $x_R = 0$）のとき、相対リスクの理論的期待値は発散する：
 $$E(\mathrm{RR}) = E\left[ \frac{p_T}{p_R} \right] = \infty \quad \left( \because p_R \sim \mathrm{Beta}(0.5, n_R + 0.5) \text{ において } E[p_R^{-1}] = \infty \right)$$
 
 この数学的事実に基づき、本ツールキットは以下の挙動を確定する：
@@ -148,7 +158,7 @@ q_N &= P(-\Delta \le \mathrm{RD} \le \Delta \mid \text{data}) \quad &\text{(Prac
 q_R &= P(\mathrm{RD} < -\Delta \mid \text{data}) \quad &\text{(Reference Excess: 対照群過剰)}
 \end{aligned}$$
 
-常に $q_T + q_N + q_R = 1.0$ が成立する。最大確率領域を支配的領域（`dominant_region`）とし、$C = \max(q_T, q_N, q_R)$ とする。
+常に $q_T + q_N + q_R = 1.0$ が成立する。最大確率領域を支配的領域（`dominant_region`）とし、 $C = \max(q_T, q_N, q_R)$ とする。
 
 ### 5.2 U-Grade（Uncertainty Resolution Grade）の定義
 
@@ -195,7 +205,7 @@ q_R &= P(\mathrm{RD} < -\Delta \mid \text{data}) \quad &\text{(Reference Excess:
 1. **探索的多重性免責（Multiplicity Disclaimer）**:
    - 多数の有害事象（PT）の一括スクリーニングでは、FWER（ファミリーワイズ第1種過誤率）や FDR（偽発見率）は厳格に制御されていない。事後確率や U-Grade は探索的スクリーニングのための優先度付け指標である。
 2. **安全性データの重複排除規約（Safety SOC/PT Invariant）**:
-   - MedDRA 等の集計において、同一被験者が同一 SOC 内で複数の異なる PT を発現した場合、SOC 件数は「当該 SOC を発現した被験者数」としてユニークに集約される（Deduplicated）。したがって、$\text{SOC 件数} \le \sum \text{構成 PT 件数}$ となることが正常仕様である。
+   - MedDRA 等の集計において、同一被験者が同一 SOC 内で複数の異なる PT を発現した場合、SOC 件数は「当該 SOC を発現した被験者数」としてユニークに集約される（Deduplicated）。したがって、 $\text{SOC 件数} \le \sum \text{構成 PT 件数}$ となることが正常仕様である。
 
 ---
 

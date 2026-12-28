@@ -57,7 +57,7 @@ SAS PROC FREQ の明示された集計規則、欠損処理、カイ二乗検定
 
 ### Requirement: 分割表の独立性検定
 
-システムは、Pearsonカイ二乗検定、尤度比カイ二乗検定（$G^2 = 2\sum O \log(O/E)$）、および2×2表の連続性補正カイ二乗検定（$Q_C = \sum [\max(0, |O-E|-0.5)]^2/E$）を提供しなければならない（MUST）。
+システムは、Pearsonカイ二乗検定、尤度比カイ二乗検定（ $G^2 = 2\sum O \log(O/E)$）、および2×2表の連続性補正カイ二乗検定（ $Q_C = \sum [\max(0, |O-E|-0.5)]^2/E$）を提供しなければならない（MUST）。
 
 #### Scenario: 2×2表の連続性補正計算
 
@@ -95,7 +95,7 @@ SAS PROC FREQ の明示された集計規則、欠損処理、カイ二乗検定
 #### Scenario: 2×2表のFisher正確検定
 
 - **WHEN** 2×2表に対して `fisher.method: "exact"` が要求される
-- **THEN** 超幾何分布に基づき、観測表の確率 $P_{obs}$ 以下となる全可能表の確率の和（$\sum_{P(t) \le P_{obs}} P(t)$）として両側P値を算出する（片側2倍方式や mid-p を用いてはならない）
+- **THEN** 超幾何分布に基づき、観測表の確率 $P_{obs}$ 以下となる全可能表の確率の和（ $\sum_{P(t) \le P_{obs}} P(t)$）として両側P値を算出する（片側2倍方式や mid-p を用いてはならない）
 
 #### Scenario: 一般 $R \times C$ 表のFisher正確検定
 
@@ -105,7 +105,7 @@ SAS PROC FREQ の明示された集計規則、欠損処理、カイ二乗検定
 ### Requirement: 子プロセス監視による資源保護と状態コード
 
 システムは、Unix プラットフォーム（macOS / Linux）環境において、正確検定の実行時に子プロセス監視を行い、設定された時間上限（`timeout_sec`）、メモリ上限（`max_memory_mb`）、およびワークスペース制限（`workspace_bytes`）を超過した場合は安全に子プロセスを強制停止（SIGTERM/SIGKILL）し、プロセスハングやメインセッションのクラッシュを防止しなければならない（MUST）。Windows 環境における資源監視は対象外（Non-Goal）とする。
-また、`workspace` 引数は 2×2 表（超幾何直接計算）では不使用であり、一般 $R \times C$ 表（$R > 2$ または $C > 2$）の Exact 計算時にのみ、R の公式仕様である 4 バイト単位（$\min(\lfloor \mathrm{workspace\_bytes}/4 \rfloor, 2147483647)$）に正確に換算して適用しなければならない（MUST）。R/FEXACT 固有の作業領域不足（`WORKSPACE_EXCEEDED`、例: `"FEXACT error 40. Out of workspace."`）とプロセス全体のメモリ割当失敗（`OUT_OF_MEMORY`）は厳密に区別して記録しなければならない（MUST）。プロセス監視ポーリング外での OS OOM Killer による瞬時終了は、終了ステータス（137 / 9）等により `OUT_OF_MEMORY` と推定するが、ミリ秒未満の物理メモリ追従は保証外とする。
+また、`workspace` 引数は 2×2 表（超幾何直接計算）では不使用であり、一般 $R \times C$ 表（ $R > 2$ または $C > 2$）の Exact 計算時にのみ、R の公式仕様である 4 バイト単位（ $`\min(\lfloor \mathrm{workspace\_bytes}/4 \rfloor, 2147483647)`$）に正確に換算して適用しなければならない（MUST）。R/FEXACT 固有の作業領域不足（`WORKSPACE_EXCEEDED`、例: `"FEXACT error 40. Out of workspace."`）とプロセス全体のメモリ割当失敗（`OUT_OF_MEMORY`）は厳密に区別して記録しなければならない（MUST）。プロセス監視ポーリング外での OS OOM Killer による瞬時終了は、終了ステータス（137 / 9）等により `OUT_OF_MEMORY` と推定するが、ミリ秒未満の物理メモリ追従は保証外とする。
 
 #### Scenario: 資源制限超過時の安全停止と状態コードの厳密区別
 
@@ -124,7 +124,7 @@ SAS PROC FREQ の明示された集計規則、欠損処理、カイ二乗検定
 #### Scenario: SAS仕様Monte Carlo要約の算出とアルゴリズム記録
 
 - **WHEN** `fisher.method` が `monte_carlo`（またはフォールバック）で実行される
-- **THEN** 反復回数 $B$ と極端表数 $M$ から、点推定値 $\hat{p} = M/B$、標準誤差 $\mathrm{SE} = \sqrt{\hat{p}(1-\hat{p})/(B-1)}$、正規近似区間（$0 < M < B$）、および境界端点式（$M=0$: $(0, 1-\alpha_{MC}^{1/B})$、$M=B$: $(\alpha_{MC}^{1/B}, 1)$）を算出して出力する。R既定の $(M+1)/(B+1)$ は主値とせず、必要に応じて監査用別名列 `p_mc_plus_one` にのみ記録する。また結果JSON（`freq_results.json` 内の該当層別 `fisher` オブジェクト）に使用アルゴリズム（`mc_sampling_algorithm: "patefield"` 等）、乱数Seed、反復回数を明示記録する
+- **THEN** 反復回数 $B$ と極端表数 $M$ から、点推定値 $\hat{p} = M/B$、標準誤差 $\mathrm{SE} = \sqrt{\hat{p}(1-\hat{p})/(B-1)}$、正規近似区間（ $0 < M < B$）、および境界端点式（ $M=0$: $(0, 1-\alpha_{MC}^{1/B})$、 $M=B$: $(\alpha_{MC}^{1/B}, 1)$）を算出して出力する。R既定の $(M+1)/(B+1)$ は主値とせず、必要に応じて監査用別名列 `p_mc_plus_one` にのみ記録する。また結果JSON（`freq_results.json` 内の該当層別 `fisher` オブジェクト）に使用アルゴリズム（`mc_sampling_algorithm: "patefield"` 等）、乱数Seed、反復回数を明示記録する
 
 ### Requirement: 成果物3点セット、安定CSVキー、およびRun隔離出力
 

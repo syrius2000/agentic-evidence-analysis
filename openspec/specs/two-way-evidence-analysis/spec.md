@@ -88,7 +88,7 @@
 #### Scenario: 大標本閾値に基づく候補抽出と隔離セルの除外
 
 - **WHEN** 標本サイズ $N \ge 2000$ かつセルが非隔離（regular）である
-- **THEN** $|\log(O/E)| \ge 0.50$ かつ $T^{\rm score} \ge 3.84$ の両方を満たすセルのみを dual-filter candidate として識別し、$O=0$ または Quarantine 状態のセルは候補から除外する
+- **THEN** $|\log(O/E)| \ge 0.50$ かつ $T^{\rm score} \ge 3.84$ の両方を満たすセルのみを dual-filter candidate として識別し、 $O=0$ または Quarantine 状態のセルは候補から除外する
 
 #### Scenario: 小標本時における Dual-Filter 候補付与の抑止
 
@@ -106,7 +106,7 @@
 
 #### Scenario: 退化表・小標本時のフォールバック
 
-- **WHEN** 有効次元 $\tilde{k} \le 1$、標本サイズ極小（$N \le df + 1$）、または数値求根が不収束となる
+- **WHEN** 有効次元 $\tilde{k} \le 1$、標本サイズ極小（ $N \le df + 1$）、または数値求根が不収束となる
 - **THEN** `cramers_v_corrected_ci` を `null` とし、`quality_warnings` に理由コードを記録する
 
 ### Requirement: 多項 Dirichlet 事後推論と不確実性の定量化
@@ -203,7 +203,7 @@
 
 ### Requirement: AI Narrative とレポートの品質契約
 
-AI 考察およびレポート生成は、所定の評価順序（全体関連 $\to$ 効果量 $\to$ 証拠 $\to$ 影響度・安定性 $\to$ 事後不確実性 $\to$ 実務解釈 $\to$ 制約）を遵守し、$p$ 値単独判定や無条件の因果主張を行ってはならない（MUST）。
+AI 考察およびレポート生成は、所定の評価順序（全体関連 $\to$ 効果量 $\to$ 証拠 $\to$ 影響度・安定性 $\to$ 事後不確実性 $\to$ 実務解釈 $\to$ 制約）を遵守し、 $p$ 値単独判定や無条件の因果主張を行ってはならない（MUST）。
 
 #### Scenario: 隔離セルの解釈
 
@@ -217,7 +217,7 @@ AI 考察およびレポート生成は、所定の評価順序（全体関連 $
 #### Scenario: Cochran 条件の診断と要約
 
 - **WHEN** 独立モデル適合時の期待度数を計算する
-- **THEN** 全セルの期待度数を算出し、(1) 最小期待度数 $\min(E_{ij})$、(2) $E_{ij} < 5$ であるセルの割合、(3) Cochran 条件充足フラグ（$E_{ij} < 1$ のセルが 0 かつ $E_{ij} < 5$ のセルが 20% 以下）を診断して `expected_count_diagnostics` として記録する
+- **THEN** 全セルの期待度数を算出し、(1) 最小期待度数 $\min(E_{ij})$、(2) $E_{ij} < 5$ であるセルの割合、(3) Cochran 条件充足フラグ（ $E_{ij} < 1$ のセルが 0 かつ $E_{ij} < 5$ のセルが 20% 以下）を診断して `expected_count_diagnostics` として記録する
 
 ### Requirement: 決定論的解析署名と拡張 Provenance
 

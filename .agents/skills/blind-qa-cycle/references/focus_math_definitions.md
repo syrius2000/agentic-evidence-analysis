@@ -7,11 +7,11 @@ Use when the invite lists `math-definitions`.
 特に【数学的定義の整合性】の観点から厳格に検証してください：
 
 1. **比較エビデンス推論の数理整合性 (`docs/reference/comparative_evidence_math.md`)**:
-   - 独立 Jeffreys Beta-Binomial 事後分布（$\mathrm{Beta}(x_g+0.5, n_g-x_g+0.5)$）の定式化と非整数カウント拒絶契約（`NON_INTEGER_COUNT`）の妥当性。
+   - 独立 Jeffreys Beta-Binomial 事後分布（ $\mathrm{Beta}(x_g+0.5, n_g-x_g+0.5)$）の定式化と非整数カウント拒絶契約（`NON_INTEGER_COUNT`）の妥当性。
    - 6大対比（RD, RR, E100, reciprocal RD, 方向支持, ETI）の定義、およびベイズ事後中央値（`posterior_median`）とリサンプリング推定量（`observed_sample_estimate`）の点推定ソース契約。
-   - reciprocal RD（$1/|\mathrm{RD}|$）の決定論的状態機械（`STABLE_DIRECTION`, `SIGN_AMBIGUOUS`, `RD_NEAR_ZERO`、NNH/NNT 表記）の数学的安定性。
-   - 参照群ゼロイベント（$x_R = 0$）時の理論的無限大期待値（$E(RR) = \infty$）契約（`mean = null, mean_is_finite = false`）の正確さ。
-   - 実務領域（$q_T, q_N, q_R$）と不確実性解像度 U-Grade（U0〜U3）の数理的定義が、臨床的重症度や標本サイズと直交・分離されているか。
+   - reciprocal RD（ $1/|\mathrm{RD}|$）の決定論的状態機械（`STABLE_DIRECTION`, `SIGN_AMBIGUOUS`, `RD_NEAR_ZERO`、NNH/NNT 表記）の数学的安定性。
+   - 参照群ゼロイベント（ $x_R = 0$）時の理論的無限大期待値（ $E(RR) = \infty$）契約（`mean = null, mean_is_finite = false`）の正確さ。
+   - 実務領域（ $q_T, q_N, q_R$）と不確実性解像度 U-Grade（U0〜U3）の数理的定義が、臨床的重症度や標本サイズと直交・分離されているか。
    - 12 列ダッシュボード提示階層のデータ契約。
 
 2. **デザイン考慮型比較推論の数理整合性 (`docs/reference/design_aware_inference_math.md`)**:
