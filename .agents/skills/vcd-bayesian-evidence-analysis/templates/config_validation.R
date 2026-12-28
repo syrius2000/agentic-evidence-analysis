@@ -131,10 +131,34 @@ csv_row_lines <- function(path, n_rows) {
   if (length(lines) == n_rows) lines else seq_len(n_rows) + 1L
 }
 
-# 度数列の無効な値を、理由ごとにCSVの行番号と値を付けて返す（問題がなければ長さ0）
-find_invalid_counts <- function(values, row_lines = seq_along(values) + 1L, max_shown = 10L) {
+# 空欄、空白だけの値、NAを欠測とみなす
+is_missing_value <- function(values) {
   text <- trimws(as.character(values))
-  is_missing <- is.na(text) | text %in% c("", "NA")
+  is.na(text) | text %in% c("", "NA")
+}
+
+# 該当行を「3行目（-5）、7行目」の形で並べる。多いときは先頭だけを示し、残りは件数にする
+describe_rows <- function(rows, row_lines, detail = rep("", length(row_lines)), max_shown = 10L) {
+  shown <- utils::head(rows, max_shown)
+  where <- paste0(row_lines[shown], "行目", ifelse(nzchar(detail[shown]), paste0("（", detail[shown], "）"), ""))
+  more <- if (length(rows) > length(shown)) paste0(" ほか", length(rows) - length(shown), "行") else ""
+  paste0(paste(where, collapse = "、"), more)
+}
+
+# 分析変数に欠測がある行を、変数ごとに返す（なければ長さ0）
+find_missing_levels <- function(df, vars, row_lines = seq_len(nrow(df)) + 1L) {
+  errors <- character()
+  for (v in vars) {
+    rows <- which(is_missing_value(df[[v]]))
+    if (length(rows) > 0L) errors <- c(errors, paste0(v, ": ", describe_rows(rows, row_lines)))
+  }
+  errors
+}
+
+# 度数列の無効な値を、理由ごとにCSVの行番号と値を付けて返す（問題がなければ長さ0）
+find_invalid_counts <- function(values, row_lines = seq_along(values) + 1L) {
+  text <- trimws(as.character(values))
+  is_missing <- is_missing_value(values)
   num <- if (is.logical(values)) rep(NA_real_, length(values)) else suppressWarnings(as.numeric(values))
   ok <- !is.na(num)
   reasons <- list(
@@ -148,10 +172,7 @@ find_invalid_counts <- function(values, row_lines = seq_along(values) + 1L, max_
   for (reason in names(reasons)) {
     rows <- which(reasons[[reason]])
     if (length(rows) == 0L) next
-    shown <- utils::head(rows, max_shown)
-    where <- paste0(row_lines[shown], "行目", ifelse(is_missing[shown], "", paste0("（", text[shown], "）")))
-    more <- if (length(rows) > length(shown)) paste0(" ほか", length(rows) - length(shown), "行") else ""
-    errors <- c(errors, paste0(reason, ": ", paste(where, collapse = "、"), more))
+    errors <- c(errors, paste0(reason, ": ", describe_rows(rows, row_lines, ifelse(is_missing, "", text))))
   }
   if (length(errors) == 0L && sum(num) <= 0) errors <- "総度数が0です。"
   errors
