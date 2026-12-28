@@ -75,6 +75,8 @@ official_tests <- c(
   "tests/test_run_scope_index.R",
   "tests/test_single_pass_completed_state.R",
   "tests/test_latest_pointer_real_path.R",
+  "tests/test_reporting_summary_renderer.R",
+  "tests/test_reporting_summary_locale.R",
   "tests/test_vcd_bayesian_cli_contracts.R",
   "tests/test_vcd_bayesian_help.R",
   "tests/test_vcd_bayesian_cramers_v.R",

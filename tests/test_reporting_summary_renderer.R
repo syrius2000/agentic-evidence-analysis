@@ -30,7 +30,7 @@ put_summary(stale, "元の要約")
 writeLines("改変された要約", file.path(stale, "executive_summary.md"), useBytes = TRUE)
 stale_result <- attempt(stale)
 valid <- make_run()
-summary <- c("# 解析要約", "", "日本語の **結論** & 注意", "", "- 一", "- 二", "", "5. 五", "6. 六", "", "| 列 | 値 |", "|---|---|", "| 一 | 1 |", "", "<script>alert(1)</script>", "<img src=x onerror=alert(1)>", "[危険](javascript:alert(1))", "![外部画像](https://example.com/a.png)")
+summary <- c("# 解析要約", "", "日本語の **結論** & 注意", "", "- 一", "- 二", "", "5. 五", "6. 六", "", "| 列 | 値 | 判定 | 備考 |", "|:---|---:|:---:|---|", "| 一 | 1 | 可 | \" style=\"color:red |", "", "<script>alert(1)</script>", "<img src=x onerror=alert(1)>", "[危険](javascript:alert(1))", "![外部画像](https://example.com/a.png)")
 put_summary(valid, summary)
 valid_result <- attempt(valid)
 html_path <- file.path(valid, "dashboard.html")
@@ -41,6 +41,7 @@ doc <- xml2::read_html(html)
 preview_doc <- xml2::read_html(file.path(valid, "dashboard_preview.html"))
 ids <- xml2::xml_attr(xml2::xml_find_all(doc, "//*[@id='dashboard-title' or @id='guidance-callout' or @id='executive-summary']"), "id")
 accordion <- xml2::xml_find_first(doc, "//details[@id='executive-summary']")
+summary_cell_styles <- xml2::xml_attr(xml2::xml_find_all(accordion, ".//table//th|.//table//td"), "style")
 checks <- c(
   missing_rejected = grepl("Pass 2|narrative|要約", missing_result, ignore.case = TRUE),
   empty_rejected = grepl("空|empty", empty_result, ignore.case = TRUE),
@@ -54,6 +55,8 @@ checks <- c(
   heading = length(xml2::xml_find_all(accordion, "./summary/h2[contains(.,'エクゼクティブサマリー')]")) == 1L,
   markdown = length(xml2::xml_find_all(accordion, ".//h3|.//strong|.//ul/li|.//table")) >= 5L,
   ordered_start = length(xml2::xml_find_all(accordion, ".//ol[@start='5']")) == 1L,
+  table_alignment = identical(summary_cell_styles, rep(c(NA, "text-align:right", "text-align:center", NA), 2L)),
+  table_attributes_fixed = identical(unique(unlist(lapply(xml2::xml_find_all(accordion, ".//table//*"), function(n) names(xml2::xml_attrs(n))))), "style"),
   guidance_unchanged = identical(as.character(xml2::xml_find_first(doc, "//*[@id='guidance-callout']")), as.character(xml2::xml_find_first(preview_doc, "//*[@id='guidance-callout']"))),
   no_active_content = length(xml2::xml_find_all(accordion, ".//script|.//img|.//a[@href]|.//*[@onclick or @onerror]")) == 0L,
   skill = grepl("vcd-categorical-reporting", html, fixed = TRUE),
