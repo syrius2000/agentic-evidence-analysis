@@ -70,7 +70,7 @@ assert_true(
   identical(fr$schema_version, "frozen-reference-range-v1"),
   "Default frozen range loads"
 )
-assert_true(identical(fr$range_version, "1.0.0"), "Default range_version is 1.0.0")
+assert_true(identical(fr$range_version, "2.0.0"), "Default range_version is 2.0.0")
 assert_true(
   identical(fr$feature_schema_version, EVIDENCE_FEATURE_SCHEMA_VERSION),
   "Frozen range binds feature_schema_version"
@@ -275,6 +275,66 @@ assert_true(
   identical(skip_n$keys_used, "rd_estimate"),
   "Null numeric features are skipped; remaining keys used"
 )
+
+cat("=== D2 / D3 / D5 Range 2.0.0 and reproducibility of range 1.0.0 ===\n")
+range_v1 <- load_frozen_reference_range(file.path("schemas", "fixtures", "frozen_reference_range_default_v1.json"))
+as_v1 <- function(f) {
+  f$feature_schema_version <- "1.0.0"
+  f
+}
+small <- extract_evidence_features(run_independent_beta_binomial(20, 200, 10, 200, seed = 1L, primary_delta = 0.05)$evidence)
+large <- extract_evidence_features(run_independent_beta_binomial(200, 2000, 100, 2000, seed = 1L, primary_delta = 0.05)$evidence)
+old_d <- gower_pairwise_distance(as_v1(small), as_v1(large), range_v1)
+flat_s <- flatten_evidence_feature_values(small)$values
+flat_l <- flatten_evidence_feature_values(large)$values
+hand <- vapply(names(range_v1$features), function(k) {
+  spec <- range_v1$features[[k]]
+  if (identical(spec$type, "numeric")) {
+    min(1, abs(flat_s[[k]] - flat_l[[k]]) / (spec$max - spec$min))
+  } else {
+    as.numeric(!identical(as.character(flat_s[[k]]), as.character(flat_l[[k]])))
+  }
+}, numeric(1))
+assert_true(
+  length(old_d$keys_used) == 13L && isTRUE(all.equal(old_d$distance, mean(hand))),
+  "Range 1.0.0 with 1.0.0 features reproduces the 13-key linear distance"
+)
+new_d <- gower_pairwise_distance(small, large, fr)
+assert_true(
+  setequal(new_d$keys_used, unlist(fr$distance_keys)) && length(new_d$keys_used) == 9L,
+  "Range 2.0.0 uses its nine distance_keys"
+)
+assert_true(
+  length(intersect(new_d$keys_used, c("resolution_grade", "rr_mean_is_finite", "practical_neutral", "quarantine_flag_count"))) == 0L,
+  "Redundant and never-emitted features stay out of the default distance"
+)
+assert_true(
+  isTRUE(all.equal(unname(new_d$contributions[c("target_n", "reference_n")]), c(1 / 6, 1 / 6))),
+  "A tenfold sample-size difference contributes 1/6 on the log10 scale"
+)
+grade_only <- small
+grade_only$core$resolution_grade <- setdiff(c("U0", "U3"), small$core$resolution_grade)[1L]
+assert_true(
+  gower_pairwise_distance(small, grade_only, fr)$distance == 0 &&
+    isTRUE(all.equal(gower_pairwise_distance(small, grade_only, fr, keys = "resolution_grade")$distance, 1)),
+  "resolution_grade affects the distance only when requested via keys"
+)
+tiny_n <- small
+tiny_n$core$target_n <- 0
+tiny_res <- gower_pairwise_distance(small, tiny_n, fr, keys = "target_n")
+assert_true(
+  is.finite(tiny_res$distance) && "GOWER_REFERENCE_RANGE_EXCEEDED" %in% tiny_res$warnings,
+  "Sample size below the log10 floor stays finite and is reported"
+)
+bad_transform <- fr
+bad_transform$features$target_n$transform <- "sqrt"
+assert_error_code(assert_frozen_reference_range(bad_transform), "INVALID_FROZEN_REFERENCE_RANGE", "Unknown transform rejected")
+bad_floor <- fr
+bad_floor$features$target_n$min <- 0
+assert_error_code(assert_frozen_reference_range(bad_floor), "INVALID_FROZEN_REFERENCE_RANGE", "log10 feature needs min > 0")
+bad_dk <- fr
+bad_dk$distance_keys <- c(fr$distance_keys, "no_such_feature")
+assert_error_code(assert_frozen_reference_range(bad_dk), "FROZEN_RANGE_MISSING_FEATURE", "distance_keys must be defined in features")
 
 cat(sprintf("\nTest Summary: %d Passed, %d Failed\n", test_pass, test_fail))
 if (test_fail > 0L) quit(status = 1L)

@@ -1,7 +1,7 @@
 # 決定監査の統計数理（Evidence-Decision Audit Math）
 
 created: 2026-12-28 20:45 (JST)
-update: 2026-12-28 22:55 (JST)
+update: 2026-12-28 23:20 (JST)
 author: Claude (Claude Code)
 依拠仕様: `openspec/specs/evidence-decision-consistency`
 主スキル: `evidence-decision-review`
@@ -36,23 +36,23 @@ author: Claude (Claude Code)
 
 ### 2.1 `core` と `delta_dependent`
 
-特徴量は、常に使う `core` 9 キーと、実務閾値 $\Delta$（`primary_delta`）があるときだけ使う `delta_dependent` 4 キーに分かれる。 $R_j$ は既定の凍結範囲 `schemas/fixtures/frozen_reference_range_default_v1.json`（`range_version = 1.0.0`）の幅である。
+特徴量は、常に使う `core` 9 キーと、実務閾値 $\Delta$（`primary_delta`）があるときだけ使う `delta_dependent` 4 キーに分かれる。 $R_j$ は既定の凍結範囲 `schemas/fixtures/frozen_reference_range_default_v2.json`（`range_version = 2.0.0`）の幅である。「距離」の列は、この範囲の `distance_keys` に入り、既定の距離に使われるかを示す。
 
-| 区分 | キー | 定義 | 型 | $R_j$ |
-| :--- | :--- | :--- | :--- | ---: |
-| core | `rd_estimate` | RD の点推定 | numeric | 2 |
-| core | `rd_interval_width` | RD 区間の上限 − 下限 | numeric | 2 |
-| core | `direction_support` | 事後 $P(\mathrm{RD}>0)$ またはブートストラップ支持比率 | numeric | 1 |
-| core | `resolution_grade` | U-Grade（`U0`〜`U3`、`NONE`） | categorical | — |
-| core | `rr_mean_is_finite` | RR の平均が有限か | categorical | — |
-| core | `has_zero_reference` | 参照群ゼロの診断があるか | categorical | — |
-| core | `target_n` | 処置群の `total`（`null` 可） | numeric | $10^6$ |
-| core | `reference_n` | 参照群の `total`（`null` 可） | numeric | $10^6$ |
-| core | `quarantine_flag_count` | `diagnostics.quarantine_flags` の個数 | numeric | 100 |
-| delta | `primary_delta` | 実務閾値 $\Delta > 0$ | numeric | 1 |
-| delta | `target_excess` | $q_T = P(\mathrm{RD} > \Delta)$ | numeric | 1 |
-| delta | `practical_neutral` | $q_N = P(-\Delta \le \mathrm{RD} \le \Delta)$ | numeric | 1 |
-| delta | `reference_excess` | $q_R = P(\mathrm{RD} < -\Delta)$ | numeric | 1 |
+| 区分 | キー | 定義 | 型 | $R_j$ | 距離 |
+| :--- | :--- | :--- | :--- | ---: | :---: |
+| core | `rd_estimate` | RD の点推定 | numeric | 2 | ○ |
+| core | `rd_interval_width` | RD 区間の上限 − 下限 | numeric | 2 | ○ |
+| core | `direction_support` | 事後 $P(\mathrm{RD}>0)$ またはブートストラップ支持比率 | numeric | 1 | ○ |
+| core | `resolution_grade` | U-Grade（`U0`〜`U3`、`NONE`） | categorical | — | — |
+| core | `rr_mean_is_finite` | RR の平均が有限か | categorical | — | — |
+| core | `has_zero_reference` | 参照群ゼロの診断があるか | categorical | — | ○ |
+| core | `target_n` | 処置群の標本規模（§2.3） | numeric（ $\log_{10}$） | 6 | ○ |
+| core | `reference_n` | 参照群の標本規模（§2.3） | numeric（ $\log_{10}$） | 6 | ○ |
+| core | `quarantine_flag_count` | `diagnostics.quarantine_flags` の個数。現在これを出力する処理はなく常に 0 で、「問題なし」を意味しない | numeric | 100 | — |
+| delta | `primary_delta` | 実務閾値 $\Delta > 0$ | numeric | 1 | ○ |
+| delta | `target_excess` | $q_T = P(\mathrm{RD} > \Delta)$ | numeric | 1 | ○ |
+| delta | `practical_neutral` | $q_N = P(-\Delta \le \mathrm{RD} \le \Delta)$ | numeric | 1 | — |
+| delta | `reference_excess` | $q_R = P(\mathrm{RD} < -\Delta)$ | numeric | 1 | ○ |
 
 表中の確率は、ブートストラップ推論では反復に占める比率と読み替える。RD、U-Grade、実務領域の定義は [比較エビデンス数理](comparative_evidence_math.md) を正本とする。
 
@@ -63,7 +63,21 @@ author: Claude (Claude Code)
 - **許可キー:** 上表の 13 キー以外は距離の計算に入らない（`UNKNOWN_CLUSTERING_FEATURE_KEYS`）。
 
 > [!CAUTION]
-> `core` は「 $\Delta$ に依存しない」という意味ではない。`resolution_grade` は $\max(q_T, q_N, q_R)$ から決まるので $\Delta$ の関数である。 $\Delta$ 未設定なら `NONE` となり、U0〜U3 のどれと比べても不一致（寄与 1）になる。異なる $\Delta$ で作ったプロファイルの `core` 距離は、同じデータでも 0 とは限らない。
+> `core` は「 $\Delta$ に依存しない」という意味ではない。`resolution_grade` は $\max(q_T, q_N, q_R)$ から決まるので $\Delta$ の関数である。 $\Delta$ 未設定なら `NONE` となり、U0〜U3 のどれと比べても不一致（寄与 1）になる。範囲 2.0.0 の既定の距離には入らないが、範囲 1.0.0 や `keys` の明示で使うと、異なる $\Delta$ で作ったプロファイルの `core` 距離は、同じデータでも 0 とは限らない。
+
+### 2.3 標本規模と版
+
+`feature_schema_version = 1.1.0` では、`effective_sample_size` があればそれを、なければ `total` を標本規模とする。
+
+| 設計 | 処置群 | 参照群 |
+| :--- | :--- | :--- |
+| 独立 2 群、マッチドペア | `total` | `total` |
+| マッチドセット | セット数 $J$ | 重み $1/k_j$ の ESS、 $J^2 / \sum_j k_j^{-1}$ |
+| IPTW | 重みの ESS | 重みの ESS |
+
+ESS は Kish の $(\sum_i w_i)^2 / \sum_i w_i^2$ で、重みだけに基づく精度低下の目安である。強い交絡因子で重みが極端な場合は誤差が大きく（Shook-Sa & Hudgens 2022）、区間幅の代わりにはならない。
+
+1.0.0 では常に `total` を使い、IPTW の両群とマッチドセットの参照群は `null` だった。1.0.0 の先例は `NOT_COMPARABLE` になる。両群の値が記録されていれば `upgrade_precedent_library_to_1_1()` で版だけを付け替えられ、`null` があるものは元の `comparative-evidence-v1` から再抽出する。
 
 ---
 
@@ -80,9 +94,11 @@ $$D_{ij} = \frac{\sum_{k \in \mathcal{K}} \delta_{ijk}  d_{ijk}}{\sum_{k \in \ma
 \end{cases}$$
 
 $$d_{ijk} = \begin{cases}
-\min\left(1,\ \dfrac{\lvert x_{ik} - x_{jk} \rvert}{R_k}\right) & \text{numeric},\quad R_k = \mathrm{max}_k - \mathrm{min}_k \\
+\min\left(1,\ \dfrac{\lvert g_k(x_{ik}) - g_k(x_{jk}) \rvert}{R_k}\right) & \text{numeric},\quad R_k = g_k(\mathrm{max}_k) - g_k(\mathrm{min}_k) \\
 \mathbb{I}(x_{ik} \ne x_{jk}) & \text{categorical（論理値を含む）}
 \end{cases}$$
+
+$g_k$ は凍結範囲の `transform` で決まり、標本規模では $\log_{10}$、ほかは恒等変換である。 $\log_{10}$ の属性では、下限（1）未満の値を下限に置き換えて範囲超過の警告を残す。
 
 比較可能な属性が 1 つもなければ $D_{ij}$ は未定義で、`GOWER_NO_COMPARABLE_FEATURES` で停止する。
 
@@ -94,7 +110,7 @@ $$d_{ijk} = \begin{cases}
 | 範囲超過 | 標本範囲を使う限り生じない | 寄与を 1 で上限にし、警告を残す |
 | 二値の両方「なし」 | 存在・不在型の属性では比較対象外（ $\delta = 0$） | 対称な 2 水準として扱い、`FALSE` 同士も一致（ $\delta = 1$、 $d = 0$） |
 | 順序カテゴリ | 質的属性なら一致・不一致のみ | U-Grade を名義扱い。`U0` 対 `U1` も `U0` 対 `U3` も寄与 1 |
-| 重み | 任意に設定可能 | 全属性 1（重みの引数なし） |
+| 重み | 任意に設定可能 | 全属性 1（重みの引数なし）。重複する属性は `distance_keys` で外す |
 
 順序情報を使う拡張には Podani (1999) があるが、本実装は採用していない。
 
@@ -118,7 +134,7 @@ $$d_{ijk} = \begin{cases}
 **完備データでは $\sqrt{D}$ がユークリッド距離として表現できる。** 欠測がなければ $S = 1 - D$ は、属性ごとの類似度行列の平均である。
 
 - categorical: 一致指示行列はブロック対角の全 1 行列に並べ替えられ、半正定値。
-- numeric: $s(t) = \max(0,\ 1 - \lvert t \rvert / R)$ は三角形（テント）型の核で、正定値関数である（Pólya の判定条件）。**寄与クリップ後もこの形は保たれる**ので、範囲超過があっても半正定値性は失われない。
+- numeric: $s(t) = \max(0,\ 1 - \lvert t \rvert / R)$ は三角形（テント）型の核で、正定値関数である（Pólya の判定条件）。**寄与クリップ後もこの形は保たれる**ので、範囲超過があっても半正定値性は失われない。 $g_k$ は各事例の値を先に変換するだけなので、これも性質を変えない。
 
 半正定値行列の平均は半正定値なので $S \succeq 0$。対角が 1 なので、Gower (1971) の結果により $\sqrt{1 - S_{ij}}$ はユークリッド空間の点間距離になる。 $D$ 自体がユークリッド的とは限らない（Gower & Legendre 1986 が係数ごとの性質を整理している）。
 
@@ -135,30 +151,42 @@ $$D_{12} = \tfrac{2}{3},\quad D_{13} = \tfrac{1}{2},\quad D_{23} = 0,\qquad D_{1
 | 経路 | $\mathcal{K}$ |
 | :--- | :--- |
 | `keys` を明示 | 指定したキー。凍結範囲に定義がなければ `FROZEN_RANGE_MISSING_FEATURE` |
-| `gower_distance_matrix()`、`keys = NULL` | **全事例**の共通キー。 $\Delta$ 未設定が 1 件でもあれば、全対が `core` のみになる |
-| `retrieve_nearest_precedents()`、`keys = NULL` | **問い合わせと各先例の対ごと**の共通キー。先例によって 13 キーと 9 キーが混在しうる |
+| `gower_distance_matrix()`、`keys = NULL` | **全事例**の共通キーのうち `distance_keys` にあるもの。 $\Delta$ 未設定が 1 件でもあれば、全対が `core` のみになる |
+| `retrieve_nearest_precedents()`、`keys = NULL` | 問い合わせの `distance_keys`。 $\Delta$ があれば 9、なければ 6 キー。**キーがそろわない先例は順位に入れず**、`unscorable_cases` に `feature_keys_not_comparable` として出す |
+| 同上、範囲 1.0.0 | 問い合わせと各先例の対ごとの共通キー。13 キーと 9 キーが混在しうる（旧結果の再現用） |
 
-後者では、 $\Delta$ の有無が異なる先例の距離が、違う分母のまま同じ順位表に並ぶ。この場合は検索結果の `warnings` に `PRECEDENT_GOWER_KEYS_MIXED` が付く。そろえる必要があれば `keys` を明示する。
+キーがそろわない先例を混ぜると、違う分母の距離が同じ順位表に並ぶ。範囲 1.0.0 での混在と、標本規模の欠測で分母が変わった場合は、検索結果の `warnings` に `PRECEDENT_GOWER_KEYS_MIXED` が付く。 $\Delta$ の有無をまたいで比べたいときは、両方にあるキーを `keys` で明示する。
 
 ### 3.6 既定範囲での実効的な重み
 
 形式上の重みは等しいが、寄与の大きさは $R_k$ と型で決まる。次の 2 事例（いずれも $\Delta = 0.05$、各群 100 例、参照群ゼロなし）を考える。
 
-| 特徴量 | A | B | 寄与 |
-| :--- | ---: | ---: | ---: |
-| `rd_estimate` | 0.08 | 0.16 | 0.040 |
-| `rd_interval_width` | 0.15 | 0.18 | 0.015 |
-| `direction_support` | 0.98 | 1.00 | 0.020 |
-| `resolution_grade` | U2 | U0 | 1.000 |
-| `target_excess` | 0.78 | 0.99 | 0.210 |
-| `practical_neutral` | 0.22 | 0.01 | 0.210 |
-| 他の 7 キー | 同値 | 同値 | 0.000 |
+| 特徴量 | A | B | 範囲 2.0.0 の寄与 | 範囲 1.0.0 の寄与 |
+| :--- | ---: | ---: | ---: | ---: |
+| `rd_estimate` | 0.08 | 0.16 | 0.040 | 0.040 |
+| `rd_interval_width` | 0.15 | 0.18 | 0.015 | 0.015 |
+| `direction_support` | 0.98 | 1.00 | 0.020 | 0.020 |
+| `resolution_grade` | U2 | U0 | — | 1.000 |
+| `target_excess` | 0.78 | 0.99 | 0.210 | 0.210 |
+| `practical_neutral` | 0.22 | 0.01 | — | 0.210 |
+| 他のキー | 同値 | 同値 | 0.000 | 0.000 |
 
-$$D_{AB} = \frac{1.495}{13} = 0.115$$
+$$D_{AB}^{(2.0.0)} = \frac{0.285}{9} = 0.032, \qquad D_{AB}^{(1.0.0)} = \frac{1.495}{13} = 0.115$$
 
-- **カテゴリの不一致が支配的になりやすい。** 上の例では U-Grade だけで総寄与の約 67% を占める。1 件の不一致は 13 キーで $1/13 \approx 0.077$ に当たり、これを RD だけで生むには 2.0 の差が要る。
-- **標本サイズはほとんど効かない。** 両群とも 100 例と 10,000 例の違いでも、寄与の和は $2 \times 9900/10^6 = 0.0198$、 $D$ への影響は約 0.0015 である。
-- **同じ情報が重複して数えられる。** 事後推論（`posterior`）では `rr_mean_is_finite` と `has_zero_reference` が互いに否定の関係なので、参照群ゼロの有無だけで寄与が 2 になる（13 キーで約 0.154）。また $q_T, q_N, q_R$ は和が 1 なので、3 寄与の和は 2 分布の全変動距離の 2 倍に等しい。
+範囲 1.0.0 では、U-Grade だけで総寄与の約 67% を占めた。範囲 2.0.0 は次の 4 キーを既定の距離から外す。特徴量には残るので、表示と `keys` の明示には使える。
+
+| 外したキー | 理由 |
+| :--- | :--- |
+| `resolution_grade` | $\max(q_T, q_N, q_R)$ を区切った値で、情報が重複する。境界付近では、乱数の種の違いだけで不一致（寄与 1）になりうる |
+| `rr_mean_is_finite` | 事後推論では参照群ゼロの否定。ブートストラップでは反復回数が多いほど `FALSE` になりやすい |
+| `practical_neutral` | $q_T + q_N + q_R = 1$ から決まる |
+| `quarantine_flag_count` | 常に 0 で、分母だけを増やす |
+
+残した 2 つの領域確率について、 $\lvert \Delta q_T \rvert + \lvert \Delta q_R \rvert$ は、3 領域を順に等間隔で並べた分布間の Wasserstein-1 距離に等しい。
+
+- **標本規模は対数で効く。** 両群とも 10 倍違えば寄与の和は $2 \times 1/6$ で、9 キーなら $D$ への影響は約 0.037 である。範囲 1.0.0 では、100 例と 10,000 例の違いでも約 0.0015 だった。
+- **カテゴリの不一致はなお大きい。** 参照群ゼロの有無だけで $1/9 \approx 0.111$ になる。
+- **寄与は均等ではない。** RD の範囲が $[-1, 1]$ と広いため、実際に起きる RD の差の寄与は小さく、 $q_T$ と `direction_support` の寄与が大きくなりやすい。範囲の見直しには、実際の先例の分布が要る。
 
 > [!NOTE]
 > $D$ は確率でも検定統計量でもない。「 $D < 0.1$ なら同等」といった普遍的な閾値はなく、 $\mathcal{K}$ と `range_version` が異なる距離同士は比較できない。
@@ -189,11 +217,11 @@ $n$ 事例を個別のクラスタとして始め、最も近い 2 クラスタ�
 
 ### 4.3 補助手段：標準化 K-means
 
-`evidence_kmeans()` は numeric 特徴だけを使い、標本平均と標本標準偏差で標準化した $z_{ik} = (x_{ik} - \bar{x}_k)/s_k$ に対して群内平方和を最小化する（Hartigan & Wong 1979、既定 `nstart = 10`）。
+`evidence_kmeans()` は numeric 特徴だけを使い、標本平均と標本標準偏差で標準化した $z_{ik} = (g_k(x_{ik}) - \bar{x}_k)/s_k$（ $\bar{x}_k, s_k$ は変換後の平均と標準偏差）に対して群内平方和を最小化する（Hartigan & Wong 1979、既定 `nstart = 10`）。
 
 $$\min_{C_1, \dots, C_k} \sum_{c=1}^{k} \sum_{i \in C_c} \lVert z_i - \bar{z}_c \rVert^2$$
 
-HAC とは尺度が異なる。 $\bar{x}_k, s_k$ は標本から求めるので、事例を加えると尺度も変わる。凍結範囲は版の照合とキーの型判定に使うだけである。欠測（`KMEANS_NON_FINITE_FEATURE`）と、相異なる標準化ベクトル数を超える $k$（`KMEANS_INSUFFICIENT_DISTINCT_CASES`）は拒否する。両手法の結果の一致は独立した裏付けにはならない。同じ特徴量を使うからである。
+HAC とは尺度が異なる。 $\bar{x}_k, s_k$ は標本から求めるので、事例を加えると尺度も変わる。凍結範囲は、版の照合、既定のキーと型の判定、標本規模の変換（ $g_k$）に使い、 $R_k$ は使わない。欠測（`KMEANS_NON_FINITE_FEATURE`）と、相異なる標準化ベクトル数を超える $k$（`KMEANS_INSUFFICIENT_DISTINCT_CASES`）は拒否する。両手法の結果の一致は独立した裏付けにはならない。同じ特徴量を使うからである。
 
 ---
 
@@ -280,7 +308,8 @@ $$\mathrm{MCSE}(\hat{p}_{ij}) = \sqrt{\frac{\hat{p}_{ij}(1-\hat{p}_{ij})}{\lvert
 | :--- | :---: | :--- | :--- |
 | 3 つの版がすべて一致 | `TRUE` | `COMPARABLE` | 順位に入る |
 | 辞書版または $\Delta$ 方針版が不一致 | `FALSE` | `COMPARABLE` | 順位に**入る**。`version_mismatches` に明示 |
-| 特徴量スキーマ版が不一致 | `FALSE` | `NOT_COMPARABLE` | 距離を計算せず `unscorable_cases` へ |
+| 特徴量スキーマ版が不一致 | `FALSE` | `NOT_COMPARABLE` | 距離を計算せず `unscorable_cases` へ（`feature_schema_not_comparable`） |
+| 版は一致するが、 $\Delta$ の有無が問い合わせと違う | `TRUE` | `NOT_COMPARABLE` | 同上（`feature_keys_not_comparable`）。`keys` を明示すれば順位に入る |
 | 版不一致で `require_version_match = TRUE` | `FALSE` | `EXCLUDED` | `excluded_cases` へ |
 
 `NOT_COMPARABLE` は「遠い」ではなく「測れない」を意味する。距離 1 を代入してはならない。計算可能な先例が 1 件もなければ `PRECEDENT_NO_SCORABLE_CASES` で停止する。
@@ -352,23 +381,25 @@ $$n_{\mathrm{changes}} = \sum_{t=2}^{T} \mathbb{I}(Y_t \ne Y_{t-1})$$
 
 ## 9. 仕様・理論との差分
 
-執筆時に見つけた差分のうち、D1・D4・D7・D8 は解消した（`docs/Artifacts/plans/implementation_plan_005_1228.md` の第 1 段）。
+執筆時に見つけた 8 点は、`docs/Artifacts/plans/implementation_plan_005_1228.md` に沿って解消した。D1・D4・D7・D8 は距離を変えず、D2・D3・D5・D6 は範囲 2.0.0 と特徴量スキーマ 1.1.0 で直した。
 
-| # | 解消の方法 | 本文 |
-| :---: | :--- | :--- |
-| D1 | `proportion_ambiguous_pairs` とクラスタごとの合意度を追加し、`mean_co_clustering` は指標でないと明記 | §5.3 |
-| D4 | 方針を `ranked_candidates` の全先例に適用 | §7 |
-| D7 | 失敗率の上限を設け、結合時に使用キーと `range_version` を照合 | §5.2、§5.4 |
-| D8 | 意味論の不一致を表示する。適切な罰則の大きさに根拠がないため、距離には入れない | §6.2 |
-
-残る差分は次のとおりで、距離の版上げを伴う。
-
-| # | 種別 | 内容 | 影響 |
+| # | 内容 | 解消の方法 | 本文 |
 | :---: | :--- | :--- | :--- |
-| D2 | 仕様 | 仕様は特徴量の例に effective sample size を挙げるが、実装は `total` を使い ESS を参照しない。IPTW では両群の `total`、マッチドセットでは参照群の `total` が `null` なので、その標本情報は距離から落ちる | IPTW では標本規模の情報が距離に入らない |
-| D3 | 仕様 | `diagnostics.quarantine_flags` を出力する処理がリポジトリ内になく、`comparative-evidence-v1` のスキーマにも定義がないため、`quarantine_flag_count` は常に 0 になる | 全距離が一律に縮む（13 キーで上限 12/13） |
-| D5 | 設計 | 既定範囲では標本サイズがほぼ効かず、カテゴリ不一致と重複情報が支配的になる（§3.6） | 距離の順位が U-Grade に左右される |
-| D6 | 設計 | 先例検索で `keys` を省くと、分母の異なる距離が同じ順位表に並ぶ（§3.5）。警告 `PRECEDENT_GOWER_KEYS_MIXED` は付くが、順位は分けない | $\Delta$ の有無が混在すると順位の意味が揺れる |
+| D1 | `mean_co_clustering` が安定・不安定を識別しない | `proportion_ambiguous_pairs` とクラスタごとの合意度を追加し、指標でないと明記 | §5.3 |
+| D2 | IPTW とマッチドセットの標本規模が距離から落ちる | ESS を標本規模に使う | §2.3 |
+| D3 | `quarantine_flag_count` が常に 0 で分母だけを増やす | 既定の距離から外す。出力する処理は作らない | §2.1、§3.6 |
+| D4 | `distance_radius` が返却済みの近傍にしか効かない | 方針を `ranked_candidates` の全先例に適用 | §7 |
+| D5 | 標本規模がほぼ効かず、重複情報が支配的 | 重複するキーを外し、標本規模を $\log_{10}$ で比べる | §3.6 |
+| D6 | 分母の異なる距離が同じ順位表に並ぶ | キーがそろわない先例を別枠に出す | §3.5 |
+| D7 | 失敗率の上限と、キー・範囲の照合がない | 上限 0.05 を設け、結合時に照合 | §5.2、§5.4 |
+| D8 | 推論の意味論の違いが見えない | 不一致を表示する。適切な罰則の大きさに根拠がないため、距離には入れない | §6.2 |
+
+範囲 1.0.0 と特徴量 1.0.0 の組み合わせは残してあり、旧版の距離を再現できる。**範囲の版が違う距離同士は比べない。**
+
+次の点は残っている。
+
+- 推定対象（ATE、ATT、粗解析）の違いは、特徴量にも版の照合にも入っていない。
+- 各特徴量の寄与は均等ではない（§3.6）。
 
 ---
 
@@ -385,7 +416,7 @@ $$n_{\mathrm{changes}} = \sum_{t=2}^{T} \mathbb{I}(Y_t \ne Y_{t-1})$$
 | Identifying discordant decision relative to precedent cluster | §7 | `test_evidence_discordance.R`（13.10、13.11） |
 | Logging expert decision rationale | §8 | `test_evidence_ledger.R`（13.9、13.9.R1、13.9.R2）、`test_evidence_trajectory.R`（13.12） |
 
-D1・D4・D7・D8 と D6 の警告は、同じテストファイルの「D1」「D4」「D7」「D4 / D6 / D8」の見出しで確かめる。D2・D3・D5 を検出する回帰テストはない。
+§9 の各点は、同じテストファイルの D 番号の見出しで確かめる。旧版の距離の再現は `test_evidence_gower.R`、先例の移行は `test_evidence_precedent.R` にある。
 
 ---
 
@@ -413,3 +444,4 @@ D1・D4・D7・D8 と D6 の警告は、同じテストファイルの「D1」�
 11. **Haber, S., & Stornetta, W. S. (1991)**. "How to time-stamp a digital document." *Journal of Cryptology*, 3, 99–111. [DOI:10.1007/BF00196791](https://doi.org/10.1007/BF00196791)
 12. **National Institute of Standards and Technology (2015)**. *Secure Hash Standard (SHS)*. FIPS PUB 180-4. [DOI:10.6028/NIST.FIPS.180-4](https://doi.org/10.6028/NIST.FIPS.180-4)
 13. **Efron, B. (2012)**. "Bayesian inference and the parametric bootstrap." *The Annals of Applied Statistics*, 6(4), 1971–1997. [PMC3703677](https://pmc.ncbi.nlm.nih.gov/articles/PMC3703677)
+14. **Shook-Sa, B. E., & Hudgens, M. G. (2022)**. "Power and sample size for observational studies of point exposure effects." *Biometrics*, 78(1), 388–398. [PMC8141060](https://pmc.ncbi.nlm.nih.gov/articles/PMC8141060)

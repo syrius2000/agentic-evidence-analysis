@@ -35,7 +35,7 @@ author: Codex (GPT-5) / Antigravity / Cursor (Composer) / Codex (GPT-6) / Claude
 | **4** | [比較エビデンス推論の統計数理](comparative_evidence_math.md) | 独立 Jeffreys Beta-Binomial モデル、共役事後分布と事前感度、6大対比（RD/RR/E100/reciprocal RD/方向支持/ETI）、reciprocal 決定論的状態機械、参照群ゼロ発生時（$x_R=0$）の無限大期待値契約（`mean=null`）、実務領域と U-Grade（U0〜U3）、12 列提示階層、探索的多重性免責、安全性重複排除規約 | ✓ |
 | **補助資料** | [FDA White Paper: Data Mining at FDA](fda_safety_data_mining_white_paper.md) | 安全性シグナル閾値の文脈依存性、シグナル検出と因果・発生率評価の区別。本スキルのRD閾値に対する直接的な数値根拠ではない | 参照記録 |
 | **5** | [デザイン考慮型比較推論の統計数理](design_aware_inference_math.md) | 1:1 マッチドペア（4セル多項 Jeffreys Dirichlet、McNemar オッズ比、解析的厳密期待値）、1:k マッチドセット（ATT エスティマンド、固定条件付き原子クラスタブートストラップ、SMD）、IPTW（PS モデル再適合患者ブートストラップ、Kish ESS、Positivity 診断、非整数度数拒絶原則）、人年発症率（共役 Gamma-Poisson モデル、IRD/IRR） | ✓ |
-| **6** | [決定監査の統計数理](evidence_decision_audit_math.md) | 決定ラベル非含有特徴量（`core` / `delta_dependent`）、凍結範囲付き Gower 非類似度と寄与クリップ、半正定値性と欠測時の破れ、HAC の連結法と fixed-$k$、患者単位の共クラスタ率（`ASSESSED` / `NOT_ASSESSED`）、先例検索と `NOT_COMPARABLE`、Discordance 助言、台帳のハッシュ連鎖が保証する範囲、仕様・理論との未解消差分 | ✓ |
+| **6** | [決定監査の統計数理](evidence_decision_audit_math.md) | 決定ラベル非含有特徴量（`core` / `delta_dependent`）、凍結範囲付き Gower 非類似度と寄与クリップ、半正定値性と欠測時の破れ、HAC の連結法と fixed-$k$、患者単位の共クラスタ率（`ASSESSED` / `NOT_ASSESSED`）、先例検索と `NOT_COMPARABLE`、Discordance 助言、台帳のハッシュ連鎖が保証する範囲、標本規模と版の扱い、仕様・理論との差分と解消方法 | ✓ |
 | **7** | [探索的分析設計と実務ワークフロー](advanced_analysis.md) | 4-Pass 推奨思考プロセス、大標本 Dual-Filter スクリーニング手順、アソシエーションルール（ARM）や疎な表との境界 | ✓ |
 | **8** | [分析スキルの責務境界](skill_responsibilities.md) | 全 9 スキルの役割分担とインターフェース契約、比較・デザイン・決定監査の原則、CRRの解釈境界 | ✓ |
 | **運用** | [独立QAスキル簡便マニュアル](blind_qa_cycle_manual_001_0927.md) | `checkpoint` → 実装 → `cloud`（Reviewed/invite コミット・topic push・パス手渡し）、`cloud re-qa`、所定の4成果物 | ✓ |

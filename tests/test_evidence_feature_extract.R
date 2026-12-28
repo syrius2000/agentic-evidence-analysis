@@ -358,5 +358,61 @@ assert_true(
   "Schema rejects feature payloads that carry a decision field"
 )
 
+cat("\n=== D2 Sample size: Kish ESS for weighted designs, totals otherwise ===\n")
+source(".agents/shared/iptw_inference.R")
+source(".agents/shared/matched_set_inference.R")
+set.seed(20261228)
+x <- rnorm(400)
+tr <- rbinom(400, 1, plogis(x))
+iptw_ev <- run_iptw_inference(
+  data.frame(treatment = tr, outcome = rbinom(400, 1, 0.2), x = x),
+  covariates = "x", num_draws = 100L, seed = 1L, primary_delta = 0.05
+)$evidence
+iptw_feat <- extract_evidence_features(iptw_ev)
+assert_true(
+  identical(iptw_feat$core$target_n, iptw_ev$target_cohort$effective_sample_size) &&
+    identical(iptw_feat$core$reference_n, iptw_ev$reference_cohort$effective_sample_size) &&
+    iptw_feat$core$target_n < sum(tr == 1) && iptw_feat$core$reference_n < sum(tr == 0),
+  "IPTW features carry the per-group effective sample size"
+)
+assert_true(
+  validate_payload_against_schema(iptw_feat, "evidence-feature-v1.json")$valid,
+  "IPTW feature vector stays schema-valid"
+)
+assert_true(
+  features$core$target_n == engine$evidence$target_cohort$total &&
+    features$core$reference_n == engine$evidence$reference_cohort$total,
+  "Unweighted designs keep the crude totals"
+)
+set_sizes <- rep(1:3, length.out = 60)
+matched <- do.call(rbind, lapply(seq_along(set_sizes), function(j) {
+  data.frame(set_id = j, treatment = c(1L, rep(0L, set_sizes[j])), outcome = rbinom(1 + set_sizes[j], 1, 0.3))
+}))
+matched$subject_id <- seq_len(nrow(matched))
+matched_feat <- extract_evidence_features(
+  run_matched_set_inference(matched, num_draws = 100L, seed = 1L, primary_delta = 0.05)$evidence
+)
+w <- 1 / rep(set_sizes, set_sizes)
+assert_true(
+  matched_feat$core$target_n == 60 && isTRUE(all.equal(matched_feat$core$reference_n, sum(w)^2 / sum(w^2))),
+  "Matched sets use the Kish ESS of the 1/k_j reference weights"
+)
+old_feat <- features
+old_feat$feature_schema_version <- "1.0.0"
+assert_true(
+  identical(upgrade_evidence_feature_to_1_1(old_feat), features),
+  "1.0.0 -> 1.1.0 changes only the version when totals are recorded"
+)
+old_weighted <- old_feat
+old_weighted$core["target_n"] <- list(NULL)
+assert_error_code(
+  upgrade_evidence_feature_to_1_1(old_weighted), "FEATURE_UPGRADE_NEEDS_EVIDENCE",
+  "Weighted 1.0.0 vectors must be re-extracted"
+)
+assert_error_code(
+  upgrade_evidence_feature_to_1_1(features), "FEATURE_UPGRADE_UNSUPPORTED_VERSION",
+  "Only 1.0.0 vectors can be upgraded"
+)
+
 cat(sprintf("\nTest Summary: %d Passed, %d Failed\n", test_pass, test_fail))
 if (test_fail > 0L) quit(status = 1L)

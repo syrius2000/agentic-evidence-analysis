@@ -247,5 +247,5 @@ author: Cursor (Composer) / Claude (Claude Code)
 
 1. ~~ポータル整備（本監査リンク・17 Spec 対応・AGENTS/README 導線）~~ ← 2026-09-27 実施済み
 2. `implementation_plan` 承認後に P0 2 文書（`comparative_evidence_math.md`, `design_aware_inference_math.md`）を執筆
-3. ~~P1 `evidence_decision_audit_math.md`~~ ← 2026-12-28 作成。実装・仕様との未解消差分は同文書 §9
+3. ~~P1 `evidence_decision_audit_math.md`~~ ← 2026-12-28 作成。実装・仕様との差分と解消方法は同文書 §9
 4. P2 SAS 境界文書 + `stats_bayesian.md` 対照節 + supersession map 追記（supersession の hierarchy 行はポータル整備時に追記済み）

@@ -84,6 +84,8 @@ $$\mathbf{\pi} \mid \mathbf{n} \sim \mathrm{Dirichlet}\left(n_{11} + \frac{1}{2}
    - 精度抑制: `log_rr_interval_width = null`, `rr_interval_fold_range = null`
    - `rr_bootstrap_diagnostics`（`defined_fraction` 等）を記録
 
+参照群の有効標本サイズは、重み $1/k_j$ に Kish の式（§3.2）を当てた $J^2 / \sum_j k_j^{-1}$ を `reference_cohort$effective_sample_size` に記録する。対照数が $k$ で一定なら $Jk$ に等しい。決定監査で標本規模を比べるための目安で、推論には使わない。
+
 ### 2.4 標準化平均差（SMD: Standardized Mean Difference）
 
 ATT 重み（$w_{Tj} = 1, \; w_{Rj\ell} = 1 / k_j$）に基づく共変量 $X$ のバランス評価：

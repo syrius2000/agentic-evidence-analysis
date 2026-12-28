@@ -748,5 +748,21 @@ assert_true(
   "Attach keeps the failure-rate reason"
 )
 
+cat("=== D5 K-means uses the frozen-range transform ===\n")
+log_range <- tiny_range
+log_range$features$target_n <- list(type = "numeric", min = 1, max = 1e6, transform = "log10")
+size_feats <- lapply(c(100, 200, 10000, 20000), function(n) {
+  f <- canonical_feat(0.1)
+  f$core$target_n <- n
+  f
+})
+km_log <- evidence_kmeans(size_feats, log_range, keys = "target_n", k = 2L, seed = 1L)
+assert_true(
+  isTRUE(all.equal(unname(km_log$scale_center), mean(log10(c(100, 200, 10000, 20000))))) &&
+    km_log$assignments[[1L]] == km_log$assignments[[2L]] && km_log$assignments[[3L]] == km_log$assignments[[4L]] &&
+    km_log$assignments[[1L]] != km_log$assignments[[3L]],
+  "K-means standardizes log10 sample sizes"
+)
+
 cat(sprintf("\nTest Summary: %d Passed, %d Failed\n", test_pass, test_fail))
 if (test_fail > 0L) quit(status = 1L)

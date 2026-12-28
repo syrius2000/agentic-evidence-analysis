@@ -139,6 +139,62 @@ make_historical_precedent_case <- function(case_id, versions, evidence_feature,
   ))
 }
 
+#' Upgrade precedent cases from feature schema 1.0.0 to 1.1.0.
+#'
+#' Inputs are never modified. Decisions, rationales and timestamps are carried over
+#' unchanged. Cases whose sample size was not recorded (IPTW, matched sets) are
+#' listed in \code{needs_evidence} and must be re-extracted.
+#' @return list(upgraded, already_current, needs_evidence, unsupported)
+upgrade_precedent_library_to_1_1 <- function(cases, range_version = "2.0.0") {
+  if (!is.list(cases) || length(cases) < 1L) {
+    stop("[EMPTY_PRECEDENT_LIBRARY] cases must be a non-empty list")
+  }
+  out <- list(
+    upgraded = list(), already_current = character(),
+    needs_evidence = character(), unsupported = character()
+  )
+  for (raw in cases) {
+    case <- assert_historical_precedent_case(raw)
+    if (identical(case$versions$feature_schema_version, "1.1.0")) {
+      out$already_current <- c(out$already_current, case$case_id)
+      next
+    }
+    feat <- tryCatch(upgrade_evidence_feature_to_1_1(case$evidence_feature), error = identity)
+    if (inherits(feat, "error")) {
+      slot <- if (grepl("FEATURE_UPGRADE_NEEDS_EVIDENCE", conditionMessage(feat), fixed = TRUE)) {
+        "needs_evidence"
+      } else {
+        "unsupported"
+      }
+      out[[slot]] <- c(out[[slot]], case$case_id)
+      next
+    }
+    versions <- case$versions
+    versions$feature_schema_version <- "1.1.0"
+    if (!is.null(versions$range_version)) versions$range_version <- range_version
+    out$upgraded[[length(out$upgraded) + 1L]] <- make_historical_precedent_case(
+      case$case_id, versions, feat, case$decision_context
+    )
+  }
+  out
+}
+
+#' File wrapper: read a JSON array of cases, write upgraded cases to a new file.
+upgrade_precedent_library_file <- function(input, output) {
+  if (!file.exists(input)) stop("[PRECEDENT_LIBRARY_NOT_FOUND] ", input)
+  if (file.exists(output)) stop("[PRECEDENT_OUTPUT_EXISTS] refusing to overwrite: ", output)
+  cases <- jsonlite::fromJSON(input, simplifyVector = FALSE)
+  if (!is.null(names(cases))) cases <- list(cases)
+  res <- upgrade_precedent_library_to_1_1(cases)
+  if (length(res$upgraded) > 0L) {
+    writeLines(
+      jsonlite::toJSON(res$upgraded, auto_unbox = TRUE, null = "null", pretty = TRUE, digits = NA),
+      output
+    )
+  }
+  res
+}
+
 #' Retrieve nearest historical precedents by Gower distance (13.8).
 #'
 #' @param query_feature evidence-feature-v1 for the active case
@@ -146,7 +202,9 @@ make_historical_precedent_case <- function(case_id, versions, evidence_feature,
 #' @param historical_cases list of historical-precedent-case-v1 objects
 #' @param frozen_range frozen-reference-range-v1
 #' @param n_neighbors positive integer (default 5)
-#' @param keys optional Gower feature key subset
+#' @param keys optional Gower feature key subset. When NULL and the frozen range
+#'   defines distance_keys, precedents whose distance keys differ from the query
+#'   (e.g. only one side has a primary delta) go to \code{unscorable_cases}.
 #' @param require_version_match if TRUE, drop version-incompatible cases
 #' @return ranked neighborhood with distances and full decision_context.
 #'   \code{ranked_candidates} lists every scorable case (id, distance, decision
@@ -194,6 +252,9 @@ retrieve_nearest_precedents <- function(query_feature, query_versions,
     stop("[DUPLICATE_PRECEDENT_CASE_ID] case_id values must be unique")
   }
 
+  query_keys <- .frozen_distance_keys(
+    unlist(query_feature$clustering_feature_keys, use.names = FALSE), frozen_range
+  )
   query_semantics <- as.character(query_feature$source$inferential_semantics)
   hits <- list()
   unscorable <- list()
@@ -231,6 +292,28 @@ retrieve_nearest_precedents <- function(query_feature, query_versions,
       next
     }
 
+    # Range 2.0.0+: a different key set means a different denominator, so the case is
+    # listed separately. Range 1.0.0 keeps the earlier mixed ranking.
+    if (is.null(keys) && !is.null(frozen_range$distance_keys)) {
+      case_keys <- .frozen_distance_keys(
+        unlist(case$evidence_feature$clustering_feature_keys, use.names = FALSE), frozen_range
+      )
+      if (!setequal(query_keys, case_keys)) {
+        unscorable[[length(unscorable) + 1L]] <- list(
+          case_id = case$case_id,
+          reason = "feature_keys_not_comparable",
+          version_compatible = ver$version_compatible,
+          version_mismatches = ver$version_mismatches,
+          distance_scorable = FALSE,
+          distance_status = "NOT_COMPARABLE",
+          gower_distance = NULL,
+          versions = case$versions,
+          decision_context = case$decision_context
+        )
+        next
+      }
+    }
+
     gp <- gower_pairwise_distance(
       query_feature,
       case$evidence_feature,
@@ -260,7 +343,8 @@ retrieve_nearest_precedents <- function(query_feature, query_versions,
       "[PRECEDENT_NO_SCORABLE_CASES] no historical cases remain distance-scorable ",
       "(require_version_match=", require_version_match,
       ", n_unscorable=", length(unscorable),
-      ", n_excluded=", length(excluded), ")"
+      ", n_excluded=", length(excluded), "). ",
+      "Precedents with a different delta setting need explicit keys= to be compared."
     )
   }
 

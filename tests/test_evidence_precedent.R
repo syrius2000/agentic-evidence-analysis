@@ -657,17 +657,93 @@ assert_true(length(rank_res$warnings) == 0L, "Uniform keys => no mixed-key warni
 no_delta <- extract_evidence_features(run_independent_beta_binomial(10, 100, 4, 100, seed = 7L)$evidence)
 with_delta <- extract_evidence_features(run_independent_beta_binomial(10, 100, 4, 100, seed = 7L, primary_delta = 0.05)$evidence)
 mixed_ctx <- list(decision_state = "monitor", reviewer_justification_md = "", actor_id = "qa", decided_at_jst = "2026-12-28 22:00:00 JST")
-mixed_res <- retrieve_nearest_precedents(
-  with_delta, v_eng,
-  list(
-    make_historical_precedent_case("M1", v_eng, with_delta, mixed_ctx),
-    make_historical_precedent_case("M2", v_eng, no_delta, mixed_ctx)
-  ), fr
+mixed_lib <- list(
+  make_historical_precedent_case("M1", v_eng, with_delta, mixed_ctx),
+  make_historical_precedent_case("M2", v_eng, no_delta, mixed_ctx)
+)
+split_res <- retrieve_nearest_precedents(with_delta, v_eng, mixed_lib, fr)
+assert_true(
+  split_res$n_candidates == 1L && identical(split_res$neighborhood[[1L]]$case_id, "M1") &&
+    identical(split_res$unscorable_cases[[1L]]$case_id, "M2") &&
+    identical(split_res$unscorable_cases[[1L]]$reason, "feature_keys_not_comparable") &&
+    identical(split_res$unscorable_cases[[1L]]$distance_status, "NOT_COMPARABLE") &&
+    length(split_res$warnings) == 0L,
+  "Range 2.0.0 lists precedents without delta separately"
+)
+assert_error_code(
+  retrieve_nearest_precedents(with_delta, v_eng, mixed_lib[2L], fr),
+  "PRECEDENT_NO_SCORABLE_CASES", "No comparable delta setting => explicit stop"
+)
+core_keys <- c("rd_estimate", "rd_interval_width", "direction_support", "has_zero_reference", "target_n", "reference_n")
+assert_true(
+  retrieve_nearest_precedents(with_delta, v_eng, mixed_lib, fr, keys = core_keys)$n_candidates == 2L,
+  "Explicit keys compare precedents with and without delta on shared features"
+)
+range_v1 <- load_frozen_reference_range(file.path("schemas", "fixtures", "frozen_reference_range_default_v1.json"))
+v_old <- v_eng
+v_old$feature_schema_version <- "1.0.0"
+as_v1 <- function(f) {
+  f$feature_schema_version <- "1.0.0"
+  f
+}
+old_lib <- list(
+  make_historical_precedent_case("M1", v_old, as_v1(with_delta), mixed_ctx),
+  make_historical_precedent_case("M2", v_old, as_v1(no_delta), mixed_ctx)
+)
+old_res <- retrieve_nearest_precedents(as_v1(with_delta), v_old, old_lib, range_v1)
+assert_true(
+  old_res$n_candidates == 2L && identical(old_res$warnings, "PRECEDENT_GOWER_KEYS_MIXED"),
+  "Range 1.0.0 keeps the earlier mixed ranking and warns"
+)
+
+cat("=== Migration of stored precedents 1.0.0 -> 1.1.0 ===\n")
+stale <- retrieve_nearest_precedents(with_delta, v_eng, c(mixed_lib[1L], list(within(old_lib[[1L]], case_id <- "OLD"))), fr)
+assert_true(
+  stale$n_candidates == 1L && identical(stale$unscorable_cases[[1L]]$reason, "feature_schema_not_comparable"),
+  "Unmigrated 1.0.0 precedents are listed as NOT_COMPARABLE, not ranked"
+)
+weighted_old <- as_v1(with_delta)
+weighted_old$core["reference_n"] <- list(NULL)
+to_migrate <- c(old_lib, list(make_historical_precedent_case("W1", v_old, weighted_old, mixed_ctx)), mixed_lib[1L])
+to_migrate[[4L]]$case_id <- "NEW"
+before <- to_migrate
+moved <- upgrade_precedent_library_to_1_1(to_migrate)
+assert_true(
+  length(moved$upgraded) == 2L && identical(moved$needs_evidence, "W1") &&
+    identical(moved$already_current, "NEW") && length(moved$unsupported) == 0L,
+  "Migration upgrades unweighted cases and names those needing re-extraction"
 )
 assert_true(
-  identical(mixed_res$warnings, "PRECEDENT_GOWER_KEYS_MIXED"),
-  "Precedents with and without delta => PRECEDENT_GOWER_KEYS_MIXED"
+  identical(moved$upgraded[[1L]]$decision_context, old_lib[[1L]]$decision_context) &&
+    identical(moved$upgraded[[1L]]$evidence_feature$core, old_lib[[1L]]$evidence_feature$core) &&
+    identical(before, to_migrate),
+  "Migration keeps decisions and statistics and leaves the input unchanged"
 )
+assert_true(
+  retrieve_nearest_precedents(with_delta, v_eng, moved$upgraded, fr)$neighborhood[[1L]]$gower_distance == 0,
+  "Migrated precedents are scorable under range 2.0.0"
+)
+mig_in <- tempfile(fileext = ".json")
+mig_out <- tempfile(fileext = ".json")
+writeLines(jsonlite::toJSON(to_migrate, auto_unbox = TRUE, null = "null", digits = NA), mig_in)
+sha_in <- digest::digest(file = mig_in, algo = "sha256")
+mig_file <- upgrade_precedent_library_file(mig_in, mig_out)
+reread <- jsonlite::fromJSON(mig_out, simplifyVector = FALSE)
+assert_true(
+  length(reread) == 2L && identical(mig_file$needs_evidence, "W1") &&
+    all(vapply(reread, function(cs) validate_payload_against_schema(cs, "historical-precedent-case-v1.json")$valid, logical(1))) &&
+    identical(sha_in, digest::digest(file = mig_in, algo = "sha256")),
+  "File migration writes schema-valid cases and leaves the source file unchanged"
+)
+assert_error_code(upgrade_precedent_library_file(mig_in, mig_out), "PRECEDENT_OUTPUT_EXISTS", "Migration never overwrites a file")
+for (ver in c("v1", "v2")) {
+  rng <- jsonlite::fromJSON(file.path("schemas", "fixtures", sprintf("frozen_reference_range_default_%s.json", ver)), simplifyVector = FALSE)
+  assert_true(
+    validate_payload_against_schema(rng, "frozen-reference-range-v1.json")$valid,
+    paste("Frozen range", ver, "passes its schema")
+  )
+}
+unlink(c(mig_in, mig_out))
 
 cat(sprintf("\nTest Summary: %d Passed, %d Failed\n", test_pass, test_fail))
 if (test_fail > 0L) quit(status = 1L)
