@@ -224,10 +224,6 @@ if (!is.null(cfg$config_path) && nzchar(trimws(cfg$config_path))) {
   for (key in names(raw_config)) {
     cfg[[key]] <- raw_config[[key]]
   }
-  if (isTRUE(cfg$validate_only)) {
-    message("VALID: analysis_config.json の検証に成功しました。")
-    quit(save = "no", status = 0)
-  }
 } else if (is.null(cfg$input)) {
   stop("[ERROR] Pass 1 には --config <Pass 0で確定したanalysis_config.json> が必要です。", call. = FALSE)
 } else {
@@ -245,6 +241,12 @@ df <- read.csv(cfg$input, stringsAsFactors = FALSE, check.names = FALSE)
 n_input_rows <- nrow(df)
 message(paste("[INFO] データ読み込み完了:", n_input_rows, "行,", ncol(df), "列"))
 freq_col <- cfg$freq
+missing_cols <- setdiff(cfg$vars, colnames(df))
+# --freq を省いたときに限り、度数列がなければ1行=1件の個票とみなす
+if ("--freq" %in% commandArgs(trailingOnly = TRUE)) missing_cols <- union(missing_cols, setdiff(freq_col, colnames(df)))
+if (length(missing_cols) > 0L) {
+  stop("[ERROR] 指定した列が入力CSVにありません: ", paste(missing_cols, collapse = ", "), call. = FALSE)
+}
 freq_exists <- freq_col %in% colnames(df)
 if (!freq_exists) {
   message(paste("[INFO] 度数列", freq_col, "が存在しないため、1行=1件として集計します。"))
@@ -258,8 +260,21 @@ cat_vars <- if (!is.null(cfg$vars)) {
   setdiff(colnames(df), freq_col)
 }
 
+# 無効な度数を黙って除くと別の表の結果になるため、出力を作る前に止める
+count_errors <- find_invalid_counts(df[[freq_col]], csv_row_lines(cfg$input, n_input_rows))
+if (length(count_errors) > 0L) {
+  stop(
+    sprintf("[ERROR] 度数列 '%s' に無効な値があるため、計算を開始しません（%s）。\n", freq_col, basename(cfg$input)),
+    paste0("- ", count_errors, "\n", collapse = ""),
+    "度数は0以上の整数で、合計が1以上になるように入力してください。行番号は見出しを1行目として数えています。",
+    call. = FALSE
+  )
+}
 df[[freq_col]] <- as.numeric(df[[freq_col]])
-df <- df[!is.na(df[[freq_col]]) & df[[freq_col]] >= 0, , drop = FALSE]
+if (!is.null(cfg$config_path) && isTRUE(cfg$validate_only)) {
+  message("VALID: analysis_config.json の検証に成功しました。")
+  quit(save = "no", status = 0)
+}
 n_rows_before <- nrow(df)
 df <- aggregate_duplicate_cells(df, cat_vars, freq_col)
 if (nrow(df) < n_rows_before) {
