@@ -248,6 +248,27 @@ if (length(missing_cols) > 0L) {
   stop("[ERROR] 指定した列が入力CSVにありません: ", paste(missing_cols, collapse = ", "), call. = FALSE)
 }
 freq_exists <- freq_col %in% colnames(df)
+
+# 欠測や無効な度数を黙って除いたり水準に含めたりすると別の表の結果になるため、出力を作る前に止める
+row_lines <- csv_row_lines(cfg$input, n_input_rows)
+count_errors <- find_invalid_counts(if (freq_exists) df[[freq_col]] else rep(1L, n_input_rows), row_lines)
+level_errors <- find_missing_levels(df, if (!is.null(cfg$vars)) cfg$vars else setdiff(colnames(df), freq_col), row_lines)
+input_errors <- c(
+  if (length(count_errors) > 0L) c(
+    sprintf("[ERROR] 度数列 '%s' に無効な値があるため、計算を開始しません（%s）。", freq_col, basename(cfg$input)),
+    paste0("- ", count_errors),
+    "度数は0以上の整数で、合計が1以上になるように入力してください。"
+  ),
+  if (length(level_errors) > 0L) c(
+    sprintf("[ERROR] 分析変数に欠測（空欄またはNA）があるため、計算を開始しません（%s）。", basename(cfg$input)),
+    paste0("- ", level_errors),
+    "欠測を1つの水準として分析するときや、水準の名前が「NA」のときは、「不明」などの別の名前に置き換えてください。分析から除くときは、該当行をCSVから除いてください。"
+  )
+)
+if (length(input_errors) > 0L) {
+  options(warning.length = 8170L) # 既定の1000バイトでは、行番号の一覧が途中で切れる
+  stop(paste(c(input_errors, "行番号は見出しを1行目として数えています。"), collapse = "\n"), call. = FALSE)
+}
 if (!freq_exists) {
   message(paste("[INFO] 度数列", freq_col, "が存在しないため、1行=1件として集計します。"))
   all_cols <- if (!is.null(cfg$vars)) cfg$vars else colnames(df)
@@ -260,16 +281,6 @@ cat_vars <- if (!is.null(cfg$vars)) {
   setdiff(colnames(df), freq_col)
 }
 
-# 無効な度数を黙って除くと別の表の結果になるため、出力を作る前に止める
-count_errors <- find_invalid_counts(df[[freq_col]], csv_row_lines(cfg$input, n_input_rows))
-if (length(count_errors) > 0L) {
-  stop(
-    sprintf("[ERROR] 度数列 '%s' に無効な値があるため、計算を開始しません（%s）。\n", freq_col, basename(cfg$input)),
-    paste0("- ", count_errors, "\n", collapse = ""),
-    "度数は0以上の整数で、合計が1以上になるように入力してください。行番号は見出しを1行目として数えています。",
-    call. = FALSE
-  )
-}
 df[[freq_col]] <- as.numeric(df[[freq_col]])
 if (!is.null(cfg$config_path) && isTRUE(cfg$validate_only)) {
   message("VALID: analysis_config.json の検証に成功しました。")
