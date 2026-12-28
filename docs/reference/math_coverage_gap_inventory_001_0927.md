@@ -1,11 +1,12 @@
 # 数理リファレンス・カバレッジ監査と記載すべき情報
 
 created: 2026-09-27 02:56 (JST)
-update: 2026-09-27 02:56 (JST)
-author: Cursor (Composer)
+update: 2026-12-28 20:45 (JST)
+author: Cursor (Composer) / Claude (Claude Code)
 
 本文書は、現行 9 スキルおよび `openspec/specs/`（17 capability）に対し、`docs/reference/` の数理解説が十分かを監査した結果である。
 **結論:** 3 次元／2 次元カテゴリカル探索（対数線形・4 軸診断・Dirichlet・CRR）は厚い一方、比較エビデンス・デザイン考慮推論・決定監査・SAS 互換の**専用数理解説が欠落または責務文書への一行要約に留まる**。以下に不足と、新規文書へ記載すべき情報の正本アウトラインを定義する。
+**更新（2026-12-28）:** P0 の 2 文書に続き、P1 の `evidence_decision_audit_math.md` を作成した。残る専用文書は P2 の SAS 互換である。
 
 > [!NOTE]
 > 本ファイルは「これから書くべき数理正本」の受入契約である。実装コードの変更指示ではない。規範的挙動の正本は引き続き `openspec/specs/`。
@@ -16,9 +17,8 @@ author: Cursor (Composer)
 
 | 判定 | 内容 |
 | :--- | :--- |
-| **充足** | `vcd-bayesian-evidence-analysis`、`vcd-categorical-analysis`（全体効果量・4 軸・多項 Jeffreys／Dirichlet）、`vcd-categorical-reporting`（`comparative_evidence_math.md`）、`comparative-design-analysis`（`design_aware_inference_math.md`）、Pass 0 の設計境界（責務文書） |
-| **部分充足** | `evidence-decision-review`（`skill_responsibilities.md` §3 に原則のみ。式・シナリオ・一次文献なし） |
-| **計画中** | Gower／HAC 監査数理（P1）、SAS PROC 互換の許容誤差・未定義契約（P2） |
+| **充足** | `vcd-bayesian-evidence-analysis`、`vcd-categorical-analysis`（全体効果量・4 軸・多項 Jeffreys／Dirichlet）、`vcd-categorical-reporting`（`comparative_evidence_math.md`）、`comparative-design-analysis`（`design_aware_inference_math.md`）、`evidence-decision-review`（`evidence_decision_audit_math.md`）、Pass 0 の設計境界（責務文書） |
+| **計画中** | SAS PROC 互換の許容誤差・未定義契約（P2） |
 | **ポータル同期** | `docs/reference/README.md` §4（OpenSpec 17 capability マッピング、P0 反映完了） |
 
 ---
@@ -34,7 +34,7 @@ author: Cursor (Composer)
 | `vcd-categorical-analysis` | Cramér's V、Haberman 残差、2D Dual-Filter、多項 Jeffreys | C | `two-way-evidence-analysis` | `stats_categorical.md`, `stats_bayesian.md` |
 | `vcd-categorical-reporting` | 独立 Jeffreys Beta-Binomial、RD/RR/E100、reciprocal RD、方向支持、実務領域・U-Grade、ゼロ参照 RR 契約、提示階層 | **C** | `comparative-evidence-reporting` | `comparative_evidence_math.md`（**P0 作成完了**） |
 | `comparative-design-analysis` | マッチドペア Dirichlet、マッチドセット bootstrap、IPTW、Gamma-Poisson 人年 | **C** | `comparative-design-inference` | `design_aware_inference_math.md`（**P0 作成完了**） |
-| `evidence-decision-review` | 決定ラベル非含有特徴量、Gower、HAC、先例検索、Ledger | **M** | `evidence-decision-consistency` | `skill_responsibilities.md` §3 のみ |
+| `evidence-decision-review` | 決定ラベル非含有特徴量、Gower、HAC、先例検索、Ledger | **C** | `evidence-decision-consistency` | `evidence_decision_audit_math.md`（**P1 作成完了**） |
 | `questionnaire-batch-analysis` | バッチオーケストレーション（数理は下流スキル依存） | N/P | （実行契約中心） | 責務表のみ |
 | `sas-proc-freq` | Pearson / LRT / Fisher / OR・RR・二項 CI、MC（Patefield） | **M**/N | `sas-proc-freq` | なし（スキル文書のみ） |
 | `sas-proc-means` | VARDEF、QNTLDEF 1–5、CLASS/FREQ/WEIGHT | **M**/N | `sas-proc-means` | なし（スキル文書のみ） |
@@ -56,7 +56,7 @@ author: Cursor (Composer)
 | :---: | :--- | :--- | :---: | :--- |
 | **P0** | [`comparative_evidence_math.md`](comparative_evidence_math.md) | `vcd-categorical-reporting` | **完了** | 独立群比較の推定・対比・実務領域・提示階層の正本 |
 | **P0** | [`design_aware_inference_math.md`](design_aware_inference_math.md) | `comparative-design-analysis` | **完了** | 非独立デザイン 4 系統の推論契約 |
-| **P1** | `evidence_decision_audit_math.md` | `evidence-decision-review` | 未作成 | ラベル非含有距離・クラスタ・先例監査 |
+| **P1** | [`evidence_decision_audit_math.md`](evidence_decision_audit_math.md) | `evidence-decision-review` | **完了** | ラベル非含有距離・クラスタ・先例監査 |
 | **P2** | `sas_compatible_summaries.md` | `sas-proc-freq` / `sas-proc-means` | 未作成 | 古典検定・記述統計の互換境界と未定義契約（導出の百科事典化はしない） |
 | **P2** | （既存追記）`stats_bayesian.md` に「独立 Beta-Binomial vs 多項 Dirichlet」対照節 | reporting / 2D / 3D | 未着手 | 事前の混同防止 |
 
@@ -214,7 +214,7 @@ author: Cursor (Composer)
 | `two-way-evidence-analysis` | `stats_categorical.md` / `stats_bayesian.md`（充足） |
 | `comparative-evidence-reporting` | **欠 → `comparative_evidence_math.md`** |
 | `comparative-design-inference` | **欠 → `design_aware_inference_math.md`** |
-| `evidence-decision-consistency` | **欠 → `evidence_decision_audit_math.md`** |
+| `evidence-decision-consistency` | `evidence_decision_audit_math.md`（充足） |
 | `pass0-analysis-routing` | `skill_responsibilities.md`（原則充足） |
 | `shared-dashboard-presentation` | 運用・AGENTS 鉄則 6（数式不要） |
 | `evidence-run-layout` | AGENTS 鉄則 3（数式不要） |
@@ -247,5 +247,5 @@ author: Cursor (Composer)
 
 1. ~~ポータル整備（本監査リンク・17 Spec 対応・AGENTS/README 導線）~~ ← 2026-09-27 実施済み
 2. `implementation_plan` 承認後に P0 2 文書（`comparative_evidence_math.md`, `design_aware_inference_math.md`）を執筆
-3. P1 `evidence_decision_audit_math.md`
+3. ~~P1 `evidence_decision_audit_math.md`~~ ← 2026-12-28 作成。実装・仕様との未解消差分は同文書 §9
 4. P2 SAS 境界文書 + `stats_bayesian.md` 対照節 + supersession map 追記（supersession の hierarchy 行はポータル整備時に追記済み）

@@ -1,13 +1,13 @@
 # 統計数理リファレンス・ポータル
 
 created: 2026-09-06 23:52 (JST)
-update: 2026-09-27 17:46 (JST)
-author: Codex (GPT-5) / Antigravity / Cursor (Composer) / Codex (GPT-6)
+update: 2026-12-28 20:45 (JST)
+author: Codex (GPT-5) / Antigravity / Cursor (Composer) / Codex (GPT-6) / Claude (Claude Code)
 
 このディレクトリは、本リポジトリの分析スキルが計算・出力する統計指標の数学的定義、背後にある理論、適用条件、および一次文献（学術論文・標準教科書）を扱う**統計数理的正本リファレンス**です。
 
 > [!IMPORTANT]
-> **カバレッジ現状（2026-09-27）:** 3 次元／2 次元カテゴリカル探索、および比較エビデンス（独立 Jeffreys / U-Grade / 12列階層）、デザイン考慮推論（マッチドペア / セット / IPTW / 人年発症率）の数理正本（P0）は**充足**。決定監査（Gower / HAC）および SAS 互換の専用数理解説が計画中。不足と記載すべき情報の正本は [数理カバレッジ監査](math_coverage_gap_inventory_001_0927.md) を参照。
+> **カバレッジ現状（2026-12-28）:** 3 次元／2 次元カテゴリカル探索、および比較エビデンス（独立 Jeffreys / U-Grade / 12列階層）、デザイン考慮推論（マッチドペア / セット / IPTW / 人年発症率）の数理正本（P0）、および決定監査（Gower / HAC / 先例検索）の数理正本（P1）は**充足**。SAS 互換の専用数理解説（P2）が計画中。不足と記載すべき情報の正本は [数理カバレッジ監査](math_coverage_gap_inventory_001_0927.md) を参照。
 
 ---
 
@@ -35,10 +35,11 @@ author: Codex (GPT-5) / Antigravity / Cursor (Composer) / Codex (GPT-6)
 | **4** | [比較エビデンス推論の統計数理](comparative_evidence_math.md) | 独立 Jeffreys Beta-Binomial モデル、共役事後分布と事前感度、6大対比（RD/RR/E100/reciprocal RD/方向支持/ETI）、reciprocal 決定論的状態機械、参照群ゼロ発生時（$x_R=0$）の無限大期待値契約（`mean=null`）、実務領域と U-Grade（U0〜U3）、12 列提示階層、探索的多重性免責、安全性重複排除規約 | ✓ |
 | **補助資料** | [FDA White Paper: Data Mining at FDA](fda_safety_data_mining_white_paper.md) | 安全性シグナル閾値の文脈依存性、シグナル検出と因果・発生率評価の区別。本スキルのRD閾値に対する直接的な数値根拠ではない | 参照記録 |
 | **5** | [デザイン考慮型比較推論の統計数理](design_aware_inference_math.md) | 1:1 マッチドペア（4セル多項 Jeffreys Dirichlet、McNemar オッズ比、解析的厳密期待値）、1:k マッチドセット（ATT エスティマンド、固定条件付き原子クラスタブートストラップ、SMD）、IPTW（PS モデル再適合患者ブートストラップ、Kish ESS、Positivity 診断、非整数度数拒絶原則）、人年発症率（共役 Gamma-Poisson モデル、IRD/IRR） | ✓ |
-| **6** | [探索的分析設計と実務ワークフロー](advanced_analysis.md) | 4-Pass 推奨思考プロセス、大標本 Dual-Filter スクリーニング手順、アソシエーションルール（ARM）や疎な表との境界 | ✓ |
-| **7** | [分析スキルの責務境界](skill_responsibilities.md) | 全 9 スキルの役割分担とインターフェース契約、比較・デザイン・決定監査の原則、CRRの解釈境界 | ✓ |
+| **6** | [決定監査の統計数理](evidence_decision_audit_math.md) | 決定ラベル非含有特徴量（`core` / `delta_dependent`）、凍結範囲付き Gower 非類似度と寄与クリップ、半正定値性と欠測時の破れ、HAC の連結法と fixed-$k$、患者単位の共クラスタ率（`ASSESSED` / `NOT_ASSESSED`）、先例検索と `NOT_COMPARABLE`、Discordance 助言、台帳のハッシュ連鎖が保証する範囲、仕様・理論との未解消差分 | ✓ |
+| **7** | [探索的分析設計と実務ワークフロー](advanced_analysis.md) | 4-Pass 推奨思考プロセス、大標本 Dual-Filter スクリーニング手順、アソシエーションルール（ARM）や疎な表との境界 | ✓ |
+| **8** | [分析スキルの責務境界](skill_responsibilities.md) | 全 9 スキルの役割分担とインターフェース契約、比較・デザイン・決定監査の原則、CRRの解釈境界 | ✓ |
 | **運用** | [独立QAスキル簡便マニュアル](blind_qa_cycle_manual_001_0927.md) | `checkpoint` → 実装 → `cloud`（Reviewed/invite コミット・topic push・パス手渡し）、`cloud re-qa`、所定の4成果物 | ✓ |
-| **監査** | [数理カバレッジ監査と記載すべき情報](math_coverage_gap_inventory_001_0927.md) | スキル×トピック充足表、未整備文書アウトライン（決定監査／SAS）、OpenSpec 17 対応、受入チェックリスト | 監査正本 |
+| **監査** | [数理カバレッジ監査と記載すべき情報](math_coverage_gap_inventory_001_0927.md) | スキル×トピック充足表、未整備文書アウトライン（SAS）、OpenSpec 17 対応、受入チェックリスト | 監査正本 |
 | **補助** | [DB由来集計表の分析入力契約](DB_Best_Practices.md) | DB由来集計表のデータ型・文字コード・時刻意味論、総度数 $N$ 完全一致検証、サンプリングゼロの保持。DB/SQL 実装の正本は対象外。 | ✓ |
 | **運用** | [エージェント出力スタイル（ADHD配慮）](output_style_adhd.md) | 認知負荷を抑え、アクションに直結させるための出力・コミュニケーションスタイル規約 | ✓ |
 | **履歴** | [OpenSpec supersession map](spec_supersession_map.md) | archive Change と現行 Spec の対応（規範再利用禁止） | ✓ |
@@ -52,7 +53,7 @@ author: Codex (GPT-5) / Antigravity / Cursor (Composer) / Codex (GPT-6)
 | `vcd-categorical-analysis` | [カテゴリカル基礎](stats_categorical.md)、[ベイズ](stats_bayesian.md) | — |
 | `vcd-categorical-reporting` | [比較エビデンス数理](comparative_evidence_math.md)、[責務境界](skill_responsibilities.md) §3 | — (P0 充足) |
 | `comparative-design-analysis` | [デザイン考慮推論数理](design_aware_inference_math.md)、[責務境界](skill_responsibilities.md) §3 | — (P0 充足) |
-| `evidence-decision-review` | [責務境界](skill_responsibilities.md) §3、[監査](math_coverage_gap_inventory_001_0927.md) §4.3 | `evidence_decision_audit_math.md`（P1） |
+| `evidence-decision-review` | [決定監査数理](evidence_decision_audit_math.md)、[責務境界](skill_responsibilities.md) §3 | — (P1 充足) |
 | `questionnaire-batch-analysis` | [責務境界](skill_responsibilities.md)（下流スキルの数理に委譲） | — |
 | `sas-proc-freq` / `sas-proc-means` | 各 `SKILL.md`、[監査](math_coverage_gap_inventory_001_0927.md) §4.4 | `sas_compatible_summaries.md`（P2） |
 
@@ -69,7 +70,7 @@ author: Codex (GPT-5) / Antigravity / Cursor (Composer) / Codex (GPT-6)
 
 本リポジトリの分析スキルが準拠する正本仕様は `openspec/specs/` 配下の **17 capability** である。規範挙動は各 `spec.md`、数理解説は下表のリファレンス（またはギャップ監査の計画文書）を参照する。
 
-### 4.1 充足済み（3 次元・2 次元探索系）
+### 4.1 充足済み（探索・比較・デザイン・決定監査）
 
 | OpenSpec 仕様 (`openspec/specs/`) | 依拠する主な数理リファレンス | カバーされる数理的基礎・定理 |
 | :--- | :--- | :--- |
@@ -83,12 +84,12 @@ author: Codex (GPT-5) / Antigravity / Cursor (Composer) / Codex (GPT-6)
 | **[`two-way-evidence-analysis`](../../openspec/specs/two-way-evidence-analysis/spec.md)** | [カテゴリカル基礎](stats_categorical.md)<br>[ベイズ推定の基礎](stats_bayesian.md) | ・Cramér's V／Bergsma、Haberman 残差、2D Dual-Filter、多項 Jeffreys |
 | **[`comparative-evidence-reporting`](../../openspec/specs/comparative-evidence-reporting/spec.md)** | [比較エビデンス数理](comparative_evidence_math.md) | ・独立 Jeffreys Beta-Binomial、RD/RR/E100/reciprocal、U-Grade、12 列提示階層、ゼロ参照確定契約 |
 | **[`comparative-design-inference`](../../openspec/specs/comparative-design-inference/spec.md)** | [デザイン考慮推論数理](design_aware_inference_math.md) | ・1:1 マッチドペア Dirichlet、1:k マッチドセット固定条件付きクラスタブートストラップ、IPTW、Gamma-Poisson 人年 |
+| **[`evidence-decision-consistency`](../../openspec/specs/evidence-decision-consistency/spec.md)** | [決定監査数理](evidence_decision_audit_math.md) | ・決定ラベル非含有特徴量、凍結範囲付き Gower、HAC と共クラスタ率、先例検索、Discordance 助言、追記専用台帳 |
 
-### 4.2 数理文書計画中（監査・SAS・横断運用）
+### 4.2 数理文書計画中（SAS・横断運用）
 
 | OpenSpec 仕様 | 現行の依拠先 | 計画文書（[監査](math_coverage_gap_inventory_001_0927.md)） |
 | :--- | :--- | :--- |
-| **[`evidence-decision-consistency`](../../openspec/specs/evidence-decision-consistency/spec.md)** | [責務境界](skill_responsibilities.md) §3（原則のみ） | P1 `evidence_decision_audit_math.md`（Gower／HAC／先例） |
 | **[`sas-proc-freq`](../../openspec/specs/sas-proc-freq/spec.md)** / **[`sas-proc-means`](../../openspec/specs/sas-proc-means/spec.md)** | 各 `SKILL.md` | P2 `sas_compatible_summaries.md`（互換境界・未定義契約） |
 | **[`pass0-analysis-routing`](../../openspec/specs/pass0-analysis-routing/spec.md)** | [責務境界](skill_responsibilities.md) | 原則充足（判定木中心） |
 | **[`shared-dashboard-presentation`](../../openspec/specs/shared-dashboard-presentation/spec.md)** | AGENTS 鉄則 6 | 数式不要（オフライン・テーマ契約） |
@@ -137,3 +138,27 @@ author: Codex (GPT-5) / Antigravity / Cursor (Composer) / Codex (GPT-6)
     - *分割表における高次交互作用と交絡の解釈。*
 18. **Efron, B., & Tibshirani, R. J. (1993)**. *An Introduction to the Bootstrap*. Chapman and Hall/CRC, New York. [ISBN:978-0-412-04231-7](https://www.routledge.com/An-Introduction-to-the-Bootstrap/Efron-Tibshirani/p/book/9780412042317)
     - *多項再標本化（リサンプリング）、モンテカルロ標準誤差（MCSE）、および順位変動評価の統計理論。*
+19. **Gower, J. C. (1971)**. "A general coefficient of similarity and some of its properties." *Biometrics*, 27(4), 857–871. [DOI:10.2307/2528823](https://doi.org/10.2307/2528823)
+    - *Gower 非類似度の原著。範囲による尺度化、比較可能性の重み、欠測がない場合の半正定値性。*
+20. **Gower, J. C., & Legendre, P. (1986)**. "Metric and Euclidean properties of dissimilarity coefficients." *Journal of Classification*, 3, 5–48. [DOI:10.1007/BF01896809](https://doi.org/10.1007/BF01896809)
+    - *非類似度係数の距離性・ユークリッド性の整理。*
+21. **Kaufman, L., & Rousseeuw, P. J. (1990)**. *Finding Groups in Data: An Introduction to Cluster Analysis*. Wiley, New York. ISBN:978-0-471-87876-6
+    - *Gower 非類似度と階層的クラスタリングの標準教科書。*
+22. **Podani, J. (1999)**. "Extending Gower's general coefficient of similarity to ordinal characters." *Taxon*, 48, 331–340. [DOI:10.2307/1224438](https://doi.org/10.2307/1224438)
+    - *順序カテゴリへの Gower 係数の拡張（本ツールキットでは不採用）。*
+23. **Lance, G. N., & Williams, W. T. (1967)**. "A general theory of classificatory sorting strategies: 1. Hierarchical systems." *The Computer Journal*, 9(4), 373–380. [DOI:10.1093/comjnl/9.4.373](https://doi.org/10.1093/comjnl/9.4.373)
+    - *凝集型階層クラスタリングの更新式。*
+24. **Murtagh, F., & Legendre, P. (2014)**. "Ward's hierarchical agglomerative clustering method: Which algorithms implement Ward's criterion?" *Journal of Classification*, 31(3), 274–295. [DOI:10.1007/s00357-014-9161-z](https://doi.org/10.1007/s00357-014-9161-z)
+    - *Ward 法の実装差と平方和基準。*
+25. **Hartigan, J. A., & Wong, M. A. (1979)**. "Algorithm AS 136: A K-means clustering algorithm." *Journal of the Royal Statistical Society: Series C (Applied Statistics)*, 28(1), 100–108. [DOI:10.2307/2346830](https://doi.org/10.2307/2346830)
+    - *標準化 K-means の計算アルゴリズム。*
+26. **Monti, S., Tamayo, P., Mesirov, J., & Golub, T. (2003)**. "Consensus clustering: A resampling-based method for class discovery and visualization of gene expression microarray data." *Machine Learning*, 52, 91–118. [DOI:10.1023/A:1023949509487](https://doi.org/10.1023/A:1023949509487)
+    - *再標本化による共クラスタ率（コンセンサス行列）。*
+27. **Hennig, C. (2007)**. "Cluster-wise assessment of cluster stability." *Computational Statistics & Data Analysis*, 52(1), 258–271. [DOI:10.1016/j.csda.2006.11.025](https://doi.org/10.1016/j.csda.2006.11.025)
+    - *クラスタごとの Jaccard 係数による安定性評価（本ツールキットでは未実装）。*
+28. **Șenbabaoğlu, Y., Michailidis, G., & Li, J. Z. (2014)**. "Critical limitations of consensus clustering in class discovery." *Scientific Reports*, 4, 6207. [DOI:10.1038/srep06207](https://doi.org/10.1038/srep06207)
+    - *コンセンサス行列の解釈上の限界と PAC（本ツールキットでは未実装）。*
+29. **Haber, S., & Stornetta, W. S. (1991)**. "How to time-stamp a digital document." *Journal of Cryptology*, 3, 99–111. [DOI:10.1007/BF00196791](https://doi.org/10.1007/BF00196791)
+    - *ハッシュの連結による電子文書の時刻証明。*
+30. **National Institute of Standards and Technology (2015)**. *Secure Hash Standard (SHS)*. FIPS PUB 180-4. [DOI:10.6028/NIST.FIPS.180-4](https://doi.org/10.6028/NIST.FIPS.180-4)
+    - *SHA-256 の規格。*

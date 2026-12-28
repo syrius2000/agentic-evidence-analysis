@@ -157,7 +157,7 @@ Rscript .agents/skills/vcd-bayesian-evidence-analysis/templates/render_dashboard
 - **カバレッジ監査（不足と記載すべき情報）**: [docs/reference/math_coverage_gap_inventory_001_0927.md](docs/reference/math_coverage_gap_inventory_001_0927.md)
 
 > [!NOTE]
-> 3 次元／2 次元探索、比較エビデンス（独立 Jeffreys / U-Grade / 12列提示: [`comparative_evidence_math.md`](docs/reference/comparative_evidence_math.md)）、デザイン考慮推論（マッチドペア / セット / IPTW / 人年発症率: [`design_aware_inference_math.md`](docs/reference/design_aware_inference_math.md)）は**専用数理正本を充足**しています。Gower／HAC 決定監査の数理文書は上記ギャップ監査の P1 計画文書として策定予定です。現行の規範挙動は `openspec/specs/` と [skill_responsibilities.md](docs/reference/skill_responsibilities.md) を参照してください。
+> 3 次元／2 次元探索、比較エビデンス（独立 Jeffreys / U-Grade / 12列提示: [`comparative_evidence_math.md`](docs/reference/comparative_evidence_math.md)）、デザイン考慮推論（マッチドペア / セット / IPTW / 人年発症率: [`design_aware_inference_math.md`](docs/reference/design_aware_inference_math.md)）、Gower／HAC 決定監査（[`evidence_decision_audit_math.md`](docs/reference/evidence_decision_audit_math.md)）は**専用数理正本を充足**しています。現行の規範挙動は `openspec/specs/` と [skill_responsibilities.md](docs/reference/skill_responsibilities.md) を参照してください。
 
 代表的一次文献（詳細一覧はポータル §5）:
 
