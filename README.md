@@ -100,7 +100,7 @@ Pass 0の `inspect_data.R` は分析root台帳の対象外です。未指定時�
 | **レポート・描画**<br>(Pass 2 / Pass 3) | `rmarkdown`, `knitr`, `DT`, `htmltools`, `htmlwidgets`, `ggplot2`, `gt`, `katex`, `commonmark`, `xml2` | `render_dashboard.R`、各スキルの HTML ダッシュボードおよび個別レポート生成（`commonmark` と `xml2` は `vcd-categorical-reporting` の Pass 3 で必須） |
 | **任意・テスト用**<br>(一括導入の対象外) | `systemfonts`, `kableExtra`, `testthat`, `DescTools` | `systemfonts`: 日本語フォントの検出（未導入時は OS 別の既定候補を使用）、`kableExtra`: 旧 `report.Rmd` の表オプション指定時のみ、`testthat`: `tests/` の一部で必須、`DescTools`: テストの照合用（未導入時は省略） |
 
-`vcd-categorical-analysis` の `analysis.R` は `gt`, `DT`, `htmlwidgets`, `ggplot2` を、`questionnaire-batch-analysis` の `batch_runner.R` は `ggplot2` を、計算の開始時点で要求します。
+`vcd-categorical-analysis` の `analysis.R` が計算の開始時点で要求するのは `jsonlite` と `digest` だけです。`gt`、`DT`、`htmlwidgets`、Pandoc がなければ、それを使う表だけを省いて計算を完了し、`run_meta.json` の `omitted_artifacts` に記録します。`questionnaire-batch-analysis` の `batch_runner.R` は、計算の開始時点で `ggplot2` を要求します。
 
 #### 事前一括インストール用 R コマンド
 

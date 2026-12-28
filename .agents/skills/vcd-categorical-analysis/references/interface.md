@@ -23,7 +23,7 @@
 - `first16`: 要求 run ID の先頭16文字
 - `_N`: 既存 run との衝突回避サフィックス
 
-`requested_run_id`、`analysis_signature`、`run_state` を `run_meta.json` に記録する。出力ディレクトリの確保は atomic reservation とし、`run_state` は `allocated`、`profile_complete`、`render_in_progress`、`render_complete` の順に遷移する。canonical経路では、存在しない `--data` を含む個別入力上書き引数を受け付けない。
+`requested_run_id`、`analysis_signature`、`run_state` を `run_meta.json` に記録する。出力ディレクトリの確保は atomic reservation とし、`run_state` は `active`（実行中）から `completed`（正常完了）または `failed`（異常終了）へ遷移し、確定後の封緘で `sealed` になる。canonical経路では、存在しない `--data` を含む個別入力上書き引数を受け付けない。
 
 ---
 
@@ -31,11 +31,15 @@
 
 | ファイル名 | 形式 | 説明 |
 | :--- | :--- | :--- |
-| `run_meta.json` | JSON | run 識別子、`analysis_signature`、`run_state` |
-| `data_profile.json` | JSON | Pass 1 プロファイリング結果 |
+| `run_meta.json` | JSON | run 識別子、`analysis_signature`、`run_state`、`omitted_artifacts`（省いた表と理由。なければ空配列） |
+| `results_manifest.json` | JSON | 成果物のSHA-256一覧（改ざん検知） |
 | `categorical_results.json` | JSON | **Interface 3.0 正本結果データ（スキーマ適合）** |
+| `evidence_profile.json` | JSON | セル単位の証拠プロファイル |
 | `residuals_table.csv` | CSV | セル単位残差・診断・事後統計量一覧 |
 | `quarantine_cells.csv` | CSV | 隔離セル（$O=0, E<5, h \ge 0.80$）一覧 |
+| `gt_residuals_<label>.html` | HTML | 観測度数と Pearson 残差の行列（`gt` がなければ省略） |
+| `dt_residuals_<label>.html` | HTML | セル残差のインタラクティブ表（`DT`・`htmlwidgets`・Pandoc がなければ省略） |
+| `session_info.txt` | テキスト | R の環境情報 |
 | `dashboard.html` | HTML | **完全オフライン Scientific Dashboard（外部参照ゼロ）** |
 | `executive_summary.md` | Markdown | Pass 2 AI Narrative 考察レポート（日本語） |
 

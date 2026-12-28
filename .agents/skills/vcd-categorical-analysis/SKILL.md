@@ -1,6 +1,6 @@
 ---
 name: vcd-categorical-analysis
-description: "Use when performing nominal two-way categorical analysis through the profile, render, expert narrative, quality-check, and dashboard workflow."
+description: "Use when performing nominal two-way categorical analysis through the canonical R run, expert narrative, quality-check, and dashboard workflow."
 license: MIT
 metadata:
   author: vcd-categorical-analysis-skill
@@ -30,7 +30,7 @@ metadata:
 ## 2. 必須ワークフロー（Pass 0 + エージェント3ステップ）
 
 1. **Pass 0（Consultation）**: `vcd-pass0-consultation`で入力品質、変数、度数列、構造的ゼロ、標本単位、実務上の問いを確認し、承認済みの`analysis_config.json`を確定する。
-2. **Step 1（Canonical R）**: 確定設定から`categorical_results.json`（Interface 3.0）、`residuals_table.csv`、`quarantine_cells.csv`、`session_info.txt`、統制メタデータ（`run_meta.json`）、および改ざん検知マニフェスト（`results_manifest.json`）を生成する。出力root直下には `runs_index.jsonl` および `latest.json` が更新される（run ディレクトリ内の `run_state.json` は廃止・`run_meta.json` に一本化）。
+2. **Step 1（Canonical R）**: 確定設定から`categorical_results.json`（Interface 3.0）、`residuals_table.csv`、`quarantine_cells.csv`、`session_info.txt`、統制メタデータ（`run_meta.json`）、および改ざん検知マニフェスト（`results_manifest.json`）を生成する。出力root直下には `runs_index.jsonl` および `latest.json` が更新される（run ディレクトリ内の `run_state.json` は廃止・`run_meta.json` に一本化）。計算に必要なのは `jsonlite` と `digest` だけで、`gt`・`DT`・`htmlwidgets`・Pandoc がなければ該当する表だけを省いて完了し、`run_meta.json` の `omitted_artifacts` に記録する。
 3. **Step 2（AI Review）**: JSONを読み、7ステップ考察契約に従って日本語の`executive_summary.md`を作成する。
 4. **Step 3（Report）**: 完全オフライン`dashboard.Rmd`をレンダリングし、調整標準化残差、条件付きestimand、効果量、不確実性を中心とした外部リソースゼロの`dashboard.html`を生成・確認する。モザイク図は現行canonicalの主表示・必須成果物ではない。
 
