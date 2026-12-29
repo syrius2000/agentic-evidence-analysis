@@ -92,14 +92,37 @@ json_path <- find_questionnaire_json_under_run(run_dir)
 output_dir <- dirname(json_path)
 summ_path <- file.path(run_dir, "executive_summary.md")
 
+# 有限の数値1個だけを返す。欠損・文字列の "NA"・未記録は NA_real_ にする。
+as_single_number <- function(x) {
+  v <- suppressWarnings(as.numeric(unlist(x)))
+  if (length(v) == 1L && is.finite(v)) v else NA_real_
+}
+
+# summary.csv から、表示する設問の行を選ぶ。1行に決まらなければ NULL（別の設問の値を出さない）。
+read_question_summary_row <- function(run_dir, question_id) {
+  path <- file.path(run_dir, "summary.csv")
+  if (!file.exists(path)) {
+    return(NULL)
+  }
+  # "001" のような設問IDを保つため、すべて文字列で読む
+  s <- utils::read.csv(path, colClasses = "character", na.strings = c("", "NA"))
+  hit <- which(s$question_id == as.character(question_id))
+  if (length(hit) == 1L) s[hit, , drop = FALSE] else NULL
+}
+
 if (file.exists(json_path)) {
   res <- jsonlite::fromJSON(json_path)
   dataset_nm <- res$survey_id %||% "Survey"
   q_label <- res$question_label %||% res$question_id
   n_total <- res$n_used
-  cramers_v <- res$cramers_v
-  max_res <- res$max_abs_pearson_res
-  p_val <- res$p_value
+  # batch_runner.R の出力に合わせる。Cramér's V は summary.csv だけにある。
+  # p値と最大残差は、丸めのない summary.csv を優先し、なければ JSON の値を使う。
+  summary_row <- read_question_summary_row(run_dir, res$question_id)
+  cramers_v <- as_single_number(summary_row$cramer_v_marginal)
+  max_res <- as_single_number(summary_row$max_abs_pearson_res)
+  if (is.na(max_res)) max_res <- as_single_number(res$residuals$max_abs)
+  p_val <- as_single_number(summary_row$p_value)
+  if (is.na(p_val)) p_val <- as_single_number(res$statistic$p_value)
 } else {
   stop("questionnaire_results.json が見つかりません。Pass 1 を実行してください。")
 }
@@ -223,12 +246,9 @@ cat(paste0(
 ```
 
 ```{r stats-cards, results='asis'}
-cv_display <- if (!is.null(cramers_v) && length(cramers_v) && !is.na(cramers_v)) {
-  sprintf("%.4f", as.numeric(cramers_v))
-} else {
-  "N/A"
-}
-p_display <- if (!is.null(p_val) && !is.na(p_val)) {
+cv_display <- if (!is.na(cramers_v)) sprintf("%.4f", cramers_v) else "N/A"
+max_res_display <- if (!is.na(max_res)) sprintf("%.2f", max_res) else "N/A"
+p_display <- if (!is.na(p_val)) {
   if (p_val < 0.001) "< 0.001" else sprintf("%.4f", p_val)
 } else {
   "N/A"
@@ -238,7 +258,7 @@ cat(paste0(
   '<div class="stats-grid">',
   '<div class="stat-card"><div class="value">', n_total, "</div>",
   '<div class="label">\u6709\u52b9\u56de\u7b54\u6570</div></div>',
-  '<div class="stat-card"><div class="value">', sprintf("%.2f", max_res), "</div>",
+  '<div class="stat-card"><div class="value">', max_res_display, "</div>",
   '<div class="label">\u6700\u5927\u6b8b\u5dee\uff08\u7d76\u5bfe\u5024\uff09</div></div>',
   '<div class="stat-card"><div class="value">', p_display, "</div>",
   '<div class="label">P\u5024</div></div>',
@@ -258,9 +278,20 @@ cat("\n</div>\n")
 
 <div class="section-title">&#128200; ピアソン残差プロット</div>
 
-<div class="img-container">
-<img src="figures/residual_plot.png" alt="residual plot" style="max-width:100%; border-radius:4px;">
-</div>
+```{r residual-plot, results='asis'}
+# 図は設問フォルダの figures/ にある。HTML を単体で開けるよう、画像そのものを埋め込む。
+plot_path <- file.path(output_dir, "figures", "residual_plot.png")
+cat('<div class="img-container">\n')
+if (file.exists(plot_path)) {
+  cat(sprintf(
+    '<img src="%s" alt="residual plot" style="max-width:100%%; border-radius:4px;">\n',
+    knitr::image_uri(plot_path)
+  ))
+} else {
+  cat("<p>残差プロットの画像（figures/residual_plot.png）が見つかりません。</p>\n")
+}
+cat("</div>\n")
+```
 
 <details class="glossary-box" style="background:#fff; padding:15px; border-radius:8px; box-shadow:0 4px 12px rgba(0,0,0,0.05); font-size:12px; margin-top:24px;">
 <summary style="font-weight:bold; color:#152238; cursor:pointer;">&#128218; 統計指標の用語解説</summary>

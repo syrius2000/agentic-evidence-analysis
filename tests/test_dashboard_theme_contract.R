@@ -243,11 +243,11 @@ jsonlite::write_json(
   list(
     survey_id = "theme_demo",
     question_id = "q01_theme",
-    question_label = "Theme Demo",
+    analysis_type = "nominal_2way",
+    n_total = 100L,
     n_used = 100L,
-    cramers_v = 0.21,
-    max_abs_pearson_res = 1.4,
-    p_value = 0.012
+    statistic = list(method = "chisq", value = 6.3, p_value = 0.012),
+    residuals = list(max_abs = 1.4, max_cell = "A:B")
   ),
   file.path(tmp_q, "questionnaire_results.json"),
   auto_unbox = TRUE,
