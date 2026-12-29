@@ -28,9 +28,15 @@
 ## リポジトリと分析上の境界
 
 - スキルの管理対象は `.agents/skills` のみ。`.cursor/skills` を作成・復元しない。
-- 共通R基盤は `.agents/shared`、数理リファレンスは `docs/reference`、規範的な挙動は現行 `openspec/specs/` で管理する。
+- 共通R基盤は `.agents/shared`、数理リファレンスは `docs/implementation`、規範的な挙動は現行 `openspec/specs/` で管理する。
 - P値単独や一律閾値で重要性を自動判定しない。効果量、証拠、不確実性、影響度、安定性、実務判断を区別する。
 - 独立ブラインドQAはユーザーが明示的に起動した場合のみ、`blind-qa-cycle` スキルに従って実施する。
+
+## docs の置き場
+
+- `docs/design/`: 構想・設計（なぜそう決めたか）。各文書に日付と状態（採用・保留・却下）を書き、[索引](docs/design/README.md)にも載せる。却下した案も消さずに残す。
+- `docs/implementation/`: 実装（どう作ったか）。数式、入力の契約、手順、運用の規約。
+- `docs/Artifacts/` は作業記録（計画書・QA）、`docs/Archives/` は完了分で、上の2つには移さない。
 
 ## 検証と報告
 
@@ -41,7 +47,8 @@
 ## 詳細な正本
 
 - 利用方法: `README.md` と各 `.agents/skills/*/SKILL.md`
-- スキル間の責務: `docs/reference/skill_responsibilities.md`
-- 数理リファレンス: `docs/reference/README.md`
+- スキル間の責務: `docs/implementation/skill_responsibilities.md`
+- 構想・設計（決めた理由）: `docs/design/README.md`
+- 数理リファレンス: `docs/implementation/README.md`
 - 成果物の配置: `docs/Artifacts/README.md`
-- 出力スタイル: `docs/reference/output_style_adhd.md`
+- 出力スタイル: `docs/implementation/output_style_adhd.md`

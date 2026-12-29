@@ -12,9 +12,9 @@ v3より前の残差レポートでは、以下の優先順位で統計事実を
 
 ## 2. 共通指標へのポインタ
 
-- [比較エビデンスの数理（v3）](../../../docs/reference/comparative_evidence_math.md)
-- [ピアソン残差の解釈基準](../../../docs/reference/stats_categorical.md)
-- [Cramér's V による効果量判定](../../../docs/reference/stats_categorical.md)
+- [比較エビデンスの数理（v3）](../../../docs/implementation/comparative_evidence_math.md)
+- [ピアソン残差の解釈基準](../../../docs/implementation/stats_categorical.md)
+- [Cramér's V による効果量判定](../../../docs/implementation/stats_categorical.md)
 
 ## 3. レポート品質の評価
 

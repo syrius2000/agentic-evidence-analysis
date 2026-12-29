@@ -1,10 +1,10 @@
 # 数理リファレンス・カバレッジ監査と記載すべき情報
 
 created: 2026-09-27 02:56 (JST)
-update: 2026-12-28 20:45 (JST)
+update: 2026-12-29 11:55 (JST)
 author: Cursor (Composer) / Claude (Claude Code)
 
-本文書は、現行 9 スキルおよび `openspec/specs/`（17 capability）に対し、`docs/reference/` の数理解説が十分かを監査した結果である。
+本文書は、現行 9 スキルおよび `openspec/specs/`（17 capability）に対し、`docs/implementation/` の数理解説が十分かを監査した結果である。
 **結論:** 3 次元／2 次元カテゴリカル探索（対数線形・4 軸診断・Dirichlet・CRR）は厚い一方、比較エビデンス・デザイン考慮推論・決定監査・SAS 互換の**専用数理解説が欠落または責務文書への一行要約に留まる**。以下に不足と、新規文書へ記載すべき情報の正本アウトラインを定義する。
 **更新（2026-12-28）:** P0 の 2 文書に続き、P1 の `evidence_decision_audit_math.md` を作成した。残る専用文書は P2 の SAS 互換である。
 
@@ -19,7 +19,7 @@ author: Cursor (Composer) / Claude (Claude Code)
 | :--- | :--- |
 | **充足** | `vcd-bayesian-evidence-analysis`、`vcd-categorical-analysis`（全体効果量・4 軸・多項 Jeffreys／Dirichlet）、`vcd-categorical-reporting`（`comparative_evidence_math.md`）、`comparative-design-analysis`（`design_aware_inference_math.md`）、`evidence-decision-review`（`evidence_decision_audit_math.md`）、Pass 0 の設計境界（責務文書） |
 | **計画中** | SAS PROC 互換の許容誤差・未定義契約（P2） |
-| **ポータル同期** | `docs/reference/README.md` §4（OpenSpec 17 capability マッピング、P0 反映完了） |
+| **ポータル同期** | `docs/implementation/README.md` §4（OpenSpec 17 capability マッピング、P0 反映完了） |
 
 ---
 
@@ -62,7 +62,7 @@ author: Cursor (Composer) / Claude (Claude Code)
 
 ポータル更新（本監査と同時実施）:
 
-- `docs/reference/README.md` — 読解順序・OpenSpec 17 対応・スキル×文書マトリクス・本監査へのリンク
+- `docs/implementation/README.md` — 読解順序・OpenSpec 17 対応・スキル×文書マトリクス・本監査へのリンク
 - `AGENTS.md` / リポジトリ `README.md` — 比較・デザイン・監査への導線と不足明示
 
 ---
@@ -230,7 +230,7 @@ author: Cursor (Composer) / Claude (Claude Code)
 2. **概念分離:** Domain / Design / Inference / Contrast / Region / Precision / Decision を節見出しに反映する
 3. **Zero-Guesswork:** 状態コード・列名・バッジはコード／Spec から転記する
 4. **Test Matrix:** 各主要 Scenario に対応する回帰テスト ID（例: `test_comparative_dashboard_qa.R` Q1–Q24）を脚注または表で紐付ける
-5. **一次文献:** DOI/ISBN 付きで `docs/reference/README.md` §5 インデックスへ追記する
+5. **一次文献:** DOI/ISBN 付きで `docs/implementation/README.md` §5 インデックスへ追記する
 6. **非目標:** 因果 NNT の臨床適応拡大、自動規制決定、FWER 保証の主張を書かない
 
 ---

@@ -11,8 +11,8 @@
 
 ## 2. 共通指標へのポインタ
 
-- [カイ二乗検定とピアソン残差](../../../docs/reference/stats_categorical.md)
-- [Cramér's V による関連の強さ（効果量）](../../../docs/reference/stats_categorical.md)
+- [カイ二乗検定とピアソン残差](../../../docs/implementation/stats_categorical.md)
+- [Cramér's V による関連の強さ（効果量）](../../../docs/implementation/stats_categorical.md)
 
 ## 3. 現行リファレンス
 

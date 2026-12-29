@@ -1,7 +1,7 @@
 # HANDOFF.md — 保留中の検討の引き継ぎ
 
 created: 2026-12-29 09:18 (JST)
-update: 2026-12-29 09:18 (JST)
+update: 2026-12-29 11:55 (JST)
 author: Claude (Claude Code)
 
 保留した検討を、あとで再開するためのメモである。規則は [AGENTS.md](AGENTS.md)、計画書の置き場は [`docs/Artifacts/README.md`](docs/Artifacts/README.md) に従う。
@@ -37,5 +37,5 @@ author: Claude (Claude Code)
 
 ### 背景資料
 
-- [「どれだけの差なら意味があるか」の決め方：MCID と判断分析](docs/reference/meaningful_difference_and_judgment_analysis.md)（過去の判断から学ぶときの注意は §6）
-- [決定監査の統計数理](docs/reference/evidence_decision_audit_math.md)（先例検索と台帳）
+- [「どれだけの差なら意味があるか」の決め方：MCID と判断分析](docs/design/meaningful_difference_and_judgment_analysis.md)（過去の判断から学ぶときの注意は §6）
+- [決定監査の統計数理](docs/implementation/evidence_decision_audit_math.md)（先例検索と台帳）

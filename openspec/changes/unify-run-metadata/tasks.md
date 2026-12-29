@@ -147,7 +147,7 @@
 - [x] **5.1 共通リファレンス・ガイド更新**
   - `README.md`
   - `docs/Artifacts/README.md`
-  - `docs/reference/skill_responsibilities.md`
+  - `docs/implementation/skill_responsibilities.md`
   - **確認方法**: `git diff` による差分確認。
 - [x] **5.2 [ユーザー承認完了] AGENTS.md の変更**
   - **実施内容**: ユーザー明示承認に基づき、「3. 解析成果物をrun単位で分離する」へ統一メタデータ規約（`run_meta.json` / `results_manifest.json` 正本、出力 root 直下の `runs_index.jsonl` / `latest.json` / `.run_locks`、早期失敗 `run_state.json` 例外維持）を反映。

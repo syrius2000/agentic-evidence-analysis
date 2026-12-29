@@ -9,8 +9,8 @@
 >
 > - [現行スキル契約 (SKILL.md)](SKILL.md)
 > - [3次元分析契約 (three_way_contract.md)](references/three_way_contract.md)
-> - [3次元カテゴリカル探索の数理](../../../docs/reference/three_way_models.md)
-> - [統計数理リファレンス・ポータル](../../../docs/reference/README.md)
+> - [3次元カテゴリカル探索の数理](../../../docs/implementation/three_way_models.md)
+> - [統計数理リファレンス・ポータル](../../../docs/implementation/README.md)
 
 ---
 

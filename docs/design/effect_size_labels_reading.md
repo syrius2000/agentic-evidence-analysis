@@ -1,9 +1,11 @@
 # 効果量の「小・中・大」をどう読むか：コーエン、テューキー、大きな集団
 
 created: 2026-12-29 09:36 (JST)
-update: 2026-12-29 10:00 (JST)
+update: 2026-12-29 11:55 (JST)
 author: Claude Code (Claude Sonnet 5.6)
 関連スキル: `vcd-categorical-analysis`、`questionnaire-batch-analysis`、`vcd-bayesian-evidence-analysis`
+
+**状態:** 採用（2026-12-29）。ラベルを参考扱いにする方針は、レポートに反映済みです。
 
 統計に詳しくない人向けの読み物です。先に結論を4つ挙げます。
 
@@ -40,7 +42,7 @@ Jacob Cohen, *Statistical Power Analysis for the Behavioral Sciences*。初版�
 \text{V の境界} = \frac{0.1,\ 0.3,\ 0.5}{\sqrt{df^*}}, \qquad df^* = \min(\text{行数}-1,\ \text{列数}-1)
 ```
 
-値の一覧は[カテゴリカル分析の基礎 3.2節](stats_categorical.md#32-jacob-cohen-1988-の効果量判定基準)にあります。「小」の境界より下を「小に満たない（negligible）」と呼ぶのは、本リポジトリの区分名です。
+値の一覧は[カテゴリカル分析の基礎 3.2節](../implementation/stats_categorical.md#32-jacob-cohen-1988-の効果量判定基準)にあります。「小」の境界より下を「小に満たない（negligible）」と呼ぶのは、本リポジトリの区分名です。
 
 ## 2. テューキーと「探索的データ解析」
 
@@ -121,7 +123,7 @@ Physicians' Health Study のアスピリン部門（1989年、22,071人、平均
 
 | 資料 | 確かめた範囲 |
 | :--- | :--- |
-| Cohen, J. (1988). *Statistical Power Analysis for the Behavioral Sciences* (2nd ed.) | 本文（25〜26、219〜227、532〜535ページ付近）。[カテゴリカル分析の基礎](stats_categorical.md)に挙げた PDF で確認 |
+| Cohen, J. (1988). *Statistical Power Analysis for the Behavioral Sciences* (2nd ed.) | 本文（25〜26、219〜227、532〜535ページ付近）。[カテゴリカル分析の基礎](../implementation/stats_categorical.md)に挙げた PDF で確認 |
 | 同、初版（1969）と改訂版（1977） | 第2版の序文にある年の記載のみ。本文は未確認 |
 | Tukey, J. W. (1977). *Exploratory Data Analysis*. Addison-Wesley | 書誌のみ。**本文、言い回し、ページは未確認** |
 | Tukey, J. W. (1980). "We need both exploratory and confirmatory". *The American Statistician*, 34, 23–25. [DOI](https://doi.org/10.1080/00031305.1980.10482706) | 書誌のみ |
