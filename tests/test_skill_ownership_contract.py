@@ -54,7 +54,7 @@ def test_repository_guides_define_canonical_ownership_without_legacy_wording():
     for pointer in (
         "`README.md`",
         "`openspec/specs/`",
-        "`docs/reference/skill_responsibilities.md`",
+        "`docs/implementation/skill_responsibilities.md`",
         "`.agents/skills/*/SKILL.md`",
     ):
         assert pointer in agents
@@ -198,11 +198,11 @@ def test_categorical_docs_forbid_retired_two_pass_flow():
 def test_pass0_applicability_boundary_matches_governance_matrix():
     pass0_text = read(".agents/skills/vcd-pass0-consultation/SKILL.md")
     agents_text = read("AGENTS.md")
-    responsibilities_text = read("docs/reference/skill_responsibilities.md")
+    responsibilities_text = read("docs/implementation/skill_responsibilities.md")
 
     # AGENTS.md は適用範囲の表を持たず、各スキルと責務解説へ委ねる。
     assert "Pass 0を適用する範囲" in agents_text
-    assert "`docs/reference/skill_responsibilities.md`" in agents_text
+    assert "`docs/implementation/skill_responsibilities.md`" in agents_text
 
     # Mandatory contracts
     for doc in (pass0_text, responsibilities_text):
@@ -229,7 +229,8 @@ def test_repository_skill_references_resolve_to_canonical_inventory():
     active_paths = [
         ROOT / "README.md",
         ROOT / "AGENTS.md",
-        *sorted((ROOT / "docs" / "reference").glob("*.md")),
+        *sorted((ROOT / "docs" / "design").glob("*.md")),
+        *sorted((ROOT / "docs" / "implementation").glob("*.md")),
         *sorted((ROOT / ".agents" / "skills").glob("**/SKILL.md")),
     ]
 

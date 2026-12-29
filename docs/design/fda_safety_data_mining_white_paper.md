@@ -4,6 +4,8 @@ created: 2026-10-02 (JST)
 source_checked: 2026-10-02 (JST)
 source_type: FDA web white paper
 
+**状態:** 採用（2026-10-02）。安全性の閾値を文脈で決めるための背景資料として使い、`δ` の数値の根拠にはしない。
+
 ## 出典
 
 - 発行機関: U.S. Food and Drug Administration (FDA), FDA Data Mining Council

@@ -23,4 +23,4 @@
 - [GLM/GNMと適合度](references/glm-gnm-goodness.md)
 - [残差から考察へ変換する手順](references/ai-narrative-workflow.md)
 - [順序尺度・Likertの補足](references/ordinal-likert-advanced.md)
-- [統計数理リファレンス](../../../docs/reference/stats_categorical.md)
+- [統計数理リファレンス](../../../docs/implementation/stats_categorical.md)

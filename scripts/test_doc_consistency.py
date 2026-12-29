@@ -81,9 +81,9 @@ def main() -> int:
     # AGENTS.md は規則と参照先だけを持つ。slug対応の実体は README と evidence-run-layout で照合する。
     agents = read("AGENTS.md")
     readme = read("README.md")
-    responsibilities = read("docs/reference/skill_responsibilities.md")
+    responsibilities = read("docs/implementation/skill_responsibilities.md")
     require("evidence_runs/<skill_slug>/" in agents, "AGENTS.md に成果物の保存先規則がありません")
-    for pointer in ("README.md", "openspec/specs/", "docs/reference/skill_responsibilities.md"):
+    for pointer in ("README.md", "openspec/specs/", "docs/implementation/skill_responsibilities.md"):
         require(f"`{pointer}`" in agents, f"AGENTS.md に正本への参照がありません: {pointer}")
     for skill, slug in runtime_map.items():
         require(f"`{skill}` | `evidence_runs/{slug}/`" in readme,

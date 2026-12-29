@@ -15,7 +15,7 @@ assert_true <- function(cond, msg) {
 }
 
 cat("=== 1. Test comparative_evidence_math.md Contracts ===\n")
-comp_math_path <- "docs/reference/comparative_evidence_math.md"
+comp_math_path <- "docs/implementation/comparative_evidence_math.md"
 assert_true(file.exists(comp_math_path), "comparative_evidence_math.md exists")
 comp_lines <- readLines(comp_math_path, encoding = "UTF-8", warn = FALSE)
 comp_text <- paste(comp_lines, collapse = "\n")
@@ -106,7 +106,7 @@ assert_true(grepl("posterior_eti", comp_text, fixed = TRUE), "Documents posterio
 assert_true(grepl("NON_INTEGER_COUNT", comp_text, fixed = TRUE), "Documents NON_INTEGER_COUNT strict rejection")
 
 cat("\n=== 2. Test design_aware_inference_math.md Contracts ===\n")
-design_math_path <- "docs/reference/design_aware_inference_math.md"
+design_math_path <- "docs/implementation/design_aware_inference_math.md"
 assert_true(file.exists(design_math_path), "design_aware_inference_math.md exists")
 design_lines <- readLines(design_math_path, encoding = "UTF-8", warn = FALSE)
 design_text <- paste(design_lines, collapse = "\n")

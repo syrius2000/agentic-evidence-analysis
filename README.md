@@ -66,7 +66,7 @@ npx skills add syrius2000/agentic-evidence-analysis
 
 > 「`examples/titanic.csv` を Class × Sex × Survived で分析したい。まずは `vcd-pass0-consultation` スキルでデータの性質を検分して、分析設定を作って。」
 
-エージェントへの依頼時は、結論・次の行動・未検証事項が分かるように、[`docs/reference/output_style_adhd.md`](docs/reference/output_style_adhd.md) の出力方針を適用します。この方針は独立したSkillではありません。
+エージェントへの依頼時は、結論・次の行動・未検証事項が分かるように、[`docs/implementation/output_style_adhd.md`](docs/implementation/output_style_adhd.md) の出力方針を適用します。この方針は独立したSkillではありません。
 
 ### 3. R コマンドラインから実行する
 
@@ -99,9 +99,9 @@ Rscript .agents/skills/vcd-bayesian-evidence-analysis/templates/render_dashboard
 | **[vcd-pass0-consultation](.agents/skills/vcd-pass0-consultation/SKILL.md)** | 事前相談 | データ検分、次元削減・層別解析の提案、観察デザインの検証・ルーティング（`analysis_config.json` / `routing_decision.json` 作成） |
 | **[vcd-bayesian-evidence-analysis](.agents/skills/vcd-bayesian-evidence-analysis/SKILL.md)** | 3次元正本 | 3次元集計表の 9 階層対数線形モデル、新 4 軸セル診断、明示式 BIC、Dirichlet 事後推論、HTML レポート生成 |
 | **[vcd-categorical-analysis](.agents/skills/vcd-categorical-analysis/SKILL.md)** | 2次元正本 | 名義 2 変数の全体効果量（Cramér's V、Bergsma 補正）、調整標準化残差ヒートマップ、新 4 軸セル診断、多項 Jeffreys 事前推論、条件付き事後分布、11 セクション完全オフライン Scientific Dashboard 生成。3次元以上は `vcd-bayesian-evidence-analysis` へ委譲 |
-| **[vcd-categorical-reporting](.agents/skills/vcd-categorical-reporting/SKILL.md)** | 比較報告 | 独立 2 群（または対照群 vs 各群）の比較エビデンス（RD/RR/E100/reciprocal・方向支持/実務領域/U-Grade）、12 列提示階層、ゼロセル確定挙動、安全性（SOC/PT 重複排除）および処方スクリーニング。Pass 2のAI要約を確定後、全文とスキルIDを含む自己完結HTMLをPass 3で生成する。数理正本: [`docs/reference/comparative_evidence_math.md`](docs/reference/comparative_evidence_math.md) |
-| **[comparative-design-analysis](.agents/skills/comparative-design-analysis/SKILL.md)** | デザイン推論 | マッチドペア（Dirichlet 厳密期待値）、マッチドセット（固定条件付きクラスタブートストラップ）、IPTW（PS 再適合患者ブートストラップ）、人年発症率（共役 Gamma-Poisson 率推論）。数理正本: [`docs/reference/design_aware_inference_math.md`](docs/reference/design_aware_inference_math.md) |
-| **[evidence-decision-review](.agents/skills/evidence-decision-review/SKILL.md)** | 決定監査 | 決定ラベル非含有特徴量、Gower・HAC、先例検索（QA Review Candidate、自動決定排除）。数理正本: [`docs/reference/evidence_decision_audit_math.md`](docs/reference/evidence_decision_audit_math.md) |
+| **[vcd-categorical-reporting](.agents/skills/vcd-categorical-reporting/SKILL.md)** | 比較報告 | 独立 2 群（または対照群 vs 各群）の比較エビデンス（RD/RR/E100/reciprocal・方向支持/実務領域/U-Grade）、12 列提示階層、ゼロセル確定挙動、安全性（SOC/PT 重複排除）および処方スクリーニング。Pass 2のAI要約を確定後、全文とスキルIDを含む自己完結HTMLをPass 3で生成する。数理正本: [`docs/implementation/comparative_evidence_math.md`](docs/implementation/comparative_evidence_math.md) |
+| **[comparative-design-analysis](.agents/skills/comparative-design-analysis/SKILL.md)** | デザイン推論 | マッチドペア（Dirichlet 厳密期待値）、マッチドセット（固定条件付きクラスタブートストラップ）、IPTW（PS 再適合患者ブートストラップ）、人年発症率（共役 Gamma-Poisson 率推論）。数理正本: [`docs/implementation/design_aware_inference_math.md`](docs/implementation/design_aware_inference_math.md) |
+| **[evidence-decision-review](.agents/skills/evidence-decision-review/SKILL.md)** | 決定監査 | 決定ラベル非含有特徴量、Gower・HAC、先例検索（QA Review Candidate、自動決定排除）。数理正本: [`docs/implementation/evidence_decision_audit_math.md`](docs/implementation/evidence_decision_audit_math.md) |
 | **[questionnaire-batch-analysis](.agents/skills/questionnaire-batch-analysis/SKILL.md)** | バッチ処理 | アンケート複数設問の設定ファイルに基づく自動一括集計とサマリー量産 |
 | **[sas-proc-freq](.agents/skills/sas-proc-freq/SKILL.md)** | SAS 互換集計 | PROC FREQ 互換の度数・分割表、独立性検定、2×2効果量、Fisher 正確検定、Monte Carlo 推定 |
 | **[sas-proc-means](.agents/skills/sas-proc-means/SKILL.md)** | SAS 互換記述統計 | PROC MEANS 互換の記述統計、CLASS 群化、FREQ/WEIGHT、VARDEF、QNTLDEF 1〜5 |
@@ -125,7 +125,7 @@ flowchart LR
 
 3次元集計表の `vcd-bayesian-evidence-analysis` では、Pass 0の相談、R計算、AIによる結果レビュー、HTMLレポート生成という4段階を代表的な流れとして使います。他スキルは固有の手順・成果物を持つため、各スキルの説明に従ってください。
 
-統計手法の概要は、全体構造、効果、証拠、不確実性、数値安定性を区別して扱うことです。数式、モデル、推論条件と限界は [統計リファレンスポータル](docs/reference/README.md) を参照してください。P値だけで実務的重要性を決めたり、探索結果を自動的な規制判断に使ったりしません。
+統計手法の概要は、全体構造、効果、証拠、不確実性、数値安定性を区別して扱うことです。数式、モデル、推論条件と限界は [統計リファレンスポータル](docs/implementation/README.md) を参照してください。P値だけで実務的重要性を決めたり、探索結果を自動的な規制判断に使ったりしません。
 
 ---
 
@@ -168,11 +168,11 @@ Pass 0の `inspect_data.R` は分析root台帳の対象外です。未指定時�
 
 本ツールキットの統計数理手法は、国際的に認知された学術論文および標準教科書（一次情報）に厳密に依拠しています。
 
-- **ポータル（読解順・OpenSpec 17 対応・スキル別リンク）**: [docs/reference/README.md](docs/reference/README.md)
-- **カバレッジ監査（不足と記載すべき情報）**: [docs/reference/math_coverage_gap_inventory_001_0927.md](docs/reference/math_coverage_gap_inventory_001_0927.md)
+- **ポータル（読解順・OpenSpec 17 対応・スキル別リンク）**: [docs/implementation/README.md](docs/implementation/README.md)
+- **カバレッジ監査（不足と記載すべき情報）**: [docs/implementation/math_coverage_gap_inventory_001_0927.md](docs/implementation/math_coverage_gap_inventory_001_0927.md)
 
 > [!NOTE]
-> 3 次元／2 次元探索、比較エビデンス（独立 Jeffreys / U-Grade / 12列提示: [`comparative_evidence_math.md`](docs/reference/comparative_evidence_math.md)）、デザイン考慮推論（マッチドペア / セット / IPTW / 人年発症率: [`design_aware_inference_math.md`](docs/reference/design_aware_inference_math.md)）、Gower／HAC 決定監査（[`evidence_decision_audit_math.md`](docs/reference/evidence_decision_audit_math.md)）は**専用数理正本を充足**しています。現行の規範挙動は `openspec/specs/` と [skill_responsibilities.md](docs/reference/skill_responsibilities.md) を参照してください。
+> 3 次元／2 次元探索、比較エビデンス（独立 Jeffreys / U-Grade / 12列提示: [`comparative_evidence_math.md`](docs/implementation/comparative_evidence_math.md)）、デザイン考慮推論（マッチドペア / セット / IPTW / 人年発症率: [`design_aware_inference_math.md`](docs/implementation/design_aware_inference_math.md)）、Gower／HAC 決定監査（[`evidence_decision_audit_math.md`](docs/implementation/evidence_decision_audit_math.md)）は**専用数理正本を充足**しています。現行の規範挙動は `openspec/specs/` と [skill_responsibilities.md](docs/implementation/skill_responsibilities.md) を参照してください。
 
 代表的一次文献（詳細一覧はポータル §5）:
 
@@ -201,7 +201,7 @@ Pass 0の `inspect_data.R` は分析root台帳の対象外です。未指定時�
 | 2026-10-13 〜 10-14 | 分析系スキルの品質改善と run メタデータの統一（HTML・数式の段階は未完了） | [計画001](docs/Artifacts/plans/implementation_plan_001_1013.md) |
 | 2026-11-09 〜 12-29 | 要約の Dashboard 統合、決定監査の距離 2.0.0、GitHub 上の数式表示の修正、入力検証の強化 | [018](docs/Archives/archived_summary_018_1229.md) |
 
-v3.0 より前の開発履歴は、ブランチ `backup/pre-v3-baseline` に保存しています。仕様の変遷は [OpenSpec supersession map](docs/reference/spec_supersession_map.md) と [`openspec/changes/archive/`](openspec/changes/archive/) で確認できます。
+v3.0 より前の開発履歴は、ブランチ `backup/pre-v3-baseline` に保存しています。仕様の変遷は [OpenSpec supersession map](docs/implementation/spec_supersession_map.md) と [`openspec/changes/archive/`](openspec/changes/archive/) で確認できます。
 
 ---
 
@@ -210,7 +210,9 @@ v3.0 より前の開発履歴は、ブランチ `backup/pre-v3-baseline` に保�
 このリポジトリは、統計スキル・schema・統計品質契約・Rテンプレート・統計回帰テストの正本です。一般コード・SQLコード理解は `Productivity-Skill`、RWD/DB実行・統合ハブは `rwd-mysql-skill-toolkit` が担当します。エージェントが本リポジトリで作業する際の契約は [AGENTS.md](AGENTS.md) を参照してください。
 
 - 規範仕様: [`openspec/specs/`](openspec/specs/)
-- スキル間の責務: [`docs/reference/skill_responsibilities.md`](docs/reference/skill_responsibilities.md)
+- 構想・設計（なぜそう決めたか）: [`docs/design/`](docs/design/README.md)
+- 実装（どう作ったか）: [`docs/implementation/`](docs/implementation/README.md)
+- スキル間の責務: [`docs/implementation/skill_responsibilities.md`](docs/implementation/skill_responsibilities.md)
 - 計画書・QA記録の置き場: [`docs/Artifacts/README.md`](docs/Artifacts/README.md)（完了分は [`docs/Archives/`](docs/Archives/)）
 
 変更後の確認コマンド（Python の検査には `pytest` を使います）:
