@@ -642,7 +642,7 @@ manifest_roles <- function(skill) {
   base_roles <- switch(skill,
     "vcd-bayesian-evidence-analysis" = c("primary_results", "report_html", "figure"),
     "vcd-categorical-analysis" = c("primary_results", "diagnostic", "intermediate", "summary_table", "figure", "report_html"),
-    "vcd-categorical-reporting" = c("primary_results", "summary_table", "summary_report", "report_html"),
+    "vcd-categorical-reporting" = c("primary_results", "summary_table", "summary_report", "report_html", "prespecification"),
     "questionnaire-batch-analysis" = c("summary_table", "question_result", "canonical_result", "figure", "report_html"),
     "sas-proc-freq" = c("primary_results", "summary_table", "summary_report", "config"),
     "sas-proc-means" = c("primary_results", "summary_table", "summary_report", "config"),

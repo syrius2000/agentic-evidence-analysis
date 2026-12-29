@@ -24,6 +24,7 @@ local({
     stop("[ERROR] dashboard_theme_tokens.R が見つかりません", call. = FALSE)
   }
   source(tokens_path, local = FALSE)
+  source(file.path(dir, "prespecification.R"), local = FALSE)
 })
 
 # 本Skill限定の探索用既定値。他Skillや共有推論エンジンの既定値は変更しない。
@@ -112,6 +113,12 @@ uncomputed_pairs <- function(summary_df, contrast_pairs, themes) {
   pairs
 }
 
+# 入力にある、その事象と群の度数（発現、対象人数）。行がなければ NA。
+theme_counts <- function(df, theme, group, theme_col, group_col, events_col, total_col) {
+  hit <- df[df[[theme_col]] == theme & df[[group_col]] == group, , drop = FALSE]
+  if (nrow(hit) == 0L) c(NA_real_, NA_real_) else c(hit[[events_col]][[1L]], hit[[total_col]][[1L]])
+}
+
 # 重篤な事象 × 比較の全件。結果がある組は一覧と同じ順、片方の群の行が入力になく
 # 計算できなかった組も、分かる度数だけを添えて最後に残す。
 collect_serious_rows <- function(summary_df, seriousness, uncomputed, df, theme_col, group_col, events_col, total_col) {
@@ -122,10 +129,7 @@ collect_serious_rows <- function(summary_df, seriousness, uncomputed, df, theme_
       target = c(row$target_events, row$target_total), reference = c(row$reference_events, row$reference_total),
       rd = c(row$rd_estimate, row$rd_interval_lower, row$rd_interval_upper), excess_per_100 = row$excess_per_100, computed = TRUE)
   })
-  counts_for <- function(theme, group) {
-    hit <- df[df[[theme_col]] == theme & df[[group_col]] == group, , drop = FALSE]
-    if (nrow(hit) == 0L) c(NA_real_, NA_real_) else c(hit[[events_col]][[1L]], hit[[total_col]][[1L]])
-  }
+  counts_for <- function(theme, group) theme_counts(df, theme, group, theme_col, group_col, events_col, total_col)
   for (pair in uncomputed) {
     if (!pair$theme %in% serious) next
     rows[[length(rows) + 1L]] <- list(theme = pair$theme, target_arm = pair$target, reference_arm = pair$reference,
@@ -214,7 +218,9 @@ generate_comparative_report <- function(
   evidence_overrides = NULL,
   include_design_aware_fisher = FALSE,
   allow_unevaluated = FALSE,
-  serious_col = NULL
+  serious_col = NULL,
+  prespec_path = NULL,
+  class_review_path = NULL
 ) {
   local_utf8_ctype("比較レポート生成")
   primary_delta_was_missing <- missing(primary_delta)
@@ -282,6 +288,26 @@ generate_comparative_report <- function(
   if (anyDuplicated(df[c(theme_col, group_col)])) stop("[DUPLICATE_THEME_GROUP] (theme, group) の重複行を拒絶します")
   if (!is.null(input_data_path) && !file.exists(input_data_path)) stop("[MISSING_INPUT_FILE] 入力ファイルが存在しません")
   if (!is.null(serious_col) && !is_safety_domain) stop("[INVALID_SERIOUS_COLUMN] serious_col は domain = \"safety\" でだけ使えます", call. = FALSE)
+  canonical_df <- list(
+    column_names = names(df), column_types = vapply(df, typeof, character(1L)),
+    column_classes = lapply(df, class), values = unname(df), row_order = seq_len(nrow(df))
+  )
+  df_sha256 <- digest::digest(canonical_df, algo = "sha256", serialize = TRUE, serializeVersion = 2L)
+
+  # 事前の記載と類薬調査の記録。不備や固定後の変更があれば、出力先を予約する前に止まる。
+  if ((!is.null(prespec_path) || !is.null(class_review_path)) && !is_safety_domain) {
+    stop("[INVALID_PRESPEC_DOMAIN] prespec_path と class_review_path は domain = \"safety\" でだけ使えます", call. = FALSE)
+  }
+  prespec <- if (is_safety_domain) {
+    resolve_prespecification(prespec_path, class_review_path, comparison_counts_sha256(df, theme_col, group_col, events_col, total_col), df_sha256)
+  }
+  declared_serious_col <- prespec$spec$seriousness_column
+  if (!is.null(declared_serious_col) && declared_serious_col != "none") {
+    if (!is.null(serious_col) && !identical(serious_col, declared_serious_col)) {
+      stop("[SERIOUS_COLUMN_MISMATCH] serious_col と、事前の記載の seriousness_column が違います", call. = FALSE)
+    }
+    serious_col <- declared_serious_col
+  }
   seriousness <- resolve_theme_seriousness(df, theme_col, serious_col)
 
   # Preflight design-aware evidence provenance before reserving a run directory.
@@ -320,11 +346,6 @@ generate_comparative_report <- function(
       }
     }
   }
-  canonical_df <- list(
-    column_names = names(df), column_types = vapply(df, typeof, character(1L)),
-    column_classes = lapply(df, class), values = unname(df), row_order = seq_len(nrow(df))
-  )
-  df_sha256 <- digest::digest(canonical_df, algo = "sha256", serialize = TRUE, serializeVersion = 2L)
   run_output_dir <- reserve_run_output_dir(out_root = out_root, skill = "vcd-categorical-reporting", run_id = run_id)
 
   # 3. Iterate across themes and contrast pairs
@@ -376,7 +397,7 @@ generate_comparative_report <- function(
           reference_events = x_R,
           reference_total = n_R,
           primary_delta = primary_delta,
-          delta_thresholds = delta_thresholds,
+          delta_thresholds = event_delta_thresholds(prespec, thm, delta_thresholds),
           seed = sub_seed,
           level = level,
           domain = domain
@@ -607,6 +628,11 @@ generate_comparative_report <- function(
     describe_serious_rows(collect_serious_rows(summary_df, seriousness, uncomputed, df, theme_col, group_col, events_col, total_col))
   }
   serious_notes <- if (is_safety_domain) serious_section_notes(seriousness, length(serious_rows))
+  priority <- if (is_safety_domain) {
+    build_priority_rows(prespec, summary_df, evidence_list, contrast_pairs, primary_delta, identical(threshold_source, "default_policy"),
+      function(theme, group) theme_counts(df, theme, group, theme_col, group_col, events_col, total_col), SAFETY_ZERO_MARK)
+  }
+  priority_notes <- if (is_safety_domain) priority_section_notes(prespec, priority$events, SAFETY_ZERO_MARK)
   practical_difference_policy <- list(
     policy_version = if (is_safety_domain) REPORTING_SAFETY_POLICY$version else NULL,
     domain = domain,
@@ -668,7 +694,14 @@ generate_comparative_report <- function(
         vapply(serious_rows, function(cells) paste0("| ", paste(gsub("|", "\\|", cells, fixed = TRUE), collapse = " | "), " |"), character(1L)),
         ""
       ),
-      "### 2-2. 差の大きい順の一覧", "", paste0("- ", ranking_guide), ""
+      "### 2-2. 重視する事象", "", paste0("- ", priority_notes), "",
+      if (length(priority$cells) > 0L) c(
+        paste0("| ", paste(PRIORITY_TABLE_HEADER, collapse = " | "), " |"),
+        "|:---|:---|:---|:---:|:---:|:---:|:---:|:---:|",
+        vapply(priority$cells, function(cells) paste0("| ", paste(gsub("|", "\\|", cells, fixed = TRUE), collapse = " | "), " |"), character(1L)),
+        ""
+      ),
+      "### 2-3. 差の大きい順の一覧", "", paste0("- ", ranking_guide), ""
     ),
     "| テーマ | 比較 | 記述N (T / R) | 記述イベント数 (T / R) | RD 推定値 [区間] | 100人あたり差 (E100) | NNT・NNH-like | RR 推定値 [区間] | 方向支持指標 | 実務領域・U-Grade | 精度指標 (ESS / 区間幅) | 診断バッジ |",
     "|:---|:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---|"
@@ -1962,6 +1995,14 @@ generate_comparative_report <- function(
           paste(vapply(serious_rows, row_html, character(1L), tag = "td"), collapse = "\n"), "</tbody></table></div>")
       } else "", "</section>\n")
   } else ""
+  priority_section_html <- if (is_safety_domain) {
+    paste0('<section id="priority-events" aria-label="重視する事象"><h2>重視する事象</h2>', note_list_html(priority_notes),
+      if (length(priority$cells) > 0L) {
+        paste0('<div class="table-container"><table id="priority-events-table"><thead>',
+          gsub("<th>", '<th scope="col">', row_html(PRIORITY_TABLE_HEADER, "th"), fixed = TRUE), "</thead><tbody>",
+          paste(vapply(priority$cells, row_html, character(1L), tag = "td"), collapse = "\n"), "</tbody></table></div>")
+      } else "", "</section>\n")
+  } else ""
   ranking_guide_html <- if (is_safety_domain) {
     paste0('<section id="ranking-guide" aria-label="一覧の読み方"><h2>差の大きい順の一覧</h2>', note_list_html(ranking_guide), "</section>\n")
   } else ""
@@ -1970,14 +2011,17 @@ generate_comparative_report <- function(
     html_table <- sub('aria-sort="none" tabindex="0" role="columnheader">RD 推定値 [区間]<span class="sort-indicator" aria-hidden="true">↕',
       'aria-sort="descending" tabindex="0" role="columnheader">RD 推定値 [区間]<span class="sort-indicator" aria-hidden="true">▼', html_table, fixed = TRUE)
   }
-  html_content <- paste0(html_head, practical_policy_notice, if (nzchar(practical_notice)) paste0('<p id="practical-evaluation-notice" role="status">', practical_notice, "</p>") else "", serious_section_html, ranking_guide_html, html_toolbar, html_table, html_guide, html_json, html_script)
+  html_content <- paste0(html_head, practical_policy_notice, if (nzchar(practical_notice)) paste0('<p id="practical-evaluation-notice" role="status">', practical_notice, "</p>") else "", serious_section_html, priority_section_html, ranking_guide_html, html_toolbar, html_table, html_guide, html_json, html_script)
 
   writeLines(html_content, html_path)
 
-  manifest <- write_results_manifest(run_output_dir, "vcd-categorical-reporting", list(
-    list(path = "comparative_evidence.json", role = "primary_results"),
-    list(path = "comparative_summary.csv", role = "summary_table"),
-    list(path = "comparative_report.md", role = "summary_report")
+  manifest <- write_results_manifest(run_output_dir, "vcd-categorical-reporting", c(
+    list(
+      list(path = "comparative_evidence.json", role = "primary_results"),
+      list(path = "comparative_summary.csv", role = "summary_table"),
+      list(path = "comparative_report.md", role = "summary_report")
+    ),
+    save_prespec_snapshots(prespec, prespec_path, class_review_path, run_output_dir)
   ))
   input_record <- if (is.null(input_data_path)) {
     list(list(
@@ -2002,6 +2046,7 @@ generate_comparative_report <- function(
         serious_themes = as.list(names(seriousness)[seriousness %in% TRUE]),
         unknown_themes = as.list(names(seriousness)[is.na(seriousness)])
       ),
+      prespecification = if (is_safety_domain) c(prespec$record, list(events = priority$events)),
       results_manifest_sha256 = manifest$manifest_sha256,
       inputs = input_record, config_origin = "api_arguments", data_frame_sha256 = df_sha256,
       data_frame_hash_contract = "R-serialize-v2: column names, types, classes, values, row order",

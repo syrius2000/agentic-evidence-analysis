@@ -1,0 +1,16 @@
+# すべて架空の記入例。実在の薬や添付文書の内容ではない。
+schema_version: ae-class-review-v1
+report_id: demo-001
+searched_on: "2026-12-02"
+group_results_seen: false
+mapping_confirmed_by: 統計担当（架空）
+
+sources:
+  - drug: 架空薬B
+    label_version: 第3版
+    revised_on: "2026-05"
+    section: 重大な副作用
+    url: blank
+    events:
+      - label_term: 肝機能障害
+        event: 肝機能異常

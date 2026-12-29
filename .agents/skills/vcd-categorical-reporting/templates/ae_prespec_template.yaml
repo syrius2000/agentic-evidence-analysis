@@ -1,0 +1,29 @@
+# 有害事象の「事前の記載」の空の型。
+# - 写して、解析ごとの非公開の場所に置く。記入したものを公開リポジトリに入れない。
+# - 群別の結果を見る前に書き、解析の前に固定する（SKILL.md「事前の記載」）。
+# - 決めていない項目は blank のまま。検討して「ない」と決めた項目は none。
+schema_version: ae-prespec-v1
+report_id: blank               # 必須。英数字、ハイフン、下線（例: study1-ae）
+study: blank
+population: blank
+
+written_by: blank
+agreed_by: blank               # 合意した医師など
+written_on: blank              # 例: "2026-12-01"
+group_results_seen: blank      # 群別の結果を見たか。true か false
+
+seriousness_column: blank      # 重篤かどうかの入力列の名前。情報がなければ none。全件表示は止められない
+
+priority_events:
+  status: blank                # specified / none（なし）/ blank（未定）
+  items: []
+  # status を specified にして、items をこの形で書く。
+  # items:
+  #   - event: 入力と同じ事象名
+  #     reason: 重く見る理由
+  #     basis: 根拠（解析計画書の版と章など）
+  #     delta: {value: 1, unit: per_100}    # 気にする差。per_100 / per_1000 / proportion。blank なら解析の共通値
+
+class_review:                  # 類薬調査
+  status: blank                # requested（AIに頼む）/ none / blank
+  drugs: []

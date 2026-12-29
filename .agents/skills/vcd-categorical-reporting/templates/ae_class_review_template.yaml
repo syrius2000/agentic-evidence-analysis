@@ -1,0 +1,18 @@
+# 類薬調査の記録の空の型。群別の計算の前に作る。固定した「事前の記載」には書き足さない。
+# 薬名、版数、改訂年月、調べた日のどれかが欠けた記録は使えない。
+schema_version: ae-class-review-v1
+report_id: blank               # 事前の記載と同じもの
+searched_on: blank             # 例: "2026-12-02"
+group_results_seen: blank      # 調べた時点で、群別の結果を見ていたか。true か false
+mapping_confirmed_by: blank    # 事象名の対応を確かめた人
+
+sources:
+  - drug: blank
+    label_version: blank       # 例: 第3版
+    revised_on: blank          # 例: "2026-05"
+    section: blank             # 例: 重大な副作用。欄の事象を全部拾う
+    url: blank
+    events: []
+    # events:
+    #   - label_term: 添付文書の用語
+    #     event: 入力と同じ事象名   # 対応する事象が入力になければ blank

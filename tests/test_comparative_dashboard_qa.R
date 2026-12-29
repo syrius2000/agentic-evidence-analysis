@@ -785,7 +785,9 @@ canonical_headers <- c(
 )
 
 # Q1 / Q2: twelve-column HTML order and cell count
-header_block <- regmatches(html_std, regexpr("<thead>.*?</thead>", html_std))
+# 一覧より上に「重視する事象」の表があるため、一覧の表だけを取り出して見出しを調べる
+html_list <- substring(html_std, regexpr('id="comparative-evidence-table"', html_std, fixed = TRUE))
+header_block <- regmatches(html_list, regexpr("<thead>.*?</thead>", html_list))
 assert_true(nzchar(header_block), "Q1: thead block exists")
 header_positions <- vapply(canonical_headers, function(h) {
   regexpr(h, header_block, fixed = TRUE)[1L]
