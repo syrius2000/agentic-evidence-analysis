@@ -131,6 +131,13 @@ if (file.exists(summary_csv)) {
     check(sprintf("residual_plot.png exists: %s", slug), file.exists(ppath))
   }
 
+  # コーエンの基準（0.1・0.3・0.5 を √df* で割る）とラベルの一致
+  expected_labels <- mapply(function(v, d) {
+    c("negligible", "small", "medium", "large")[1L + sum(v >= c(0.1, 0.3, 0.5) / sqrt(d))]
+  }, s$cramer_v_marginal, s$cramer_v_df_star, USE.NAMES = FALSE)
+  check("cramer_v_effect_label matches df*-scaled thresholds",
+        identical(s$cramer_v_effect_label, expected_labels))
+
   # summary 内容確認
   check("residual_plot_mode is filled",
         all(!is.na(s$residual_plot_mode) & nzchar(s$residual_plot_mode)))
