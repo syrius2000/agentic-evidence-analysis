@@ -147,6 +147,15 @@ cramer_effect_label_from_v <- function(V, tab2) {
   }
 }
 
+# コーエンのラベルは主役ではなく参考として、差の大きさの後ろに添える
+cohen_reference_note <- function(label) {
+  ja <- c(negligible = "小に満たない", small = "小", medium = "中", large = "大")
+  if (length(label) != 1L || is.na(label) || !label %in% names(ja)) {
+    return("")
+  }
+  sprintf("（参考：コーエンの基準では%s。対象が大きい集団では、この差でも意味がありうる）", ja[[label]])
+}
+
 cramer_strata_list_to_json <- function(strata_named_vs, tab2_per_stratum) {
   if (length(strata_named_vs) == 0L) {
     return("{}")
@@ -329,7 +338,7 @@ residual_table_view <- utils::head(
 )
 ```
 
-`r if(nd == 2L && N >= 500) { paste0("**【大規模データの解釈】** サンプルサイズが $N = ", N, "$ と大きいため、実質的に意味のない微小な差でもカイ二乗検定のP値が有意（P < ", params$alpha, "）判定されやすくなります。P値だけでなく**効果量 (Cramer\\'s V = ", round(v_val, 3), ")** を中心に評価してください。", ifelse(!is.na(v_val) && v_val < 0.1, " ここでは V < 0.1 となっているため、統計的に有意であっても**変数間の関連は非常に弱い（無視できるレベル）**と考えられます。", "")) }`
+`r if(nd == 2L && N >= 500) { paste0("**【大規模データの解釈】** サンプルサイズが $N = ", N, "$ と大きいため、微小な差でもカイ二乗検定のP値が有意（P < ", params$alpha, "）になりやすくなります。P値ではなく、差の大きさ（Cramer\\'s V = ", round(v_val, 3), "）を先に見て、意味があるかは対象の人数と合わせて判断してください。", cohen_reference_note(cramer_v_effect_label)) }`
 
 ```{r summary-text, results='asis', echo=FALSE}
 if (nd == 2L) {
@@ -343,7 +352,7 @@ if (nd == 2L) {
     "残差の絶対値が最大のセルは `%s` (Pearson残差: %.2f) です。\n",
     max_residual_cell, max_abs_pearson_res
   ))
-  if (!is.na(v_val)) cat(sprintf("Cramer's V は %.3f でした。\n", v_val))
+  if (!is.na(v_val)) cat(sprintf("Cramer's V は %.3f でした%s。\n", v_val, cohen_reference_note(cramer_v_effect_label)))
   cat(sprintf("有意なセル数 (|残差| > 1.96): %d / %d セル\n", n_significant_cells, n_total_cells))
 } else {
   cat("\n**分析サマリー (3-way)**\n\n")
@@ -358,8 +367,8 @@ if (nd == 2L) {
   cat(sprintf("有意なセル数 (|残差| > 1.96): %d / %d セル\n", n_significant_cells, n_total_cells))
   if (!is.na(cramer_v_marginal)) {
     cat(sprintf(
-      "Cramer's V (周辺 %s x %s): %.4f (label: %s)\n",
-      vars[1], vars[2], cramer_v_marginal, cramer_v_effect_label
+      "Cramer's V (周辺 %s x %s): %.4f%s\n",
+      vars[1], vars[2], cramer_v_marginal, cohen_reference_note(cramer_v_effect_label)
     ))
   }
   if (!is.na(cramer_v_strata_mean)) {
@@ -384,14 +393,14 @@ cat("\n### Decision summary\n\n")
 if (nd == 2L) {
   cat("- **Cramer's V**: ",
     ifelse(is.na(cramer_v_marginal), "NA", sprintf("%.4f", cramer_v_marginal)),
-    " (df* = ", cramer_v_df_star_val, ", label: **", cramer_v_effect_label, "**)\n\n",
+    " (df* = ", cramer_v_df_star_val, ")", cohen_reference_note(cramer_v_effect_label), "\n\n",
     sep = ""
   )
-  cat("**Caveats:** Labels use Cohen-style thresholds scaled by 1/sqrt(min(r-1,c-1)); band boundaries use **>=**.\n\n")
+  cat("**Caveats:** 参考ラベルの境界は、コーエンの 0.1・0.3・0.5 を √df* で割った値です（境界ちょうどは上の区分）。このレポートは V の幅（信頼区間）を計算していません。\n\n")
 } else {
   cat("- **Cramer's V (marginal, ", vars[1], " x ", vars[2], ")**: ",
     ifelse(is.na(cramer_v_marginal), "NA", sprintf("%.4f", cramer_v_marginal)),
-    " (label: **", cramer_v_effect_label, "**)\n",
+    cohen_reference_note(cramer_v_effect_label), "\n",
     sep = ""
   )
   cat("- **Stratified V (by ", vars[3], ")**: mean = ",
@@ -466,14 +475,16 @@ dfs <- cramer_v_df_star(tab)
 w_s <- 0.1 / sqrt(dfs)
 w_m <- 0.3 / sqrt(dfs)
 w_l <- 0.5 / sqrt(dfs)
-cat("### 効果量 (Cramer's V) の解釈基準 (df* = min(r-1,c-1) = ", dfs, ", thresholds w/sqrt(df*))\n\n", sep = "")
-cat("| Cramer's V | ラベル (英語) |\n")
+cat("### 効果量 (Cramer's V)\n\n")
+cat(sprintf("この分析の Cramer's V = **%.4f**%s\n\n", v_val, cohen_reference_note(cramer_v_effect_label)))
+cat("#### 参考：コーエンの基準 (df* = min(r-1,c-1) = ", dfs, ")\n\n", sep = "")
+cat("分野ごとのよい根拠がないときの目安です。\n\n")
+cat("| Cramer's V | 参考ラベル |\n")
 cat("|-----------|------|\n")
-cat(sprintf("| < %.3f | negligible |\n", w_s))
-cat(sprintf("| >= %.3f and < %.3f | small |\n", w_s, w_m))
-cat(sprintf("| >= %.3f and < %.3f | medium |\n", w_m, w_l))
-cat(sprintf("| >= %.3f | large |\n", w_l))
-cat(sprintf("\nこの分析の Cramer's V = **%.4f** （label: **%s**）\n\n", v_val, cramer_v_effect_label))
+cat(sprintf("| < %.3f | 小に満たない |\n", w_s))
+cat(sprintf("| >= %.3f and < %.3f | 小 |\n", w_s, w_m))
+cat(sprintf("| >= %.3f and < %.3f | 中 |\n", w_m, w_l))
+cat(sprintf("| >= %.3f | 大 |\n\n", w_l))
 ```
 
 ### 残差プロットの読み方
