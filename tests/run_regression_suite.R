@@ -60,6 +60,7 @@ official_tests <- c(
   "tests/test_practical_difference.R",
   "tests/test_vcd_categorical_reporting.R",
   "tests/test_comparative_dashboard_qa.R",
+  "tests/test_safety_ranking_and_serious.R",
   "tests/test_evidence_feature_extract.R",
   "tests/test_evidence_gower.R",
   "tests/test_evidence_cluster.R",

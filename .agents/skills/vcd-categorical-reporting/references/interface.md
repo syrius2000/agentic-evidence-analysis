@@ -16,6 +16,25 @@
 | `group_col` | `arm` | 比較群 |
 | `events_col` | `events` | イベントを発現した人数 |
 | `total_col` | `total` | 群の対象人数 |
+| `serious_col` | なし（`NULL`） | 重篤な事象かどうか。Safety だけで使う任意の列 |
+
+`serious_col` の決まり:
+
+- 値は TRUE/FALSE、1/0、Y/N（大文字と小文字は区別しない）。ほかの値は `INVALID_SERIOUS_FLAG` で停止する。
+- 重篤性は事象（`theme`）ごとに1つで、群によって値が違えば `INCONSISTENT_SERIOUS_FLAG` で停止する。空欄は「不明」とし、事象名をレポートに示す。
+- 列を指定しなければ「重篤性の情報がない」と表示する。`serious` のような名前の列があっても、自動では使わない（度数の列などの取り違えを防ぐため）。
+- 別表の人数は、その行の `events` である。重篤だった人だけを数えたいときは、その人数を「肺炎（重篤）」のような別の事象の行として入れる。
+- 発現が0人の群も、`events = 0` の行を入れる。行がないと差を計算できず、一覧に出ない（名前だけが示される）。
+
+```r
+df <- data.frame(
+  theme = rep(c("悪心", "アナフィラキシー"), each = 2),
+  arm = rep(c("実薬", "プラセボ"), 2),
+  events = c(133, 95, 2, 0), total = 1000,
+  serious = rep(c("N", "Y"), each = 2)
+)
+generate_comparative_report(df, reference_arm = "プラセボ", serious_col = "serious")
+```
 
 比較の組は `contrast_mode` で決める。
 
@@ -32,12 +51,12 @@
 | ファイル | 生成 | 内容 |
 | :--- | :--- | :--- |
 | `comparative_evidence.json` | Pass 1 | **正本の結果**。top-level は `comparative-evidence-batch-v1`、`contrasts[*]` は `comparative-evidence-v1`（`schemas/comparative-evidence-v1.json`） |
-| `comparative_summary.csv` | Pass 1 | 比較ごとの要約指標と来歴 |
+| `comparative_summary.csv` | Pass 1 | 比較ごとの要約指標と来歴。Safety では、比較ごとに RD の大きい順 |
 | `comparative_report.md` | Pass 1 | 日本語の Markdown レポート |
 | `dashboard_preview.html` | Pass 1 | 暫定表示。要約を含まない |
 | `results_manifest.json` | Pass 1 | 計算結果の SHA-256 一覧 |
 | `run_handover.json` | Pass 1 | Pass 2 と Pass 3 の実行案内（`next_actions`） |
-| `run_meta.json` | Pass 1〜3 | スキルID、`run_state`、`pass_status`、実務閾値の方針、各成果物のハッシュ |
+| `run_meta.json` | Pass 1〜3 | スキルID、`run_state`、`pass_status`、実務閾値の方針、行の並び順（`row_order`）、重篤性の来歴（`seriousness`）、各成果物のハッシュ |
 | `session_info.txt` | Pass 1 | R の環境情報 |
 | `executive_summary.md` | Pass 2 | 計算結果に基づくAI考察 |
 | `dashboard.html` | Pass 3 | 要約の全文を含む完全オフラインの Dashboard |

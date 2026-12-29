@@ -4,7 +4,7 @@ description: "Use when reporting comparative evidence across study groups, multi
 license: MIT
 metadata:
   author: vcd-categorical-reporting-skill
-  version: "3.2"
+  version: "3.3"
   deprecated: false
 ---
 
@@ -71,6 +71,8 @@ flowchart TD
 
 **重篤事象レビュー**：重篤事象は共通閾値やU-Gradeにかかわらず別途レビューする。実務的中立を安全性保証と解釈しない。PT名だけで重篤性を分類しない。
 
+**重篤性の入力**：重篤かどうかは入力の列だけで決める。列があれば `serious_col = "<列名>"` を渡す（値は TRUE/FALSE、1/0、Y/N。事象ごとに1つ）。列がなければ渡さず、レポートに「重篤性の情報がない」と出ることを利用者に伝える。AIが事象名から判断して列を作らない。詳細は [interface.md](references/interface.md) を参照する。
+
 **明示的な評価省略の例外**：利用者が実務領域評価の省略を明示した場合だけ、対象と理由を承認済み設定の `reporting_purpose` 等に記録し、`mode = "none"`、`primary_delta = null`、計算引数 `primary_delta = NULL`、`allow_unevaluated = TRUE` をそろえる。「解析して」という一般的な指示や既存JSONの `none` だけを省略の承認とみなさない。省略した対象では `NONE / none` と未評価理由を保持し、U3や実務的中立と区別する。全行未評価の結果は、評価省略を合意したレポートとしてのみ提示する。
 
 ### 2. コントラスト算出と出力成果物
@@ -85,6 +87,19 @@ flowchart TD
 - `executive_summary.md`: 同runの計算結果に基づくAI考察（Pass 2で確定）
 - `dashboard.html`: 自己完結型完全オフライン HTML ダッシュボード（外部 CDN / 絶対パス 0 件）
 - `run_handover.json`: Pass 2/3の実行案内。計算結果はmanifest、要約とDashboardは `run_meta.json` のハッシュで追跡する。
+
+### Safety の並び順・印・重篤な事象の別表
+
+`domain = "safety"` では、一覧（HTML・Markdown・CSV）を次の形で出す。推定値、U-Grade、乱数シードは変わらない。
+
+1. **並び順**：差（RD、対象群 − 対照群）の大きい順。対象群で少ない事象（差がマイナス）は下に並ぶ。比較が複数あれば、比較ごとにまとめて並べる。同じ差は事象名順、計算できない値は各比較の最後に置く。差の下限で事象を隠さず、縮小推定を順位に使わない。
+2. **0をまたぐ印**：RD の区間が0を含む事象に `△` を付ける。差がないかもしれないという意味で、同等の証明ではない。
+3. **重篤な事象の別表**：入力で重篤と指定された事象を、差の大きさに関係なく全件載せる。片方の群の行が入力になく計算できない事象も残す。重篤性の情報がない、空欄がある、該当がない場合は、それぞれ文で示す。
+
+順位は先に確かめる目安であり、害のない薬でも上位は必ず並ぶ。Pass 2 の要約では、次を守る。
+
+- 上位の事象を「薬の害」「有意」と書かない。上位の事象を挙げるときは、差と区間を添え、`△` の有無を書く。
+- 重篤な事象の別表に触れる。重篤性の情報がない・空欄がある場合も、その旨を書く。`comparative_summary.csv` に重篤性の列はないので、`comparative_report.md` の「2-1」か `run_meta.json` の `seriousness` を読む。
 
 ### 3. 数理挙動契約と安全性集計規約
 
