@@ -10,6 +10,7 @@ tests/test_inspect_data_out_dir.R,tests_r_test,TRUE,none,none,tests/run_regressi
 tests/test_narrative_claims_gate.R,tests_r_test,FALSE,stress_resource,大規模メモリ境界、OSフォントキャッシュ、または長時間プロセス分離検証テスト,Stress test tracking suite
 tests/test_questionnaire_batch_smoke.R,tests_r_test,TRUE,none,none,tests/run_regression_suite.R
 tests/test_questionnaire_batch_ucbadmissions.R,tests_r_test,TRUE,none,none,tests/run_regression_suite.R
+tests/test_questionnaire_dashboard_real_output.R,tests_r_test,TRUE,none,none,tests/run_regression_suite.R
 tests/test_questionnaire_duplicate_output_slug.R,tests_r_test,TRUE,none,none,tests/run_regression_suite.R
 tests/test_questionnaire_effect_label.R,tests_r_test,TRUE,none,none,tests/run_regression_suite.R
 tests/test_questionnaire_marginal_strata_contract.R,tests_r_test,TRUE,none,none,tests/run_regression_suite.R
