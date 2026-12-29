@@ -27,6 +27,7 @@ official_tests <- c(
   "tests/test_questionnaire_backup_recovery.R",
   "tests/test_summary_csv_new_columns.R",
   "tests/test_questionnaire_duplicate_output_slug.R",
+  "tests/test_questionnaire_effect_label.R",
   "tests/test_questionnaire_marginal_strata_contract.R",
   "tests/test_questionnaire_symlink_escape.R",
   "tests/test_security_skill_references.R",

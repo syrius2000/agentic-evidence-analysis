@@ -198,7 +198,7 @@ if (cfg$show_help_stats) {
   cat(" 1. Effect（実質的効果量: 標本数Nに不変）\n")
   cat("    - log(O/E): 期待値に対する実質的過剰(>0)・過少(<0)の対数比\n")
   cat("    - 標準化差 e_i = (y_i - mu_i) / sqrt(mu_i * N)\n")
-  cat("    - Cramér's V: 分割表全体の大域的効果量（Cohen基準: >0.1小, >0.3中, >0.5大）\n\n")
+  cat("    - Cramér's V: 分割表全体の大域的効果量（参考：コーエンの基準は 0.1小・0.3中・0.5大を √df* で割る。対象が大きい集団では、小さい差でも意味がありうる）\n\n")
   cat(" 2. Evidence（統計的証拠強度）\n")
   cat("    - Leverage補正Score統計量 T_score = r_P^2 / (1 - h_ii)（自由度1のカイ二乗値）\n")
   cat("    - ※同一度数構成比で度数を c 倍し同一モデルを再適合する場合に T_score は c 倍（標本数比例）\n")

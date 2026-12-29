@@ -115,20 +115,22 @@ cramer_v_2way <- function(tab) {
   v
 }
 
-effect_label <- function(v) {
-  if (!is.finite(v)) {
+# コーエンの基準（参考）: 0.1・0.3・0.5 を √df* で割った値を境界にする。
+# df* = min(行数−1, 列数−1)。report.Rmd の cramer_effect_label_from_v() と同じ基準。
+effect_label <- function(v, df_star) {
+  if (!is.finite(v) || !is.finite(df_star) || df_star < 1L) {
     return(NA_character_)
   }
-  if (v < 0.1) {
-    return("small")
-  }
-  if (v < 0.3) {
-    return("medium")
-  }
-  if (v < 0.5) {
+  if (v >= 0.5 / sqrt(df_star)) {
     return("large")
   }
-  "very_large"
+  if (v >= 0.3 / sqrt(df_star)) {
+    return("medium")
+  }
+  if (v >= 0.1 / sqrt(df_star)) {
+    return("small")
+  }
+  "negligible"
 }
 
 max_residual_cell <- function(tab, dimnames_list) {
@@ -352,7 +354,7 @@ for (i in seq_len(nrow(cfg))) {
         cramer_v_df_star <- min(r - 1L, c - 1L)
         cramer_v_marginal <- cramer_v_2way(tab)
         effect_value <- cramer_v_marginal
-        cramer_v_effect_label <- effect_label(cramer_v_marginal)
+        cramer_v_effect_label <- effect_label(cramer_v_marginal, cramer_v_df_star)
 
         max_abs_pearson_res <- max(abs(ct$residuals), na.rm = TRUE)
         max_residual_cell_val <- max_residual_cell(tab)
@@ -375,7 +377,7 @@ for (i in seq_len(nrow(cfg))) {
         cramer_v_df_star <- min(r - 1L, c - 1L)
         cramer_v_marginal <- cramer_v_2way(tab_m)
         effect_value <- cramer_v_marginal
-        cramer_v_effect_label <- effect_label(cramer_v_marginal)
+        cramer_v_effect_label <- effect_label(cramer_v_marginal, cramer_v_df_star)
 
         max_abs_pearson_res <- max(abs(ct$residuals), na.rm = TRUE)
         max_residual_cell_val <- max_residual_cell(tab_m)
