@@ -1,7 +1,7 @@
 # 効果量の「小・中・大」をどう読むか：コーエン、テューキー、大きな集団
 
 created: 2026-12-29 09:36 (JST)
-update: 2026-12-29 09:36 (JST)
+update: 2026-12-29 10:00 (JST)
 author: Claude Code (Claude Sonnet 5.6)
 関連スキル: `vcd-categorical-analysis`、`questionnaire-batch-analysis`、`vcd-bayesian-evidence-analysis`
 
@@ -110,6 +110,8 @@ Physicians' Health Study のアスピリン部門（1989年、22,071人、平均
 表示の例：
 
 > Cramér's V = 0.294（参考：コーエンの基準では小。対象が大きい集団では、この差でも意味がありうる）
+
+この注意書きは「小に満たない」と「小」のときだけ付けます。「中」「大」では、「（参考：コーエンの基準では中）」のようにラベルだけを示します。
 
 レポートによって、出せる情報は違います。`templates/dashboard.Rmd`（2次元の現行経路）は V の区間も示しますが、レガシーの `report.Rmd` は幅を計算しません。`questionnaire-batch-analysis` の `summary.csv` は、列 `cramer_v_effect_label` にラベルの値だけを出します。
 

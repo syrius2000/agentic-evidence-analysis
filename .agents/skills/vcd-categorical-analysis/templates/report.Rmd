@@ -147,13 +147,15 @@ cramer_effect_label_from_v <- function(V, tab2) {
   }
 }
 
-# コーエンのラベルは主役ではなく参考として、差の大きさの後ろに添える
+# コーエンのラベルは主役ではなく参考として、差の大きさの後ろに添える。
+# 「小」以下のときだけ、小さいという理由で見過ごさないための注意書きを付ける
 cohen_reference_note <- function(label) {
   ja <- c(negligible = "小に満たない", small = "小", medium = "中", large = "大")
   if (length(label) != 1L || is.na(label) || !label %in% names(ja)) {
     return("")
   }
-  sprintf("（参考：コーエンの基準では%s。対象が大きい集団では、この差でも意味がありうる）", ja[[label]])
+  caution <- if (label %in% c("negligible", "small")) "。対象が大きい集団では、この差でも意味がありうる" else ""
+  sprintf("（参考：コーエンの基準では%s%s）", ja[[label]], caution)
 }
 
 cramer_strata_list_to_json <- function(strata_named_vs, tab2_per_stratum) {

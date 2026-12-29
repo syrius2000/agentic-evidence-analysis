@@ -34,7 +34,7 @@ rmd_code <- function(path) {
 }
 
 runner <- load_functions(readLines(runner_path, encoding = "UTF-8", warn = FALSE), "effect_label")
-report <- load_functions(rmd_code(report_path), c("cramer_v_df_star", "cramer_effect_label_from_v"))
+report <- load_functions(rmd_code(report_path), c("cramer_v_df_star", "cramer_effect_label_from_v", "cohen_reference_note"))
 
 fail <- 0L
 check <- function(label, actual, expected) {
@@ -80,6 +80,16 @@ for (r in 2:6) {
     check(sprintf("report.Rmd と一致 %dx%d", r, k), actual, expected)
   }
 }
+
+# report.Rmd の参考ラベル: 注意書きは「小」以下のときだけ付ける
+note <- report$cohen_reference_note
+caution <- "。対象が大きい集団では、この差でも意味がありうる"
+check("注意書き: negligible", note("negligible"), paste0("（参考：コーエンの基準では小に満たない", caution, "）"))
+check("注意書き: small", note("small"), paste0("（参考：コーエンの基準では小", caution, "）"))
+check("注意書き: medium", note("medium"), "（参考：コーエンの基準では中）")
+check("注意書き: large", note("large"), "（参考：コーエンの基準では大）")
+check("注意書き: NA", note(NA_character_), "")
+check("注意書き: 未知のラベル", note("very_large"), "")
 
 cat(sprintf("\n失敗: %d\n", fail))
 quit(status = if (fail > 0L) 1L else 0L)
