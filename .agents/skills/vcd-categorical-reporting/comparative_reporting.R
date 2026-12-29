@@ -48,6 +48,149 @@ html_escape <- function(text) {
   s
 }
 
+# --- Safety の並び順・0をまたぐ印・重篤な事象の別表（表示のみ。推定値は変えない） ---
+
+SAFETY_ZERO_MARK <- "△"
+
+# 区間が0を含むか。丸める前の値で判定し、区間がなければ NA。
+interval_includes_zero <- function(lower, upper) {
+  ifelse(is.na(lower) | is.na(upper), NA, lower <= 0 & upper >= 0)
+}
+
+# 比較（対象群 vs 対照群）ごとに、リスク差の大きい順の行番号を返す。
+# 差が同じ行は元の順（事象名順）、差が計算できない行は各比較の最後に置く。
+risk_difference_order <- function(summary_df, contrast_pairs) {
+  pair_id <- function(target, reference) paste(target, reference, sep = "\r")
+  pair_ids <- vapply(contrast_pairs, function(cp) pair_id(cp$target, cp$reference), character(1L))
+  order(
+    match(pair_id(summary_df$target_arm, summary_df$reference_arm), pair_ids),
+    -summary_df$rd_estimate, seq_len(nrow(summary_df)),
+    na.last = TRUE
+  )
+}
+
+# 重篤かどうかを入力の列だけから決める。事象名からは推測しない。
+# 戻り値: 列の指定がなければ NULL、あれば事象名付きの論理ベクトル（空欄だけの事象は NA）。
+resolve_theme_seriousness <- function(df, theme_col, serious_col) {
+  if (is.null(serious_col)) {
+    return(NULL)
+  }
+  if (!is.character(serious_col) || length(serious_col) != 1L || is.na(serious_col) || !serious_col %in% names(df)) {
+    stop("[MISSING_COLUMNS] serious_col で指定した重篤性の列が入力にありません", call. = FALSE)
+  }
+  text <- toupper(trimws(as.character(df[[serious_col]])))
+  text[is.na(df[[serious_col]])] <- ""
+  known <- c("TRUE" = TRUE, "T" = TRUE, "1" = TRUE, "Y" = TRUE, "YES" = TRUE,
+    "FALSE" = FALSE, "F" = FALSE, "0" = FALSE, "N" = FALSE, "NO" = FALSE)
+  invalid <- nzchar(text) & !text %in% names(known)
+  if (any(invalid)) {
+    stop(sprintf("[INVALID_SERIOUS_FLAG] 重篤性の列 %s には TRUE/FALSE、1/0、Y/N のいずれかが必要です。使えない値: %s",
+      serious_col, paste(utils::head(unique(text[invalid]), 5L), collapse = "、")), call. = FALSE)
+  }
+  flag <- unname(known[text])
+  by_theme <- split(flag, factor(as.character(df[[theme_col]]), levels = unique(as.character(df[[theme_col]]))))
+  conflicting <- vapply(by_theme, function(x) length(unique(x[!is.na(x)])) > 1L, logical(1L))
+  if (any(conflicting)) {
+    stop(sprintf("[INCONSISTENT_SERIOUS_FLAG] 重篤性は事象ごとに1つの値が必要です。群によって値が違う事象: %s",
+      paste(utils::head(names(by_theme)[conflicting], 5L), collapse = "、")), call. = FALSE)
+  }
+  vapply(by_theme, function(x) if (all(is.na(x))) NA else x[!is.na(x)][[1L]], logical(1L))
+}
+
+# 片方または両方の群の行が入力になく、結果を計算できなかった「事象 × 比較」の組。
+uncomputed_pairs <- function(summary_df, contrast_pairs, themes) {
+  key <- function(theme, target, reference) paste(theme, target, reference, sep = "\r")
+  done <- key(summary_df$theme, summary_df$target_arm, summary_df$reference_arm)
+  pairs <- list()
+  for (cp in contrast_pairs) {
+    for (theme in themes) {
+      if (!key(theme, cp$target, cp$reference) %in% done) {
+        pairs[[length(pairs) + 1L]] <- list(theme = as.character(theme), target = as.character(cp$target), reference = as.character(cp$reference))
+      }
+    }
+  }
+  pairs
+}
+
+# 重篤な事象 × 比較の全件。結果がある組は一覧と同じ順、片方の群の行が入力になく
+# 計算できなかった組も、分かる度数だけを添えて最後に残す。
+collect_serious_rows <- function(summary_df, seriousness, uncomputed, df, theme_col, group_col, events_col, total_col) {
+  serious <- names(seriousness)[seriousness %in% TRUE]
+  rows <- lapply(which(as.character(summary_df$theme) %in% serious), function(i) {
+    row <- summary_df[i, ]
+    list(theme = as.character(row$theme), target_arm = as.character(row$target_arm), reference_arm = as.character(row$reference_arm),
+      target = c(row$target_events, row$target_total), reference = c(row$reference_events, row$reference_total),
+      rd = c(row$rd_estimate, row$rd_interval_lower, row$rd_interval_upper), excess_per_100 = row$excess_per_100, computed = TRUE)
+  })
+  counts_for <- function(theme, group) {
+    hit <- df[df[[theme_col]] == theme & df[[group_col]] == group, , drop = FALSE]
+    if (nrow(hit) == 0L) c(NA_real_, NA_real_) else c(hit[[events_col]][[1L]], hit[[total_col]][[1L]])
+  }
+  for (pair in uncomputed) {
+    if (!pair$theme %in% serious) next
+    rows[[length(rows) + 1L]] <- list(theme = pair$theme, target_arm = pair$target, reference_arm = pair$reference,
+      target = counts_for(pair$theme, pair$target), reference = counts_for(pair$theme, pair$reference),
+      rd = rep(NA_real_, 3L), excess_per_100 = NA_real_, computed = FALSE)
+  }
+  rows
+}
+
+# HTML と Markdown で同じ文と値を使うため、重篤な事象の表示内容を1か所で作る。
+describe_serious_rows <- function(rows) {
+  count_text <- function(x) if (anyNA(x)) "入力に行なし" else sprintf("%d / %d", as.integer(x[[1L]]), as.integer(x[[2L]]))
+  lapply(rows, function(row) {
+    rd_text <- if (!row$computed) {
+      "計算できない（群の行が入力にそろわない）"
+    } else if (is.na(row$rd[[1L]])) {
+      "N/A"
+    } else {
+      sprintf("%.3f [%.3f, %.3f]%s", row$rd[[1L]], row$rd[[2L]], row$rd[[3L]],
+        if (isTRUE(interval_includes_zero(row$rd[[2L]], row$rd[[3L]]))) paste0(" ", SAFETY_ZERO_MARK) else "")
+    }
+    c(row$theme, sprintf("%s vs %s", row$target_arm, row$reference_arm), count_text(row$target), count_text(row$reference),
+      rd_text, if (is.na(row$excess_per_100)) "N/A" else sprintf("%+.2f / 100人", row$excess_per_100))
+  })
+}
+
+SERIOUS_TABLE_HEADER <- c("事象", "比較", "対象群（発現 / 対象人数）", "対照群（発現 / 対象人数）", "RD 推定値 [区間]", "100人あたり差 (E100)")
+
+# 別表の前に置く説明。重篤性の情報がない・空欄がある・該当がない場合も、必ず文で示す。
+serious_section_notes <- function(seriousness, n_rows) {
+  if (is.null(seriousness)) {
+    return(paste0("重篤性の情報がありません。入力に重篤かどうかの列が指定されていないため、別表を作れません。",
+      "重篤な事象がないという意味ではありません。"))
+  }
+  serious <- names(seriousness)[seriousness %in% TRUE]
+  unknown <- names(seriousness)[is.na(seriousness)]
+  c(
+    if (length(serious) > 0L) {
+      sprintf("入力で重篤と指定された事象は%d件です。差の大きさや印にかかわらず、全件（%d行）を載せています。人数は入力の行のもので、重篤だった人だけの数とは限りません。%s の意味は、下の一覧の説明と同じです。",
+        length(serious), n_rows, SAFETY_ZERO_MARK)
+    } else {
+      "入力で重篤と指定された事象はありません。"
+    },
+    if (length(unknown) > 0L) {
+      sprintf("重篤かどうかが空欄の事象が%d件あり、別表には入っていません。確認してください: %s", length(unknown), paste(unknown, collapse = "、"))
+    }
+  )
+}
+
+# 一覧の読み方。順位が害の証明に読まれないよう、一覧のすぐ上に置く。
+ranking_guide_lines <- function(n_contrasts, levels, uncomputed) {
+  interval_name <- if (length(levels) == 1L) sprintf("%g%%区間", 100 * levels) else "区間"
+  c(
+    paste0(if (n_contrasts > 1L) "比較ごとに、" else "", "差（対象群 − 対照群）の大きい順に並べています。上ほど対象群で多く、差がマイナスの事象は対象群で少ない事象です。差の下限を設けて隠した事象はありません。"),
+    "順番は、先に確かめる目安です。害のない薬でも、上位には必ず何かが並びます。上位にあることは、薬の害の証明ではありません。近い差どうしの順番は、計算の誤差でも入れ替わります。",
+    sprintf("%s は、%sが0をまたぎ、差がないかもしれない事象です。差がないことや同等であることの証明ではありません。印は、表示用に丸める前の値で付けています。", SAFETY_ZERO_MARK, interval_name),
+    "印がなくても、多くの事象を同時に見ているため、偶然の差が混じります。多重性は調整していません。",
+    if (length(uncomputed) > 0L) {
+      themes <- unique(vapply(uncomputed, function(pair) pair$theme, character(1L)))
+      sprintf("比べる群の行が入力にそろわず、一覧に出せない事象が%d件あります。発現が0人の群も、0人の行を入れてください: %s",
+        length(themes), paste(themes, collapse = "、"))
+    }
+  )
+}
+
 # Ingest multi-theme tabular data and extract pairs conforming to evidence-run-layout
 generate_comparative_report <- function(
   df,
@@ -70,7 +213,8 @@ generate_comparative_report <- function(
   include_frequentist_compat = TRUE,
   evidence_overrides = NULL,
   include_design_aware_fisher = FALSE,
-  allow_unevaluated = FALSE
+  allow_unevaluated = FALSE,
+  serious_col = NULL
 ) {
   local_utf8_ctype("比較レポート生成")
   primary_delta_was_missing <- missing(primary_delta)
@@ -137,6 +281,8 @@ generate_comparative_report <- function(
   if (!all(c(group_col, theme_col, events_col, total_col) %in% names(df))) stop("[MISSING_COLUMNS] 必須列がありません")
   if (anyDuplicated(df[c(theme_col, group_col)])) stop("[DUPLICATE_THEME_GROUP] (theme, group) の重複行を拒絶します")
   if (!is.null(input_data_path) && !file.exists(input_data_path)) stop("[MISSING_INPUT_FILE] 入力ファイルが存在しません")
+  if (!is.null(serious_col) && !is_safety_domain) stop("[INVALID_SERIOUS_COLUMN] serious_col は domain = \"safety\" でだけ使えます", call. = FALSE)
+  seriousness <- resolve_theme_seriousness(df, theme_col, serious_col)
 
   # Preflight design-aware evidence provenance before reserving a run directory.
   if (!is.null(evidence_overrides)) {
@@ -444,6 +590,23 @@ generate_comparative_report <- function(
   }
 
   summary_df <- do.call(rbind, summary_rows)
+  # 計算は事象名順のまま行い、Safety では結果の行だけを差の大きい順に並べ替える。
+  # CSV・Markdown・HTML はすべてこの summary_df の順に従う。
+  if (is_safety_domain) {
+    summary_df <- summary_df[risk_difference_order(summary_df, contrast_pairs), , drop = FALSE]
+    rownames(summary_df) <- NULL
+  }
+  crosses_zero <- is_safety_domain & interval_includes_zero(summary_df$rd_interval_lower, summary_df$rd_interval_upper) %in% TRUE
+  uncomputed <- if (is_safety_domain) uncomputed_pairs(summary_df, contrast_pairs, all_themes) else list()
+  ranking_guide <- if (is_safety_domain) {
+    ranking_guide_lines(length(contrast_pairs), unique(unlist(lapply(evidence_list, function(ev) ev$risk_difference$interval$level))), uncomputed)
+  }
+  serious_rows <- if (is.null(seriousness)) {
+    list()
+  } else {
+    describe_serious_rows(collect_serious_rows(summary_df, seriousness, uncomputed, df, theme_col, group_col, events_col, total_col))
+  }
+  serious_notes <- if (is_safety_domain) serious_section_notes(seriousness, length(serious_rows))
   practical_difference_policy <- list(
     policy_version = if (is_safety_domain) REPORTING_SAFETY_POLICY$version else NULL,
     domain = domain,
@@ -497,13 +660,23 @@ generate_comparative_report <- function(
     "",
     if (nzchar(practical_notice)) paste0("> ", practical_notice) else "",
     "",
+    if (is_safety_domain) c(
+      "### 2-1. 重篤な事象（全件）", "", paste0("- ", serious_notes), "",
+      if (length(serious_rows) > 0L) c(
+        paste0("| ", paste(SERIOUS_TABLE_HEADER, collapse = " | "), " |"),
+        "|:---|:---|:---:|:---:|:---:|:---:|",
+        vapply(serious_rows, function(cells) paste0("| ", paste(gsub("|", "\\|", cells, fixed = TRUE), collapse = " | "), " |"), character(1L)),
+        ""
+      ),
+      "### 2-2. 差の大きい順の一覧", "", paste0("- ", ranking_guide), ""
+    ),
     "| テーマ | 比較 | 記述N (T / R) | 記述イベント数 (T / R) | RD 推定値 [区間] | 100人あたり差 (E100) | NNT・NNH-like | RR 推定値 [区間] | 方向支持指標 | 実務領域・U-Grade | 精度指標 (ESS / 区間幅) | 診断バッジ |",
     "|:---|:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---|"
   )
 
   for (i in seq_len(nrow(summary_df))) {
     row <- summary_df[i, ]
-    rd_str_md <- if (is.na(row$rd_estimate)) "N/A" else sprintf("%.3f [%.3f, %.3f]", row$rd_estimate, row$rd_interval_lower, row$rd_interval_upper)
+    rd_str_md <- if (is.na(row$rd_estimate)) "N/A" else sprintf("%.3f [%.3f, %.3f]%s", row$rd_estimate, row$rd_interval_lower, row$rd_interval_upper, if (crosses_zero[[i]]) paste0(" ", SAFETY_ZERO_MARK) else "")
     e100_md <- if (is.na(row$excess_per_100)) "N/A" else sprintf("%+.2f / 100人", row$excess_per_100)
     reciprocal_label_md <- if (row$reciprocal_status != "STABLE_DIRECTION" || is.na(row$reciprocal_absolute_rd)) {
       sprintf("— (%s)", row$reciprocal_status)
@@ -682,7 +855,8 @@ generate_comparative_report <- function(
   html_rows <- character(0)
   for (i in seq_len(nrow(summary_df))) {
     row <- summary_df[i, ]
-    rd_str <- if (is.na(row$rd_estimate)) "N/A" else sprintf("<strong>%.3f</strong> [%.3f, %.3f]", row$rd_estimate, row$rd_interval_lower, row$rd_interval_upper)
+    rd_str <- if (is.na(row$rd_estimate)) "N/A" else sprintf("<strong>%.3f</strong> [%.3f, %.3f]%s", row$rd_estimate, row$rd_interval_lower, row$rd_interval_upper,
+      if (crosses_zero[[i]]) sprintf("<br><span class='zero-mark'>%s 0をまたぐ</span>", SAFETY_ZERO_MARK) else "")
     reciprocal_label_html <- if (row$reciprocal_status != "STABLE_DIRECTION" || is.na(row$reciprocal_absolute_rd)) {
       sprintf("<small>— (%s)</small>", html_escape(row$reciprocal_status))
     } else if (identical(domain, "safety") && row$reciprocal_direction == "target_excess") {
@@ -916,6 +1090,9 @@ generate_comparative_report <- function(
     .badge { background: #ffedd5; color: #a16207; padding: 2px 6px; border-radius: 4px; font-size: 0.8em; font-weight: bold; display: inline-block; margin: 1px; }
     .ugrade { font-weight: bold; padding: 2px 6px; border-radius: 3px; border: 1px solid #64748b; }
     small { color: #64748b; }
+    .zero-mark { display: inline-block; margin-top: 2px; padding: 0 5px; border: 1px dashed #64748b; border-radius: 3px; font-size: 0.85em; white-space: nowrap; }
+    #serious-events h2, #ranking-guide h2 { font-size: 1.15em; color: #152238; margin: 24px 0 8px 0; }
+    #serious-events ul, #ranking-guide ul { margin: 4px 0 8px 0; padding-left: 20px; font-size: 0.9em; line-height: 1.6; }
     #metric-guide { margin-top: 36px; padding-top: 20px; border-top: 2px solid #e2e8f0; }
     #metric-guide h2 { font-size: 1.25em; color: #152238; margin-bottom: 12px; }
     .guide-accordion { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 4px; margin-bottom: 8px; overflow: hidden; }
@@ -1775,7 +1952,25 @@ generate_comparative_report <- function(
     paste0('<aside id="practical-threshold-policy" class="callout" role="note"><strong>実務閾値・感度設定</strong><p>',
       policy_summary_html, '</p><p>探索用の運用基準であり、臨床的重要性や許容可能なリスクの普遍的基準ではありません。重篤事象は閾値・U-Gradeにかかわらず別途レビューしてください。実務的中立は安全性の保証ではありません。重篤性情報がない場合は重篤事象を自動識別していません。</p></aside>')
   } else ""
-  html_content <- paste0(html_head, practical_policy_notice, if (nzchar(practical_notice)) paste0('<p id="practical-evaluation-notice" role="status">', practical_notice, "</p>") else "", html_toolbar, html_table, html_guide, html_json, html_script)
+  note_list_html <- function(lines) paste0("<ul>", paste0("<li>", vapply(lines, html_escape, character(1L)), "</li>", collapse = ""), "</ul>")
+  row_html <- function(cells, tag) paste0("<tr>", paste0("<", tag, ">", vapply(cells, html_escape, character(1L)), "</", tag, ">", collapse = ""), "</tr>")
+  serious_section_html <- if (is_safety_domain) {
+    paste0('\n<section id="serious-events" aria-label="重篤な事象（全件）"><h2>重篤な事象（全件）</h2>', note_list_html(serious_notes),
+      if (length(serious_rows) > 0L) {
+        paste0('<p><small>下の一覧の絞り込みや並べ替えの影響は受けません。</small></p><div class="table-container"><table id="serious-events-table"><thead>',
+          gsub("<th>", '<th scope="col">', row_html(SERIOUS_TABLE_HEADER, "th"), fixed = TRUE), "</thead><tbody>",
+          paste(vapply(serious_rows, row_html, character(1L), tag = "td"), collapse = "\n"), "</tbody></table></div>")
+      } else "", "</section>\n")
+  } else ""
+  ranking_guide_html <- if (is_safety_domain) {
+    paste0('<section id="ranking-guide" aria-label="一覧の読み方"><h2>差の大きい順の一覧</h2>', note_list_html(ranking_guide), "</section>\n")
+  } else ""
+  # 比較が1つなら表全体が RD の降順なので、見出しの並べ替え状態も合わせる。
+  if (is_safety_domain && length(contrast_pairs) == 1L) {
+    html_table <- sub('aria-sort="none" tabindex="0" role="columnheader">RD 推定値 [区間]<span class="sort-indicator" aria-hidden="true">↕',
+      'aria-sort="descending" tabindex="0" role="columnheader">RD 推定値 [区間]<span class="sort-indicator" aria-hidden="true">▼', html_table, fixed = TRUE)
+  }
+  html_content <- paste0(html_head, practical_policy_notice, if (nzchar(practical_notice)) paste0('<p id="practical-evaluation-notice" role="status">', practical_notice, "</p>") else "", serious_section_html, ranking_guide_html, html_toolbar, html_table, html_guide, html_json, html_script)
 
   writeLines(html_content, html_path)
 
@@ -1800,6 +1995,13 @@ generate_comparative_report <- function(
       run_state = "active",
       seed = seed,
       practical_difference_policy = practical_difference_policy,
+      row_order = if (is_safety_domain) "contrast_then_rd_estimate_desc" else "theme_name",
+      seriousness = if (is_safety_domain) list(
+        source = if (is.null(seriousness)) "not_provided" else "input_column",
+        column = serious_col,
+        serious_themes = as.list(names(seriousness)[seriousness %in% TRUE]),
+        unknown_themes = as.list(names(seriousness)[is.na(seriousness)])
+      ),
       results_manifest_sha256 = manifest$manifest_sha256,
       inputs = input_record, config_origin = "api_arguments", data_frame_sha256 = df_sha256,
       data_frame_hash_contract = "R-serialize-v2: column names, types, classes, values, row order",

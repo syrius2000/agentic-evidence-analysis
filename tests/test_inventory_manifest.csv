@@ -13,6 +13,7 @@ tests/test_questionnaire_duplicate_output_slug.R,tests_r_test,TRUE,none,none,tes
 tests/test_questionnaire_effect_label.R,tests_r_test,TRUE,none,none,tests/run_regression_suite.R
 tests/test_questionnaire_marginal_strata_contract.R,tests_r_test,TRUE,none,none,tests/run_regression_suite.R
 tests/test_questionnaire_symlink_escape.R,tests_r_test,TRUE,none,none,tests/run_regression_suite.R
+tests/test_safety_ranking_and_serious.R,tests_r_test,TRUE,none,none,tests/run_regression_suite.R
 tests/test_sas_proc_freq_numerical_parity.R,tests_r_test,FALSE,stress_resource,大規模メモリ境界、OSフォントキャッシュ、または長時間プロセス分離検証テスト,Stress test tracking suite
 tests/test_sas_proc_means_numerical_parity.R,tests_r_test,TRUE,none,none,tests/run_regression_suite.R
 tests/test_security_skill_references.R,tests_r_test,TRUE,none,none,tests/run_regression_suite.R

@@ -43,7 +43,8 @@ result <- generate_comparative_report(
   reference_arm = "Placebo",
   contrast_mode = "reference_vs_all",
   primary_delta = 0.001,       # 割合尺度
-  domain = "safety"
+  domain = "safety",
+  serious_col = "serious"      # 重篤性の列があるときだけ
 )
 result$run_output_dir
 ```
@@ -52,7 +53,7 @@ result$run_output_dir
 
 ## Pass 2：AI要約の確定
 
-1. `comparative_evidence.json` と `comparative_summary.csv` を読み、日本語の考察を run 内の `staging/executive_summary.md` に書く（`staging/` がなければ作る）。
+1. `comparative_evidence.json` と `comparative_summary.csv` を読み、日本語の考察を run 内の `staging/executive_summary.md` に書く（`staging/` がなければ作る）。Safety では、上位の事象と重篤な事象の書き方を [SKILL.md](../SKILL.md) の「Safety の並び順・印・重篤な事象の別表」に合わせる。
 2. `run_handover.json` の `next_actions.pass2_ai.finalize.argv` をそのまま実行する。結果マニフェストのハッシュが合わなければ停止する。
 
 ## Pass 3：Dashboard の確定
