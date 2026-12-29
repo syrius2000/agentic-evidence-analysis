@@ -1,0 +1,32 @@
+# すべて架空の記入例。薬、試験、日付、数はどれも実在しない。
+schema_version: ae-prespec-v1
+report_id: demo-001
+study: 架空薬A と プラセボの比較（架空）
+population: 1回以上投与された人
+
+written_by: 統計担当（架空）
+agreed_by: 医師（架空）
+written_on: "2026-12-01"
+group_results_seen: false
+
+seriousness_column: serious
+
+priority_events:
+  status: specified
+  items:
+    - event: 徐脈
+      reason: 薬の作用から心拍が下がりうる
+      basis: 解析計画書 第1版 8章（架空）
+      delta: {value: 1, unit: per_100}
+    - event: 失神
+      reason: 徐脈の結果として起こりうる
+      basis: 医師との打合せ 2026-11-20（架空）
+      delta: {value: 1, unit: per_1000}
+    - event: QT延長
+      reason: 作用から否定できない
+      basis: blank
+      delta: blank
+
+class_review:
+  status: requested
+  drugs: [架空薬B]

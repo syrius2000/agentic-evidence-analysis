@@ -29,7 +29,7 @@ sequenceDiagram
 
 ## Pass 0：入力検分と設定
 
-`vcd-pass0-consultation` で入力を検分し、`routing_decision.json` を受け取る。実務閾値は、データを見る前に確定する。Safety の既定方針、単位変換、評価を省略できる条件は [SKILL.md](../SKILL.md) の「実務領域評価の必須確認」に従う。
+`vcd-pass0-consultation` で入力を検分し、`routing_decision.json` を受け取る。実務閾値は、データを見る前に確定する。Safety の既定方針、単位変換、評価を省略できる条件は [SKILL.md](../SKILL.md) の「実務領域評価の必須確認」に従う。Safety では、重く見る事象の記載も同じ時点で確かめて固定する（同「事前の記載」）。
 
 ## Pass 1：推論と暫定表示
 
@@ -44,7 +44,9 @@ result <- generate_comparative_report(
   contrast_mode = "reference_vs_all",
   primary_delta = 0.001,       # 割合尺度
   domain = "safety",
-  serious_col = "serious"      # 重篤性の列があるときだけ
+  serious_col = "serious",     # 重篤性の列があるときだけ
+  prespec_path = NULL,         # 固定した事前の記載があるときだけ
+  class_review_path = NULL     # 類薬調査の記録があるときだけ
 )
 result$run_output_dir
 ```
@@ -53,7 +55,7 @@ result$run_output_dir
 
 ## Pass 2：AI要約の確定
 
-1. `comparative_evidence.json` と `comparative_summary.csv` を読み、日本語の考察を run 内の `staging/executive_summary.md` に書く（`staging/` がなければ作る）。Safety では、上位の事象と重篤な事象の書き方を [SKILL.md](../SKILL.md) の「Safety の並び順・印・重篤な事象の別表」に合わせる。
+1. `comparative_evidence.json` と `comparative_summary.csv` を読み、日本語の考察を run 内の `staging/executive_summary.md` に書く（`staging/` がなければ作る）。Safety では、上位の事象、重視する事象、重篤な事象の書き方を [SKILL.md](../SKILL.md) の「Safety の並び順・印・重篤な事象の別表」に合わせる。
 2. `run_handover.json` の `next_actions.pass2_ai.finalize.argv` をそのまま実行する。結果マニフェストのハッシュが合わなければ停止する。
 
 ## Pass 3：Dashboard の確定

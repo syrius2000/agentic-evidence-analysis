@@ -39,6 +39,7 @@
 | :--- | :--- | :--- |
 | **コア計算・データ検分**<br>(Pass 0 / Pass 1) | `jsonlite`, `digest`, `dplyr`, `readr`, `tidyr`, `effectsize`, `vcd`, `optparse` | `inspect_data.R`、`run_scope.R`、`vcd-bayesian-evidence-analysis` 計算、`vcd-categorical-analysis`、`questionnaire-batch-analysis` バッチ実行 |
 | **レポート・描画**<br>(Pass 2 / Pass 3) | `rmarkdown`, `knitr`, `DT`, `htmltools`, `htmlwidgets`, `ggplot2`, `gt`, `katex`, `commonmark`, `xml2` | `render_dashboard.R`、各スキルの HTML ダッシュボードおよび個別レポート生成（`commonmark` と `xml2` は `vcd-categorical-reporting` の Pass 3 で必須） |
+| **事前の記載**<br>(使うときだけ) | `yaml` | `vcd-categorical-reporting` の有害事象の事前の記載（YAML）の読み込み。記載を渡さない解析では不要 |
 | **任意・テスト用**<br>(一括導入の対象外) | `systemfonts`, `kableExtra`, `testthat`, `DescTools` | `systemfonts`: 日本語フォントの検出（未導入時は OS 別の既定候補を使用）、`kableExtra`: 旧 `report.Rmd` の表オプション指定時のみ、`testthat`: `tests/` の一部で必須、`DescTools`: テストの照合用（未導入時は省略） |
 
 `vcd-categorical-analysis` の `analysis.R` が計算の開始時点で要求するのは `jsonlite` と `digest` だけです。`gt`、`DT`、`htmlwidgets`、Pandoc がなければ、それを使う表だけを省いて計算を完了し、`run_meta.json` の `omitted_artifacts` に記録します。`questionnaire-batch-analysis` の `batch_runner.R` は、計算の開始時点で `ggplot2` を要求します。
@@ -52,7 +53,7 @@ R コンソールまたは `Rscript -e` で以下を実行してください：
 install.packages(c(
   "jsonlite", "digest", "dplyr", "readr", "tidyr", "effectsize", "vcd", "optparse",
   "rmarkdown", "knitr", "DT", "htmltools", "htmlwidgets", "ggplot2", "gt", "katex",
-  "commonmark", "xml2"
+  "commonmark", "xml2", "yaml"
 ), repos = "https://cloud.r-project.org")
 ```
 

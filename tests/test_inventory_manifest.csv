@@ -1,4 +1,5 @@
 file_path,population,is_official_suite,exclusion_category,exclusion_reason,tracking_reference
+tests/test_ae_prespecification.R,tests_r_test,TRUE,none,none,tests/run_regression_suite.R
 tests/test_conditional_rank_reproducibility.R,tests_r_test,TRUE,none,none,tests/run_regression_suite.R
 tests/test_config_validation_rules.R,tests_r_test,FALSE,stress_resource,大規模メモリ境界、OSフォントキャッシュ、または長時間プロセス分離検証テスト,Stress test tracking suite
 tests/test_dashboard_fixture_invariance.R,tests_r_test,FALSE,stress_resource,大規模メモリ境界、OSフォントキャッシュ、または長時間プロセス分離検証テスト,Stress test tracking suite
