@@ -46,3 +46,14 @@ The canonical repository SHALL document the R version, required packages, and sy
 
 - **WHEN** the regression test suite or analysis scripts are executed in an isolated or offline environment with pre-installed libraries
 - **THEN** all official test scripts registered in `tests/run_regression_suite.R` and primary analysis engines MUST complete deterministically without triggering external network package installation requests.
+
+### Requirement: 事前の記載の読み込みにだけ必要な依存
+
+システムは、`yaml` パッケージを、有害事象の事前の記載または類薬調査の記録を読むときにだけ要求しなければならない（SHALL）。
+
+#### Scenario: yaml が未導入
+
+- **WHEN** `yaml` がない環境で、記載を渡さずにSafetyの解析を実行する
+- **THEN** 解析は正常に完了する
+- **AND WHEN** 記載を渡して実行する
+- **THEN** 自動で導入せず、run出力を予約する前に、不足と手動での導入方法を示して停止する

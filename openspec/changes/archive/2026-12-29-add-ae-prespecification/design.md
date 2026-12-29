@@ -1,6 +1,6 @@
 # Design
 
-決めたことと理由、代償は [設計文書](../../../docs/design/adverse_event_report_template_concept.md) を正本とする。ここには実装の選び方だけを書く。
+決めたことと理由、代償は [設計文書](../../../../docs/design/adverse_event_report_template_concept.md) を正本とする。ここには実装の選び方だけを書く。
 
 ## Decisions
 

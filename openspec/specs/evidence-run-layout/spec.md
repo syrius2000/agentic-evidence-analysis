@@ -147,3 +147,12 @@
 
 - **WHEN** 解析Runが正常完了（`completed` または `sealed`、あるいはPass 1確定等で最新と判定されるRun）する
 - **THEN** システムは出力ルート直下の `latest.json` をシンボリックリンクを使わずに原子的ファイル置換（一時ファイル作成後のリネーム）により更新し、最新Runディレクトリへの相対パス（`path`: 実在する物理ディレクトリ名）およびメタデータを記録する。異常終了（`failed`）のRunでは `latest.json` を更新してはならない
+
+### Requirement: 事前の記載の写しの保存
+
+`vcd-categorical-reporting` は、事前の記載または類薬調査の記録を使った解析で、その写しをRunディレクトリに保存し、役割 `prespecification` で `results_manifest.json` に登録しなければならない（MUST）。写しの内容を整形したり書き換えたりしてはならない（MUST NOT）。
+
+#### Scenario: 記載を使った解析
+
+- **WHEN** 事前の記載を渡して Pass 1 が完了する
+- **THEN** `prespec_snapshot.yaml` のSHA-256が、`results_manifest.json`、`run_meta.json` の `prespecification`、固定の記録と一致する
