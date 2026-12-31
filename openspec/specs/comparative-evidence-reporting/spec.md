@@ -213,7 +213,6 @@ The system SHALL enforce narrative and visual safeguards, prohibiting claims tha
 - **WHEN** comparative evidence reports are compiled for multiple screening terms
 - **THEN** the report narrative MUST include the exploratory screening disclaimer, use semantics-aware interval terminology (credible interval vs bootstrap percentile interval), and SHALL NOT assign cell background hue based on posterior direction alone.
 
-
 ### Requirement: 自然単位と逆数RDの個別解説
 
 システムはE100とNNT・NNH-likeの独立した日本語解説をHTMLとMarkdownに備えなければならない（SHALL）。HTMLの表見出しは各解説への導線を備え、ソート操作と干渉してはならない（MUST NOT）。既存の逆数RD状態・Safety限定方向ラベル・因果的解釈の禁止を維持する。
@@ -236,7 +235,6 @@ The system SHALL enforce narrative and visual safeguards, prohibiting claims tha
 
 - **WHEN** 正本overrideに評価済みと未評価が混在する
 - **THEN** 各contrastの状態を優先し、未評価を選択できるフィルタを維持し、評価済みのセル配色とソート順を維持する
-
 
 ### Requirement: Safety報告の既定実務閾値と感度表示
 
@@ -368,3 +366,41 @@ RDの区間が0を含む行には、丸める前の値で判定した印を、�
 
 - **WHEN** 重視する事象が `none` である
 - **THEN** データから補わず、「なし」と記載されていることを示す
+
+### Requirement: Final Dashboard Displays the Run Summary and Skill Identity
+
+Every finalized comparative reporting Dashboard SHALL display the complete run-specific `executive_summary.md` and identify the analysis skill from that run's metadata. The embedded content SHALL remain readable, safely encoded, and self-contained offline.
+
+#### Scenario: Finalizing a dashboard with a reviewed summary
+
+- **WHEN** Pass 3 finalizes a comparative reporting run with a non-empty `executive_summary.md` bound to that run's canonical evidence
+- **THEN** `dashboard.html` MUST visibly include the complete summary content and the skill identifier from `run_meta.json`
+
+#### Scenario: Positioning the executive summary
+
+- **WHEN** the final Dashboard displays the summary
+- **THEN** it MUST present the dashboard H1, the existing guidance callout, and an initially open accordion with H2 `エクゼクティブサマリー` in that order, rendering Markdown headings, paragraphs, emphasis, lists, and tables as safe HTML
+
+#### Scenario: Summary is missing or does not match the run
+
+- **WHEN** Pass 3 is requested and the summary is missing, empty, or its recorded evidence digest differs from the run's canonical results
+- **THEN** finalization MUST fail, MUST NOT emit a completed Dashboard or mark the run completed, and MUST report the specific summary validation failure
+
+#### Scenario: Summary contains markup-like or hostile text
+
+- **WHEN** summary text is rendered into the standalone Dashboard
+- **THEN** it MUST be displayed as readable summary content without executing embedded scripts or loading external assets
+
+### Requirement: Dashboard Finalization Verifies Summary Provenance
+
+Pass 3 SHALL verify that the non-empty run summary is bound to the canonical results manifest before producing the final Dashboard. Run metadata SHALL record hashes linking the summary and Dashboard to the canonical results manifest and to each other. A missing, empty, or mismatched summary SHALL leave the run incomplete.
+
+#### Scenario: Finalizing a dashboard with a verified summary
+
+- **WHEN** Pass 3 finalizes a comparative reporting run with a non-empty `executive_summary.md` bound to that run's canonical evidence
+- **THEN** `run_meta.json` MUST record the summary and Dashboard hashes and their provenance links, and the run MUST be sealed only after finalization succeeds
+
+#### Scenario: Summary is missing or does not match the run
+
+- **WHEN** Pass 3 is requested and the summary is missing, empty, or its recorded evidence digest differs from the run's canonical results
+- **THEN** finalization MUST fail, MUST NOT emit a completed Dashboard or mark the run completed, and MUST report the specific summary validation failure
